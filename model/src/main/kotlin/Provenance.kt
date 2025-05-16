@@ -61,7 +61,7 @@ data class RepositoryProvenance(
 
     /**
      * The VCS revision resolved from [VCS information][vcsInfo]. It must neither be blank nor a "moving" VCS revision
-     * like a branch or tag name, but a fixed revision (e.g. the SHA1 of a Git commit).
+     * like a branch or tag name, but a fixed revision (e.g. the SHA-1 of a Git commit).
      */
     val resolvedRevision: String
 ) : RemoteProvenance {

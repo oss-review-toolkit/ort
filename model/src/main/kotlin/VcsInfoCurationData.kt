@@ -30,7 +30,7 @@ data class VcsInfoCurationData(
     /** The URL to the VCS repository. */
     val url: String? = null,
 
-    /** The VCS-specific revision (tag, branch, SHA1) that the version of the package maps to. */
+    /** The VCS-specific revision (tag, branch, SHA-1) that the version of the package maps to. */
     val revision: String? = null,
 
     /**

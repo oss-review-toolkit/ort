@@ -132,7 +132,7 @@ class OsvFunTest : WordSpec({
         "return a superset of the expected vulnerability ids for github purls" {
             val osv = OsvFactory.create()
             val purls = listOf(
-                // By SHA1:
+                // By SHA-1:
                 "pkg:github/madler/zlib@cacf7f1d4e3d44d871b605da3b647f07d718623f",
                 // By Git Tag:
                 "pkg:github/madler/zlib@v1.2.11",
