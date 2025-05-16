@@ -304,7 +304,7 @@ internal fun OrtResult.getSpdxFiles(
     }
 
 /**
- * This class holds license and copyright findings as well as the sha1 checksum corresponding to a file located under
+ * This class holds license and copyright findings as well as the SHA-1 checksum corresponding to a file located under
  * [path].
  */
 private data class FileFindings(
@@ -336,7 +336,7 @@ private fun OrtResult.getFileFindings(
     return findingPaths.mapNotNullTo(mutableSetOf()) { path ->
         FileFindings(
             path = path,
-            // The sha1 is not available in case path is not within the VCS path.
+            // The SHA-1 is not available in case path is not within the VCS path.
             sha1 = sha1ByFilepath[path] ?: return@mapNotNullTo null,
             licenses = licensesByFilePath[path].orEmpty(),
             copyrights = copyrightsByFilePath[path].orEmpty()

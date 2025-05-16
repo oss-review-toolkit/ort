@@ -40,12 +40,12 @@ data class FileList(
         /** The path of the file relative to the root of the provenance corresponding to the enclosing [FileList]. */
         val path: String,
 
-        /** The sha1 checksum of the file, consisting of 40 lowercase hexadecimal digits. */
+        /** The SHA-1 checksum of the file, consisting of 40 lowercase hexadecimal digits. */
         val sha1: String
     ) {
         init {
             require(path.isNotBlank()) { "The path must not be blank." }
-            require(sha1.isNotBlank()) { "The sha1 must not be blank." }
+            require(sha1.isNotBlank()) { "The SHA-1 must not be blank." }
         }
     }
 
