@@ -24,6 +24,7 @@ import io.kotest.matchers.shouldBe
 
 import java.time.Instant
 
+import org.ossreviewtoolkit.utils.spdxexpression.SpdxOperator
 import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
 
 class PackageCurationDataTest : WordSpec({
@@ -92,6 +93,21 @@ class PackageCurationDataTest : WordSpec({
             "k3" to "v3-other"
         )
     )
+
+    "apply()" should {
+        "use the expected SPDX operator for processing the declared licenses" {
+            val data = PackageCurationData(comment = "Some comment.")
+            val pkg = Package.EMPTY.copy(declaredLicenses = setOf("Apache-2.0", "MIT"))
+
+            data.apply(
+                basePackage = pkg.copy(declaredLicensesOperator = SpdxOperator.AND).toCuratedPackage()
+            ).metadata.declaredLicensesProcessed.spdxExpression shouldBe "Apache-2.0 AND MIT".toSpdx()
+
+            data.apply(
+                basePackage = pkg.copy(declaredLicensesOperator = SpdxOperator.OR).toCuratedPackage()
+            ).metadata.declaredLicensesProcessed.spdxExpression shouldBe "Apache-2.0 OR MIT".toSpdx()
+        }
+    }
 
     "merge()" should {
         "replace all unset data" {

@@ -45,6 +45,7 @@ packages:
 - id: "Maven:com.adarshr:gradle-test-logger-plugin:4.0.0"
   purl: "pkg:maven/com.adarshr/gradle-test-logger-plugin@4.0.0"
   declared_licenses: []
+  declared_licenses_operator: "OR"
   declared_licenses_processed: {}
   description: ""
   homepage_url: ""
@@ -71,6 +72,7 @@ packages:
 - id: "Maven:com.adarshr.test-logger:com.adarshr.test-logger.gradle.plugin:4.0.0"
   purl: "pkg:maven/com.adarshr.test-logger/com.adarshr.test-logger.gradle.plugin@4.0.0"
   declared_licenses: []
+  declared_licenses_operator: "OR"
   declared_licenses_processed: {}
   description: ""
   homepage_url: ""
@@ -101,6 +103,7 @@ packages:
   - "Michel Kraemer"
   declared_licenses:
   - "The Apache Software License, Version 2.0"
+  declared_licenses_operator: "OR"
   declared_licenses_processed:
     spdx_expression: "Apache-2.0"
     mapped:
@@ -133,6 +136,7 @@ packages:
   - "Apache Software Foundation"
   declared_licenses:
   - "The Apache Software License, Version 2.0"
+  declared_licenses_operator: "OR"
   declared_licenses_processed:
     spdx_expression: "Apache-2.0"
     mapped:
@@ -167,6 +171,7 @@ packages:
   - "Hiram Chirino"
   declared_licenses:
   - "The Apache Software License, Version 2.0"
+  declared_licenses_operator: "OR"
   declared_licenses_processed:
     spdx_expression: "Apache-2.0"
     mapped:
@@ -197,6 +202,7 @@ packages:
 - id: "Maven:org.gradle.toolchains:foojay-resolver:1.0.0"
   purl: "pkg:maven/org.gradle.toolchains/foojay-resolver@1.0.0"
   declared_licenses: []
+  declared_licenses_operator: "OR"
   declared_licenses_processed: {}
   description: ""
   homepage_url: ""
@@ -223,6 +229,7 @@ packages:
 - id: "Maven:org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0"
   purl: "pkg:maven/org.gradle.toolchains.foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin@1.0.0"
   declared_licenses: []
+  declared_licenses_operator: "OR"
   declared_licenses_processed: {}
   description: ""
   homepage_url: ""
