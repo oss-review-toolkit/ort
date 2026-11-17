@@ -21,11 +21,13 @@ package org.ossreviewtoolkit.utils.ort
 
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.file.aFile
 import io.kotest.matchers.nulls.beNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.result.shouldBeFailure
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.beInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
@@ -50,11 +52,13 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.Route
 
 import okio.BufferedSource
 
 import org.ossreviewtoolkit.utils.authentication.requestPasswordAuthentication
+import org.ossreviewtoolkit.utils.common.div
 
 class OkHttpClientHelperTest : WordSpec({
     afterTest {
@@ -117,6 +121,53 @@ class OkHttpClientHelperTest : WordSpec({
             every { client.download(any(), any()) } returns Result.success(response to body)
 
             val result = client.downloadFile(invalidUrl, outputDirectory)
+            result shouldBeFailure {
+                it should beInstanceOf<IOException>()
+            }
+        }
+
+        "not write outside the output directory when the Content-Disposition file name contains '../'" {
+            val root = tempdir()
+            val outputDirectory = (root / "output").apply { mkdirs() }
+            val url = "https://example.org/download"
+
+            mockkStatic(OkHttpClient::download)
+            val response = mockk<Response>(relaxed = true)
+            val request = mockk<Request>(relaxed = true)
+            val body = "pwned".toResponseBody()
+
+            every { request.url } returns url.toHttpUrl()
+            every { response.headers(any()) } returns listOf("attachment; filename=\"../escaped.txt\"")
+            every { response.request } returns request
+
+            val client = OkHttpClientHelper.buildClient()
+            every { client.download(any(), any()) } returns Result.success(response to body)
+
+            client.downloadFile(url, outputDirectory)
+
+            root / "escaped.txt" shouldNotBe aFile()
+            outputDirectory / "escaped.txt" shouldBe aFile()
+        }
+
+        "reject a Content-Disposition file name that resolves outside the output directory" {
+            val root = tempdir()
+            val outputDirectory = (root / "output").apply { mkdirs() }
+            val url = "https://example.org/download"
+
+            mockkStatic(OkHttpClient::download)
+            val response = mockk<Response>(relaxed = true)
+            val request = mockk<Request>(relaxed = true)
+            val body = "pwned".toResponseBody()
+
+            every { request.url } returns url.toHttpUrl()
+            every { response.headers(any()) } returns listOf("attachment; filename=\"..\"")
+            every { response.request } returns request
+
+            val client = OkHttpClientHelper.buildClient()
+            every { client.download(any(), any()) } returns Result.success(response to body)
+
+            val result = client.downloadFile(url, outputDirectory)
+
             result shouldBeFailure {
                 it should beInstanceOf<IOException>()
             }
