@@ -77,7 +77,7 @@ open class OrtResultRule(
 
     /**
      * Return the set of packages license choices which are contained in the repository configuration
-     * but that do not apply as map keyed by [Identifier].
+     * but that do not apply as map keyed by the [Identifier matcher][PackageLicenseChoice.packageId].
      */
     fun getNonApplicablePackageLicenseChoices(licenseView: LicenseView): Map<Identifier, Set<SpdxLicenseChoice>> {
         val packageLicenseChoices = ortResult.repository.config.licenseChoices.packageLicenseChoices
