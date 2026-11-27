@@ -201,13 +201,13 @@ class PackageConfigurationTest : WordSpec({
             config.matches(config.id.copy(version = "2.0.0-alpha1"), REPOSITORY_PROVENANCE) shouldBe true
         }
 
-        "return true if the package version is blank regardless of the configured version" {
+        "return false if the package version is blank and the configured version is not blank" {
             val config = PackageConfiguration(
                 id = Identifier.EMPTY.copy(name = "some-name", version = "1.0.0")
             )
 
-            config.matches(config.id.copy(version = ""), ARTIFACT_PROVENANCE) shouldBe true
-            config.matches(config.id.copy(version = ""), REPOSITORY_PROVENANCE) shouldBe true
+            config.matches(config.id.copy(version = ""), ARTIFACT_PROVENANCE) shouldBe false
+            config.matches(config.id.copy(version = ""), REPOSITORY_PROVENANCE) shouldBe false
         }
     }
 
