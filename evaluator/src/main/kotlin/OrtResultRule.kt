@@ -81,21 +81,31 @@ open class OrtResultRule(
      */
     fun getNonApplicablePackageLicenseChoices(licenseView: LicenseView): Map<Identifier, Set<SpdxLicenseChoice>> {
         val packageLicenseChoices = ortResult.repository.config.licenseChoices.packageLicenseChoices
-        val choicesById = packageLicenseChoices
+        val choicesByIdMatcher = packageLicenseChoices
             .groupBy({ it.packageId }, { it.licenseChoices })
             .mapValues { (_, choices) -> choices.flatten().toSet() }
 
-        val appliedChoicesById = buildMap<Identifier, MutableSet<SpdxLicenseChoice>> {
-            packageLicenseChoices.forEach { (id, choices) ->
-                val appliedChoices = ruleSet.licenseInfoResolver.resolveLicenseInfo(id).filterExcluded()
-                    .effectiveLicenseAndAppliedChoices(licenseView, choices).second.toSet()
+        val appliedChoicesByIdMatcher = buildMap<Identifier, MutableSet<SpdxLicenseChoice>> {
+            val existingIds = ortResult.getIdentifiers()
 
-                getOrPut(id) { mutableSetOf() } += appliedChoices
+            packageLicenseChoices.forEach { packageLicenseChoice ->
+                val choices = packageLicenseChoice.licenseChoices
+
+                val matchingIds = existingIds.filterTo(mutableSetOf()) { id ->
+                    packageLicenseChoice.isApplicable(id)
+                }
+
+                val appliedChoices = matchingIds.flatMapTo(mutableSetOf()) { id ->
+                    ruleSet.licenseInfoResolver.resolveLicenseInfo(id).filterExcluded()
+                        .effectiveLicenseAndAppliedChoices(licenseView, choices).second.toSet()
+                }
+
+                getOrPut(packageLicenseChoice.packageId) { mutableSetOf() } += appliedChoices
             }
         }
 
-        return choicesById.mapValues { (matcher, choices) ->
-            choices - appliedChoicesById[matcher].orEmpty()
+        return choicesByIdMatcher.mapValues { (matcher, choices) ->
+            choices - appliedChoicesByIdMatcher[matcher].orEmpty()
         }
     }
 
