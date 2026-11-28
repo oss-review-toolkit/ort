@@ -516,7 +516,7 @@ class VcsHostTest : WordSpec({
         }
 
         "handle an unknown URL" {
-            VcsHost.fromUrl("https://host.tld/path/to/repo") should beNull()
+            VcsHost.getProject("https://host.tld/path/to/repo") should beNull()
         }
     }
 })
