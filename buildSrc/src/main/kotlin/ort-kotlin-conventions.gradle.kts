@@ -226,6 +226,7 @@ tasks.withType<KotlinCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     jvmArgs = globalJvmArgs
+    maxHeapSize = "1g"
 
     // Work-around for "--tests" only being able to include tests, see https://github.com/gradle/gradle/issues/6505.
     providers.gradleProperty("tests.exclude").orNull?.also { excludes ->
