@@ -47,7 +47,7 @@ internal const val PACKAGE_TYPE = "GitHubAction"
 
 private const val GITHUB_WORKFLOWS_DIR = ".github/workflows"
 
-internal object ABomCommand : CommandLineTool {
+internal object AbomCommand : CommandLineTool {
     override fun command(workingDir: File?) = "abom"
 
     override fun transformVersion(output: String) = output.removePrefix("abom version ")
@@ -65,7 +65,7 @@ class GitHubAction(
 ) : PackageManager(PROJECT_TYPE) {
     override val globsForDefinitionFiles = listOf("$GITHUB_WORKFLOWS_DIR/*.{yml,yaml}")
 
-    private val aBomCache = mutableMapOf<File, ABom.Workflow>()
+    private val abomCache = mutableMapOf<File, Abom.Workflow>()
     private lateinit var projectVcs: VcsInfo
     private val graphBuilderDelegate = lazy { DependencyGraphBuilder(GitHubActionDependencyHandler(projectVcs)) }
     private val graphBuilder by graphBuilderDelegate
@@ -100,10 +100,10 @@ class GitHubAction(
     ): List<ProjectAnalyzerResult> {
         projectVcs = processProjectVcs(definitionFile.parentFile)
 
-        val workflow = aBomCache.getOrElse(definitionFile) {
+        val workflow = abomCache.getOrElse(definitionFile) {
             val projectRoot = definitionFile.parentFile.parentFile.parentFile
 
-            val scanProcess = ABomCommand.run(
+            val scanProcess = AbomCommand.run(
                 // The command must be run on the directory that contains the ".github/workflows" subdirectory.
                 "scan", projectRoot.absolutePath,
                 // The default depth of 10 is a bit low; use a higher value that is effectively unlimited.
@@ -111,16 +111,16 @@ class GitHubAction(
                 "--output", "json"
             ).requireSuccess()
 
-            val aBom = JSON.decodeFromString<ABom>(scanProcess.stdout)
+            val abom = JSON.decodeFromString<Abom>(scanProcess.stdout)
 
-            logger.info { aBom.abom }
-            logger.info { aBom.summary }
+            logger.info { abom.abom }
+            logger.info { abom.summary }
 
             // The abom tool always scans all workflows in a directory, while ORT iterates over workflow / definition
             // files one by one.
-            aBom.workflows.associateByTo(aBomCache) { workflow -> projectRoot / workflow.path }
+            abom.workflows.associateByTo(abomCache) { workflow -> projectRoot / workflow.path }
 
-            aBomCache[definitionFile] ?: return emptyList()
+            abomCache[definitionFile] ?: return emptyList()
         }
 
         // Map workflows to projects.
