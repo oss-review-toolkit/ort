@@ -147,9 +147,7 @@ class VulnerableCodeFunTest : WordSpec({
     "VulnerableCode API v3" should {
         val vc = createVulnerableCode(VulnerableCodeApiVersion.V3)
 
-        // TODO: Add test for QUIC, Go packages are not yet supported in V3, see
-        //       https://github.com/aboutcode-org/vulnerablecode/issues/2334
-        "return findings for Go package QUIC".config(enabled = false) {
+        "return findings for Go package QUIC" {
             val id = Identifier("Go::github.com/quic-go/quic-go:0.40.0")
             val pkg = Package.EMPTY.copy(id = id, purl = id.toPurl())
 
@@ -162,15 +160,17 @@ class VulnerableCodeFunTest : WordSpec({
                 )
 
                 val vulnerability = getValue("CVE-2023-49295")
-                vulnerability.summary shouldBe "quic-go is an implementation of the QUIC protocol (RFC 9000, RFC..."
+                vulnerability.summary shouldBe "Denial of service via path validation in github.com/quic-go/quic..."
 
                 vulnerability.references.find {
                     it.url.toString() == "https://nvd.nist.gov/vuln/detail/CVE-2023-49295"
                 } shouldNotBeNull {
-                    scoringSystem shouldBe "cvssv3"
-                    severity shouldBe "MEDIUM"
-                    score shouldBe 6.5f
-                    vector shouldBe "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+                    // TODO: In context of https://github.com/aboutcode-org/vulnerablecode/issues/2334, not all data
+                    //       seems to get imported correctly. This needs to be investigated further.
+                    // scoringSystem shouldBe "cvssv3"
+                    // severity shouldBe "MEDIUM"
+                    // score shouldBe 6.5f
+                    // vector shouldBe "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
                 }
             }
         }
