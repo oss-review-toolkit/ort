@@ -116,6 +116,8 @@ internal class VulnerableCodeApiV3(
         val issues = mutableListOf<Issue>()
 
         chunks.forEachIndexed { index, chunk ->
+            // This is handled as part of 'handleChunkRequestFailure()'.
+            @Suppress("SuppressedCancellationException")
             runCatching {
                 allVulnerabilities += client.getAdvisoriesByPackage(chunk, issues)
             }.onFailure {
