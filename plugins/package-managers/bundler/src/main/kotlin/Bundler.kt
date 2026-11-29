@@ -131,7 +131,7 @@ class Bundler(
             }.onSuccess {
                 logger.info { "Installing '$BUNDLER_GEM_NAME' version $bundlerVersion succeeded." }
             }.onFailure {
-                logger.info { "Installing '$BUNDLER_GEM_NAME' version $bundlerVersion faied. ${it.collectMessages()}" }
+                logger.info { "Installing '$BUNDLER_GEM_NAME' version $bundlerVersion failed. ${it.collectMessages()}" }
             }
         }
 
