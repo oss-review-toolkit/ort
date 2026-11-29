@@ -34,14 +34,14 @@ internal val JSON = Json {
 
 /** See: https://github.com/JulietSecurity/abom/blob/6dd6c79f0ec7a63165bd92608fd02ba5f31541d6/pkg/model/abom.go */
 @Serializable
-internal data class ABom(
-    val abom: ABomMetadata,
+internal data class Abom(
+    val abom: AbomMetadata,
     val workflows: List<Workflow>,
     val actions: List<Action>,
     val summary: Summary
 ) {
     @Serializable
-    data class ABomMetadata(
+    data class AbomMetadata(
         val version: String,
         val tool: String,
         val generated: Instant

@@ -31,18 +31,18 @@ import org.ossreviewtoolkit.model.utils.DependencyHandler
 import org.ossreviewtoolkit.utils.common.ensurePrefix
 import org.ossreviewtoolkit.utils.ort.normalizeVcsUrl
 
-internal class GitHubActionDependencyHandler(private val projectVcs: VcsInfo) : DependencyHandler<ABom.Action> {
-    override fun identifierFor(dependency: ABom.Action) = dependency.toIdentifier()
+internal class GitHubActionDependencyHandler(private val projectVcs: VcsInfo) : DependencyHandler<Abom.Action> {
+    override fun identifierFor(dependency: Abom.Action) = dependency.toIdentifier()
 
-    override fun dependenciesFor(dependency: ABom.Action) = dependency.dependencies
+    override fun dependenciesFor(dependency: Abom.Action) = dependency.dependencies
 
-    override fun linkageFor(dependency: ABom.Action) = PackageLinkage.DYNAMIC
+    override fun linkageFor(dependency: Abom.Action) = PackageLinkage.DYNAMIC
 
-    override fun createPackage(dependency: ABom.Action, issues: MutableCollection<Issue>) =
+    override fun createPackage(dependency: Abom.Action, issues: MutableCollection<Issue>) =
         with(dependency) {
             val normalizedPath = path?.removePrefix("./").orEmpty()
 
-            val vcsInfo = if (type == ABom.ActionType.LOCAL) {
+            val vcsInfo = if (type == Abom.ActionType.LOCAL) {
                 projectVcs.copy(path = normalizedPath)
             } else {
                 val url = "https://github.com/$owner/$repo.git".takeIf { owner != null && repo != null }.orEmpty()
@@ -70,21 +70,21 @@ internal class GitHubActionDependencyHandler(private val projectVcs: VcsInfo) : 
             )
         }
 
-    private val ABom.Action.slug: String
-        get() = if (type == ABom.ActionType.LOCAL) {
+    private val Abom.Action.slug: String
+        get() = if (type == Abom.ActionType.LOCAL) {
             projectVcs.url.substringAfter("github.com/").removeSuffix(".git")
         } else {
             uses
         }
 
-    private fun ABom.Action.toIdentifier(): Identifier {
+    private fun Abom.Action.toIdentifier(): Identifier {
         // Include the path to the action in the name, as there can be multiple actions in the same repository. For
         // Docker actions, the path is the image reference instead.
-        val normalizedPath = path?.takeUnless { type == ABom.ActionType.DOCKER }
+        val normalizedPath = path?.takeUnless { type == Abom.ActionType.DOCKER }
             ?.removePrefix("./")?.removeSuffix("/").orEmpty()
         val pathSuffix = normalizedPath.ensurePrefix("/")
 
-        return if (type == ABom.ActionType.LOCAL) {
+        return if (type == Abom.ActionType.LOCAL) {
             Identifier(
                 type = PACKAGE_TYPE,
                 namespace = slug.substringBefore("/"),

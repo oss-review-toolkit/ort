@@ -37,7 +37,7 @@ class GitHubActionDependencyHandlerTest : WordSpec({
 
     val projectId = Identifier("GitHubAction:workflow:workflow:")
 
-    fun resolvePackages(vararg actions: ABom.Action) =
+    fun resolvePackages(vararg actions: Abom.Action) =
         DependencyGraphBuilder(GitHubActionDependencyHandler(projectVcs)).run {
             addDependencies(projectId, "job", actions.toList())
             packages()
@@ -95,32 +95,32 @@ class GitHubActionDependencyHandlerTest : WordSpec({
 })
 
 private fun standardAction(owner: String, repo: String, ref: String) =
-    ABom.Action(
+    Abom.Action(
         uses = "$owner/$repo@$ref",
         owner = owner,
         repo = repo,
         ref = ref,
-        refType = ABom.RefType.TAG,
-        type = ABom.ActionType.STANDARD,
+        refType = Abom.RefType.TAG,
+        type = Abom.ActionType.STANDARD,
         pinned = false
     )
 
 private fun subdirectoryAction(owner: String, repo: String, path: String, ref: String) =
-    ABom.Action(
+    Abom.Action(
         uses = "$owner/$repo/$path@$ref",
         owner = owner,
         repo = repo,
         path = path,
         ref = ref,
-        refType = ABom.RefType.TAG,
-        type = ABom.ActionType.SUBDIRECTORY,
+        refType = Abom.RefType.TAG,
+        type = Abom.ActionType.SUBDIRECTORY,
         pinned = false
     )
 
 private fun localAction(path: String) =
-    ABom.Action(
+    Abom.Action(
         uses = path,
         path = path,
-        type = ABom.ActionType.LOCAL,
+        type = Abom.ActionType.LOCAL,
         pinned = false
     )
