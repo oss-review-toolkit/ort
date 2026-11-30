@@ -25,7 +25,7 @@ import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.utils.common.equalsOrIsBlank
 import org.ossreviewtoolkit.utils.ort.showStackTrace
 
-/** Return true if the version of this [org.ossreviewtoolkit.model.Identifier] is an Ivy version range. */
+/** Return true if the version of this [Identifier] is an Ivy version range. */
 fun Identifier.hasIvyVersionRange(): Boolean = version.isIvyVersionRange()
 
 /**
