@@ -69,6 +69,11 @@ performance:
   SpreadOperator:
     active: false
 
+potential-bugs:
+  MissingPackageDeclaration:
+    active: true
+    excludes: ["**/GradleModel.kt", "**/*.gradle.kts", "**/buildSrc/src/main/kotlin/*.kt"]
+
 style:
   DestructuringDeclarationWithTooManyEntries:
     maxDestructuringEntries: 4
@@ -98,11 +103,6 @@ style:
       - org.ossreviewtoolkit.utils.spdx.SpdxLicenseException.*
       - kotlinx.html.*
       - kotlinx.html.dom.*
-
-potential-bugs:
-  MissingPackageDeclaration:
-    active: true
-    excludes: ["**/GradleModel.kt", "**/*.gradle.kts", "**/buildSrc/src/main/kotlin/*.kt"]
 
 ORT:
   OrtEmptyLineAfterBlock:
