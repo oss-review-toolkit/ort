@@ -77,7 +77,7 @@ class FindingCurationMatcherTest : WordSpec({
 
         "return true for a matching curation with empty startLines" {
             setupFinding(license = "MIT", path = "a/path", startLine = 8, endLine = 13)
-            setupCuration(license = "MIT", path = "a/path", startLines = listOf(), lineCount = 6)
+            setupCuration(license = "MIT", path = "a/path", startLines = emptyList(), lineCount = 6)
 
             matcher.matches(finding, curation) shouldBe true
         }

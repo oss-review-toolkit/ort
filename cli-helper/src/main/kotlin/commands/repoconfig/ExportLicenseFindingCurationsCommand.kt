@@ -90,7 +90,7 @@ internal class ExportLicenseFindingCurationsCommand : OrtHelperCommand(
         val globalLicenseFindingCurations = if (licenseFindingCurationsFile.isFile) {
             licenseFindingCurationsFile.readValue<RepositoryLicenseFindingCurations>()
         } else {
-            mapOf()
+            emptyMap()
         }.mapLicenseFindingCurationsVcsUrls(vcsUrlMapping)
 
         globalLicenseFindingCurations

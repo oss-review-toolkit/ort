@@ -104,7 +104,7 @@ class SpdxCompoundExpression(
             SpdxOperator.AND -> {
                 // If there is a top-level `AND` in an expression, create the combinations of all choices on the left
                 // and all choices on the right to get the overall valid choices.
-                children.fold(setOf()) { acc, child ->
+                children.fold(emptySet()) { acc, child ->
                     if (acc.isEmpty()) {
                         child.validChoices()
                     } else {

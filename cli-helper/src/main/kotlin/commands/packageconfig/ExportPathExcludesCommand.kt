@@ -84,7 +84,7 @@ internal class ExportPathExcludesCommand : OrtHelperCommand(
         val globalPathExcludes: RepositoryPathExcludes = if (pathExcludesFile.isFile) {
             pathExcludesFile.readValue<RepositoryPathExcludes>()
         } else {
-            mapOf()
+            emptyMap()
         }.mapPathExcludesVcsUrls(vcsUrlMapping)
 
         val localPathExcludes = getPathExcludesByRepository(
