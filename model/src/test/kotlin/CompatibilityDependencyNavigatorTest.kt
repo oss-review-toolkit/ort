@@ -76,12 +76,12 @@ class CompatibilityDependencyNavigatorTest : WordSpec() {
             }
 
             "return a DependencyTreeNavigator for a result that does not contain any dependency graphs" {
-                val project = createProject("dummy", scopeNames = setOf())
+                val project = createProject("dummy", scopeNames = emptySet())
 
                 val analyzerResult = AnalyzerResult(
                     projects = setOf(project),
                     packages = emptySet(),
-                    dependencyGraphs = mapOf()
+                    dependencyGraphs = emptyMap()
                 )
                 val analyzerRun = AnalyzerRun.EMPTY.copy(result = analyzerResult)
                 val result = OrtResult.EMPTY.copy(analyzer = analyzerRun)

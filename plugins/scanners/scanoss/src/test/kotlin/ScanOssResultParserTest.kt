@@ -366,9 +366,9 @@ private val dummyDetails = ScanFileDetails(
     "sourceHash",
     arrayOf("purl1", "purl2"),
     ServerDetails("version", ServerDetails.KbVersion("monthly", "daily")),
-    arrayOf<LicenseDetails>(),
-    arrayOf<QualityDetails>(),
-    arrayOf<VulnerabilityDetails>(),
+    emptyArray<LicenseDetails>(),
+    emptyArray<QualityDetails>(),
+    emptyArray<VulnerabilityDetails>(),
     arrayOf(
         CopyrightDetails(
             "Copyright (c) 2020 Composer",

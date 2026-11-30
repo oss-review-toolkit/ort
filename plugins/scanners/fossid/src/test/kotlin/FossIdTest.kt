@@ -491,7 +491,7 @@ class FossIdTest : WordSpec({
                 .expectDownload(scanCode)
                 .mockFiles(scanCode)
             coEvery { service.createProject(USER, API_KEY, projectCode, projectCode, "Created by ORT") } returns
-                MapResponseBody(status = 1, data = mapOf())
+                MapResponseBody(status = 1, data = emptyMap())
 
             val fossId = createFossId(config)
 

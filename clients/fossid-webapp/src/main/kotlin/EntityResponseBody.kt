@@ -34,7 +34,7 @@ typealias PolymorphicResponseBody<T> = EntityResponseBody<PolymorphicList<T>>
 
 typealias PolymorphicDataResponseBody<T> = EntityResponseBody<PolymorphicData<T>>
 
-class PolymorphicList<T>(data: List<T> = listOf()) : List<T> by data
+class PolymorphicList<T>(data: List<T> = emptyList()) : List<T> by data
 
 class PolymorphicInt(val value: Int?)
 
