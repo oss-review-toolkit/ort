@@ -87,6 +87,8 @@ style:
     active: false
   SpacingAfterPackageAndImports:
     active: true
+  StringShouldBeRawString:
+    ignoredCharacters: ['\n', '\t']
   ThrowsCount:
     max: 5
   WildcardImport:
@@ -107,9 +109,7 @@ ORT:
     active: true
   OrtImportOrder:
     active: true
-    autoCorrect: true
   OrtPackageNaming:
     active: true
   OrtSingleLineKDoc:
     active: true
-    autoCorrect: true
