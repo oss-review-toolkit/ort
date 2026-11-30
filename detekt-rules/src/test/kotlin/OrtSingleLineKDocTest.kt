@@ -19,7 +19,6 @@
 
 package org.ossreviewtoolkit.detekt
 
-import dev.detekt.api.Config
 import dev.detekt.api.modifiedText
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
@@ -35,7 +34,7 @@ import io.kotest.matchers.shouldBe
 class OrtSingleLineKDocTest : WordSpec({
     "OrtSingleLineKDoc rule" should {
         "report a multi-line KDoc with a single line of content" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -49,7 +48,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "report a multi-line KDoc with blank lines around the content" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -65,7 +64,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a single-line KDoc" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /** A class. */
@@ -77,7 +76,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc with multiple lines of content" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -92,7 +91,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc with a block tag" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -106,7 +105,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc that would exceed the default maximum line length on a single line" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 class A {
@@ -337,7 +336,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc with an indented code block" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -351,7 +350,8 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc with a tab-indented code block" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint("/**\n *\tval answer = 42\n */\nclass A\n")
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false))
+                .lint("/**\n *\tval answer = 42\n */\nclass A\n")
 
             findings should beEmpty()
         }
@@ -378,7 +378,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "not report a KDoc with a block tag on a later line" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -393,7 +393,7 @@ class OrtSingleLineKDocTest : WordSpec({
         }
 
         "report a KDoc with a line without an asterisk that is not indented as code" {
-            val findings = OrtSingleLineKDoc(Config.empty).lint(
+            val findings = OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(
                 // language=Kotlin
                 """
                 /**
@@ -417,7 +417,7 @@ class OrtSingleLineKDocTest : WordSpec({
                 """.trimIndent()
             )
 
-            OrtSingleLineKDoc(Config.empty).lint(file)
+            OrtSingleLineKDoc(TestConfig("autoCorrect" to false)).lint(file)
 
             file.modifiedText should beNull()
         }

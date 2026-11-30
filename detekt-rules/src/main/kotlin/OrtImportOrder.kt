@@ -25,6 +25,7 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import com.intellij.psi.impl.source.tree.TreeCopyHandler
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -40,19 +41,9 @@ import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.kotlin.resolve.ImportPath
 
-class OrtImportOrder(config: Config) : Rule(config, "Reports files that do not follow ORT's order for imports") {
-    init {
-        if (autoCorrect) {
-            // This extension is required to be able to modify the list of imports programmatically.
-            @Suppress("UnstableApiUsage")
-            CoreApplicationEnvironment.registerExtensionPoint(
-                ApplicationManager.getApplication().extensionArea,
-                TreeCopyHandler.EP_NAME,
-                TreeCopyHandler::class.java
-            )
-        }
-    }
-
+class OrtImportOrder(
+    config: Config
+) : Rule(config, "Reports files that do not follow ORT's order for imports"), AutoCorrectable {
     private val commonTopLevelDomains = listOf("com", "org", "io")
 
     private lateinit var workingFile: KtFile
@@ -61,6 +52,18 @@ class OrtImportOrder(config: Config) : Rule(config, "Reports files that do not f
         // Create a writable copy of the file if auto-correct is enabled. For the general idea see:
         // https://github.com/detekt/detekt/blob/v2.0.0-alpha.1/detekt-rules-ktlint-wrapper/src/main/kotlin/dev/detekt/rules/ktlintwrapper/KtlintRule.kt#L44-L58
         workingFile = if (autoCorrect) {
+            // This extension is required to be able to modify the list of imports programmatically. Register it
+            // lazily as the application is not initialized yet when the rule is constructed, e.g. in tests.
+            val extensionArea = ApplicationManager.getApplication().extensionArea
+            if (!extensionArea.hasExtensionPoint(TreeCopyHandler.EP_NAME)) {
+                @Suppress("UnstableApiUsage")
+                CoreApplicationEnvironment.registerExtensionPoint(
+                    extensionArea,
+                    TreeCopyHandler.EP_NAME,
+                    TreeCopyHandler::class.java
+                )
+            }
+
             KtPsiFactory(root.project).createPhysicalFile(
                 fileName = root.name,
                 text = root.modifiedText ?: root.text

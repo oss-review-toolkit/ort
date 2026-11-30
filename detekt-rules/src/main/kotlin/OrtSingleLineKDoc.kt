@@ -21,11 +21,14 @@ package org.ossreviewtoolkit.detekt
 
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import dev.detekt.api.modifiedText
+import dev.detekt.api.valueOrDefault
+import dev.detekt.api.valueOrNull
 import dev.detekt.psi.AnnotationExcluder
 import dev.detekt.psi.FunctionMatcher
 import dev.detekt.psi.fullyQualifiedNameGlobToRegex
@@ -54,10 +57,9 @@ private val UNSUPPORTED_TOKENS = setOf(KDocTokens.TAG_NAME, KDocTokens.CODE_BLOC
  * single-line KDoc without exceeding the maximum line length. The maximum line length is taken from the [config] of
  * detekt's `style > MaxLineLength` rule.
  */
-class OrtSingleLineKDoc(config: Config) : Rule(
-    config,
-    "Reports multi-line KDoc comments that fit on a single line"
-) {
+class OrtSingleLineKDoc(
+    config: Config
+) : Rule(config, "Reports multi-line KDoc comments that fit on a single line"), AutoCorrectable {
     private val maxLineLength: Int by lazy {
         // Navigate from this rule's configuration via the rule set's configuration to the root configuration.
         config.parent?.parent?.subConfig("style")?.subConfig("MaxLineLength")?.valueOrNull<Int>("maxLineLength")

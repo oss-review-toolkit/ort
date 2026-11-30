@@ -19,7 +19,7 @@
 
 package org.ossreviewtoolkit.detekt
 
-import dev.detekt.api.Config
+import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
 
 import io.kotest.core.spec.style.WordSpec
@@ -28,7 +28,7 @@ import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.should
 
 class OrtImportOrderTest : WordSpec({
-    val rule = OrtImportOrder(Config.empty)
+    val rule = OrtImportOrder(TestConfig("autoCorrect" to false))
 
     "OrtImportOrder rule" should {
         "succeed if the order is correct" {
