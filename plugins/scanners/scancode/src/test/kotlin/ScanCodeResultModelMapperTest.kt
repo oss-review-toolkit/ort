@@ -76,6 +76,17 @@ class ScanCodeResultModelMapperTest : FreeSpec({
             }
         }
 
+        "should set the affected path of a scan error" {
+            val result = readResource("/scancode-with-issues.json")
+
+            val summary = parseResult(result).toScanSummary()
+
+            with(summary.issues.single { "Unexpected EOF" in it.message }) {
+                message shouldStartWith "ERROR: "
+                affectedPath shouldBe "src/main/resources/static/document_with_error.pdf"
+            }
+        }
+
         "for ScanCode 32.0.8 should" - {
             "get license mappings even without '--license-references'" {
                 val result = readResource("/scancode-32.0.8_spdx-expression-parse_no-license-references.json")
