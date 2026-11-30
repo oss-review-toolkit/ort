@@ -28,7 +28,7 @@ import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.should
-import io.kotest.matchers.string.startWith
+import io.kotest.matchers.shouldBe
 
 class OrtImportOrderTest : WordSpec({
     // Construct the rules before any file is compiled, which initializes the IntelliJ application. For this to cover
@@ -123,8 +123,21 @@ class OrtImportOrderTest : WordSpec({
             // The second file covers the extension point already having been registered.
             files.forEach { correctingRule.lint(it) should haveSize(1) }
 
-            files[0].modifiedText should startWith("import java.io.File\nimport java.time.Instant\n")
-            files[1].modifiedText should startWith("import java.io.File\n\nimport kotlinx.coroutines.CoroutineScope\n")
+            files.map { it.modifiedText } shouldBe listOf(
+                """
+                import java.io.File
+                import java.time.Instant
+
+                class A
+                """.trimIndent(),
+                """
+                import java.io.File
+
+                import kotlinx.coroutines.CoroutineScope
+
+                class B
+                """.trimIndent()
+            )
         }
     }
 })
