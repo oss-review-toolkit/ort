@@ -39,6 +39,11 @@ dependencies {
     testRuntimeOnly(libs.detekt.psiUtils)
 }
 
+tasks.named<Test>("test") {
+    // Run each spec in its own JVM as tests rely on the IntelliJ application not being initialized by previous specs.
+    forkEvery = 1
+}
+
 // A provider to get a StyledTextOutputFactory via dependency injection.
 interface StyledTextOutputProvider {
     @get:Inject
