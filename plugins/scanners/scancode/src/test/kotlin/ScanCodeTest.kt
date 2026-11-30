@@ -139,9 +139,9 @@ class ScanCodeTest : WordSpec({
             scanner.parseDetails(result) shouldBe ScannerDetails(
                 name = "ScanCode",
                 version = "30.1.0",
-                configuration = "--copyright true --info true " +
-                    "--json-pp C:\\temp\\ort\\projects\\test-result\\result.json --license true --max-in-memory 5000 " +
-                    "--processes 3 --strip-root true --timeout 300.0"
+                configuration = """--copyright true --info true """ +
+                    """--json-pp C:\temp\ort\projects\test-result\result.json --license true --max-in-memory 5000 """ +
+                    """--processes 3 --strip-root true --timeout 300.0"""
             )
         }
     }

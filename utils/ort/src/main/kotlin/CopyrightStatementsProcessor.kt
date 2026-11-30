@@ -32,30 +32,30 @@ private val INVALID_OWNER_KEY_CHARS = charArrayOf('<', '>', '(', ')', '[', ']') 
 
 private const val YEAR_PLACEHOLDER = "<ORT_YEAR_PLACEHOLDER_TRO>"
 
-private val COMMA_SEPARATED_YEARS_REGEX = "(?=.*)\\b(\\d{4})\\b( *, *)\\b(\\d{4})\\b".toRegex()
+private val COMMA_SEPARATED_YEARS_REGEX = """(?=.*)\b(\d{4})\b( *, *)\b(\d{4})\b""".toRegex()
 
 private val KNOWN_PREFIX_REGEX = listOf(
-    "^(?:\\([C|c]\\))",
-    "^(?:\\([C|c]\\) [C|c]opyright)",
-    "^(?:\\([C|c]\\) [C|c]opyrighted)",
-    "^(?:[C|c]opyright)",
-    "^(?:[C|c]opyright \\([C|c]\\))",
-    "^(?:[C|c]opyright [O|o]wnership)",
-    "^(?:[C|c]opyright')",
-    "^(?:[C|c]opyright' \\([C|c]\\))",
-    "^(?:COPYRIGHT)",
-    "^(?:[C|c]opyrighted)",
-    "^(?:[C|c]opyrighted \\([C|c]\\))",
-    "^(?:[P|p]ortions [C|c]opyright)",
-    "^(?:[P|p]ortions \\([C|c]\\))",
-    "^(?:[P|p]ortions [C|c]opyright \\([C|c]\\))"
+    """^(?:\([C|c]\))""",
+    """^(?:\([C|c]\) [C|c]opyright)""",
+    """^(?:\([C|c]\) [C|c]opyrighted)""",
+    """^(?:[C|c]opyright)""",
+    """^(?:[C|c]opyright \([C|c]\))""",
+    """^(?:[C|c]opyright [O|o]wnership)""",
+    """^(?:[C|c]opyright')""",
+    """^(?:[C|c]opyright' \([C|c]\))""",
+    """^(?:COPYRIGHT)""",
+    """^(?:[C|c]opyrighted)""",
+    """^(?:[C|c]opyrighted \([C|c]\))""",
+    """^(?:[P|p]ortions [C|c]opyright)""",
+    """^(?:[P|p]ortions \([C|c]\))""",
+    """^(?:[P|p]ortions [C|c]opyright \([C|c]\))"""
 ).map { it.toRegex() }
 
-private val SINGLE_YEARS_REGEX = "(?=.*)\\b(\\d{4})\\b".toRegex()
+private val SINGLE_YEARS_REGEX = """(?=.*)\b(\d{4})\b""".toRegex()
 
-private val U_QUOTE_REGEX = "(.*\\b)u'(\\d{4}\\b)".toRegex()
+private val U_QUOTE_REGEX = """(.*\b)u'(\d{4}\b)""".toRegex()
 
-private val YEAR_RANGE_REGEX = "(?=.*)\\b(\\d{4})( *- *)(\\d{4}|\\d{2}|\\d)\\b".toRegex()
+private val YEAR_RANGE_REGEX = """(?=.*)\b(\d{4})( *- *)(\d{4}|\d{2}|\d)\b""".toRegex()
 
 /**
  * A copyright statement consists in most cases of three parts: a copyright prefix, years and the owner. For legal

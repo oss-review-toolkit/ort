@@ -37,7 +37,7 @@ import kotlinx.serialization.encoding.Decoder
  */
 @KeepGeneratedSerializer
 @Serializable(SpdxLicenseExceptionSerializer::class)
-@Suppress("EnumEntryName", "EnumNaming")
+@Suppress("EnumEntryName", "EnumNaming", "StringShouldBeRawString")
 enum class SpdxLicenseException(
     /** The SPDX id of the license exception. */
     val id: String,

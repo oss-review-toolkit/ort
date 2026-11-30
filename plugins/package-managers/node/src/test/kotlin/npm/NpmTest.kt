@@ -117,10 +117,10 @@ class NpmTest : WordSpec({
             """.trimIndent()
 
             output.lines().groupLines("npm ERR! ") shouldBe listOf(
-                "EEXIST: file already exists, mkdir 'G:\\Git\\lsp-sample\\node_modules.staging' " +
-                    "File exists: G:\\Git\\lsp-sample\\node_modules.staging " +
-                    "Remove the existing file and try again, or run npm " +
-                    "with --force to overwrite files recklessly."
+                """EEXIST: file already exists, mkdir 'G:\Git\lsp-sample\node_modules.staging' """ +
+                    """File exists: G:\Git\lsp-sample\node_modules.staging """ +
+                    """Remove the existing file and try again, or run npm """ +
+                    """with --force to overwrite files recklessly."""
             )
         }
 

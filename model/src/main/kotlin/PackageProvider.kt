@@ -29,81 +29,81 @@ enum class PackageProvider(
     vararg urlPatterns: String
 ) {
     COCOAPODS(
-        "^https?://cocoapods\\.org/pods/"
+        """^https?://cocoapods\.org/pods/"""
     ),
     CRATES_IO(
-        "^https?://crates\\.io/api/"
+        """^https?://crates\.io/api/"""
     ),
     DEBIAN(
-        "^https?://(\\w+\\.)+debian.org/debian/"
+        """^https?://(\w+\.)+debian.org/debian/"""
     ),
     GITHUB(
-        "^(https?|ssh)://(git@)?(\\w+\\.)?github\\.com/"
+        """^(https?|ssh)://(git@)?(\w+\.)?github\.com/"""
     ),
     GITLAB(
-        "^(https?|ssh)://(git@)?(\\w+\\.)?gitlab\\.com/"
+        """^(https?|ssh)://(git@)?(\w+\.)?gitlab\.com/"""
     ),
     GOLANG(
-        "^https?://go\\.googlesource\\.com/",
-        "^https?://proxy\\.golang\\.org/"
+        """^https?://go\.googlesource\.com/""",
+        """^https?://proxy\.golang\.org/"""
     ),
     GRADLE_PLUGIN(
-        "^https?://plugins\\.gradle\\.org/m2/"
+        """^https?://plugins\.gradle\.org/m2/"""
     ),
     MAVEN_CENTRAL(
-        "^https?://repo\\.maven\\.apache\\.org/maven2/",
-        "^https?://repo1\\.maven\\.org/maven2/"
+        """^https?://repo\.maven\.apache\.org/maven2/""",
+        """^https?://repo1\.maven\.org/maven2/"""
     ),
     MAVEN_GOOGLE(
-        "^https?://maven\\.google\\.com/"
+        """^https?://maven\.google\.com/"""
     ),
     NPM_JS(
-        "^https?://registry\\.npmjs\\.(com|org)/"
+        """^https?://registry\.npmjs\.(com|org)/"""
     ),
     NUGET(
-        "^https?://api\\.nuget\\.org/.+\\.nupkg"
+        """^https?://api\.nuget\.org/.+\.nupkg"""
     ),
     PACKAGIST(
-        "^https?://repo\\.packagist\\.org/"
+        """^https?://repo\.packagist\.org/"""
     ),
     PYPI(
-        "^https?://files\\.pythonhosted\\.org/packages/"
+        """^https?://files\.pythonhosted\.org/packages/"""
     ),
     RUBYGEMS(
-        "^https?://rubygems\\.org/gems/"
+        """^https?://rubygems\.org/gems/"""
     ),
 
     // The following have no matching ClearlyDefined provider.
     ANDROID(
-        "^https?://android\\.googlesource\\.com/"
+        """^https?://android\.googlesource\.com/"""
     ),
     APACHE_GIT(
-        "^https?://gitbox\\.apache\\.org/repos/.+\\.git",
-        "^https?://git-wip-us\\.apache\\.org/repos/.+\\.git"
+        """^https?://gitbox\.apache\.org/repos/.+\.git""",
+        """^https?://git-wip-us\.apache\.org/repos/.+\.git"""
     ),
     APACHE_SUBVERSION(
-        "^https?://svn\\.apache\\.org/repos/"
+        """^https?://svn\.apache\.org/repos/"""
     ),
     BITBUCKET(
-        "^https?://bitbucket\\.org/"
+        """^https?://bitbucket\.org/"""
     ),
     GOOGLE_CODE(
-        "^https?://\\w+\\.googlecode\\.com/"
+        """^https?://\w+\.googlecode\.com/"""
     ),
     HACKAGE(
-        "^https?://hackage\\.haskell\\.org/package/"
+        """^https?://hackage\.haskell\.org/package/"""
     ),
     HASKELL(
-        "^https?://git\\.haskell\\.org/"
+        """^https?://git\.haskell\.org/"""
     ),
     JCENTER(
-        "^https?://jcenter\\.bintray\\.com/"
+        """^https?://jcenter\.bintray\.com/"""
     ),
     JENKINS(
-        "^https?://repo\\.jenkins-ci\\.org/"
+        """^https?://repo\.jenkins-ci\.org/"""
     ),
     JITPACK(
-        "^https?://jitpack\\.io/"
+        """^https?://jitpack\.io/"""
     );
 
     private val urlRegexes by lazy { urlPatterns.map { it.toRegex() } }

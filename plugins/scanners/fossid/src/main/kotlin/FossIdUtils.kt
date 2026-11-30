@@ -38,9 +38,9 @@ import org.ossreviewtoolkit.utils.common.alsoIfNull
 
 private val logger = loggerOf(MethodHandles.lookup().lookupClass())
 
-private val DIRECTORY_REGEX = "(?<directory>.+)/(?<starstar>\\*\\*)?".toRegex()
-private val EXTENSION_REGEX = "\\*\\.(?<extension>\\w+)".toRegex()
-private val FILE_REGEX = "(?<file>[^/]+)".toRegex()
+private val DIRECTORY_REGEX = """(?<directory>.+)/(?<starstar>\*\*)?""".toRegex()
+private val EXTENSION_REGEX = """\*\.(?<extension>\w+)""".toRegex()
+private val FILE_REGEX = """(?<file>[^/]+)""".toRegex()
 
 /**
  * Return the ORT [path excludes][Excludes.paths] in [excludes] converted to FossID [IgnoreRule]s and any errors that

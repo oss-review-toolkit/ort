@@ -191,7 +191,7 @@ tasks.named<CreateStartScripts>("startScripts") {
         val windowsScriptText = windowsScript.readText(Charset.defaultCharset())
         windowsScript.writeText(
             windowsScriptText.replace(
-                Regex("(set CLASSPATH=%APP_HOME%\\\\lib\\\\.*)"), "$1;%APP_HOME%\\\\plugin\\\\*"
+                Regex("""(set CLASSPATH=%APP_HOME%\\lib\\.*)"""), """$1;%APP_HOME%\\plugin\\*"""
             )
         )
 
@@ -199,7 +199,7 @@ tasks.named<CreateStartScripts>("startScripts") {
         val unixScriptText = unixScript.readText(Charset.defaultCharset())
         unixScript.writeText(
             unixScriptText.replace(
-                Regex("(CLASSPATH=\\\$APP_HOME/lib/.*)"), "$1:\\\$APP_HOME/plugin/*"
+                Regex($$"""(CLASSPATH=\$APP_HOME/lib/.*)"""), $$"""$1:\$APP_HOME/plugin/*"""
             )
         )
     }

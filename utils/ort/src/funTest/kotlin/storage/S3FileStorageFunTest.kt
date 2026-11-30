@@ -73,6 +73,7 @@ class S3FileStorageFunTest : WordSpec() {
                     } else {
                         exchange.sendResponseHeaders(HttpURLConnection.HTTP_NOT_FOUND, 0)
                         exchange.responseBody.bufferedWriter().use {
+                            @Suppress("StringShouldBeRawString")
                             it.write(
                                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                                     "<Error>\n" +
