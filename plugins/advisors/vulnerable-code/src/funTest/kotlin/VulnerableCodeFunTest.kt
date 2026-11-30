@@ -23,6 +23,7 @@ import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containAll
 import io.kotest.matchers.collections.containExactly
+import io.kotest.matchers.nulls.beNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
@@ -165,12 +166,12 @@ class VulnerableCodeFunTest : WordSpec({
                 vulnerability.references.find {
                     it.url.toString() == "https://nvd.nist.gov/vuln/detail/CVE-2023-49295"
                 } shouldNotBeNull {
-                    // TODO: In context of https://github.com/aboutcode-org/vulnerablecode/issues/2334, not all data
-                    //       seems to get imported correctly. This needs to be investigated further.
-                    // scoringSystem shouldBe "cvssv3"
-                    // severity shouldBe "MEDIUM"
-                    // score shouldBe 6.5f
-                    // vector shouldBe "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+                    // Note that the Go data source used by API v3 does not provide any reference properties, see
+                    // the discussion at https://github.com/aboutcode-org/vulnerablecode/issues/2334.
+                    scoringSystem should beNull()
+                    severity should beNull()
+                    score should beNull()
+                    vector should beNull()
                 }
             }
         }
