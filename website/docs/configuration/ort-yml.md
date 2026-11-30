@@ -444,6 +444,7 @@ To be able to show why a license was selected, a choice can include an explanati
 ### License Choice by Package
 
 To select a license from a multi-licensed dependency, specified by its `packageId`, an SPDX expression for a `choice` must be provided.
+The `packageId` can have the version set to either the exact version, to a blank version to match any version, or to an Ivy version range to match that range.
 The `choice` is either applied to the whole effective SPDX expression of the package or to an optional `given` SPDX expression that can represent only a sub-expression of the whole effective SPDX expression.
 
 ```yaml
@@ -466,6 +467,14 @@ license_choices:
     - choice: C AND E
       comment: "C and E are the only licenses approved for redistribution."
     # The result would be: C AND E
+  - package_id: "Maven:com.example:second:"
+    license_choices:
+    # Without a 'packageId.version', the 'choice' is applied to all versions of the package.
+    - choice: A
+  - package_id: "Maven:com.example:second:[2.2.2,3.0.0]"
+    license_choices:
+    # With an Ivy version range in 'packageId.version', the 'choice' is applied to versions matching the range.
+    - choice: A
 ```
 
 ### License Choice for the Project
