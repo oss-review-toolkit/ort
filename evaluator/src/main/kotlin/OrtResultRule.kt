@@ -79,22 +79,25 @@ open class OrtResultRule(
      * Return the set of packages license choices which are contained in the repository configuration
      * but that do not apply as map keyed by [Identifier].
      */
-    fun getNonApplicablePackageLicenseChoices(licenseView: LicenseView): Map<Identifier, Set<SpdxLicenseChoice>> =
-        buildMap<Identifier, MutableSet<SpdxLicenseChoice>> {
-            val existingIds = ortResult.getIdentifiers()
+    fun getNonApplicablePackageLicenseChoices(licenseView: LicenseView): Map<Identifier, Set<SpdxLicenseChoice>> {
+        val packageLicenseChoices = ortResult.repository.config.licenseChoices.packageLicenseChoices
+        val choicesById = packageLicenseChoices
+            .groupBy({ it.packageId }, { it.licenseChoices })
+            .mapValues { (_, choices) -> choices.flatten().toSet() }
 
-            ortResult.repository.config.licenseChoices.packageLicenseChoices.forEach { (id, choices) ->
-                if (id !in existingIds) {
-                    getOrPut(id) { mutableSetOf() } += choices
-                    return@forEach
-                }
-
+        val appliedChoicesById = buildMap<Identifier, MutableSet<SpdxLicenseChoice>> {
+            packageLicenseChoices.forEach { (id, choices) ->
                 val appliedChoices = ruleSet.licenseInfoResolver.resolveLicenseInfo(id).filterExcluded()
                     .effectiveLicenseAndAppliedChoices(licenseView, choices).second.toSet()
 
-                getOrPut(id) { mutableSetOf() } += choices.toSet() - appliedChoices
+                getOrPut(id) { mutableSetOf() } += appliedChoices
             }
         }
+
+        return choicesById.mapValues { (matcher, choices) ->
+            choices - appliedChoicesById[matcher].orEmpty()
+        }
+    }
 
     /**
      * Return the set of repository license choices which are contained in the repository configuration
