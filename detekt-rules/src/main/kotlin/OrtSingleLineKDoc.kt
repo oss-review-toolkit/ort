@@ -51,8 +51,8 @@ private val UNSUPPORTED_TOKENS = setOf(KDocTokens.TAG_NAME, KDocTokens.CODE_BLOC
 
 /**
  * Reports KDoc comments that span multiple lines although their content is a single line that would fit into a
- * single-line KDoc without exceeding the maximum line length. The maximum line length is taken from the configuration
- * of detekt's `style > MaxLineLength` rule.
+ * single-line KDoc without exceeding the maximum line length. The maximum line length is taken from the [config] of
+ * detekt's `style > MaxLineLength` rule.
  */
 class OrtSingleLineKDoc(config: Config) : Rule(
     config,
