@@ -218,6 +218,7 @@ class DownloaderFunTest : WordSpec({
                 Downloader(DownloaderConfiguration()).download(pkg, outputDir)
             }
 
+            @Suppress("StringShouldBeRawString")
             exception.suppressed.map { it.message }.shouldContainExactly(
                 "No VCS URL provided for 'Maven:junit:junit:4.12'. " +
                     "Please define the \"connection\" tag within the \"scm\" tag in the POM file, " +

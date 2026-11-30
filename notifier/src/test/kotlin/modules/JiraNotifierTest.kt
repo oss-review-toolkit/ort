@@ -76,7 +76,7 @@ class JiraNotifierTest : WordSpec({
             val project = createProject()
 
             val summary = "Ticket summary"
-            val query = "project = \"${project.key}\" AND summary ~ \"$summary\""
+            val query = """project = "${project.key}" AND summary ~ "$summary""""
 
             val basicIssue = BasicIssue(URI(""), "$PROJECT_KEY-1", 1L)
             val existingIssues = listOf(createIssue(id = 1, summary = summary), createIssue(id = 2, summary = summary))
@@ -113,7 +113,7 @@ class JiraNotifierTest : WordSpec({
             val project = createProject()
 
             val summary = "Ticket summary"
-            val query = "project = \"${project.key}\" AND summary ~ \"$summary\""
+            val query = """project = "${project.key}" AND summary ~ "$summary""""
 
             val basicIssue = BasicIssue(URI(""), "$PROJECT_KEY-1", 1L)
             val existingIssues = listOf(createIssue(id = 1, summary = summary))
@@ -148,7 +148,7 @@ class JiraNotifierTest : WordSpec({
 
             val summary = "Ticket summary"
             val description = "The description of the ticket."
-            val query = "project = \"${project.key}\" AND summary ~ \"$summary\""
+            val query = """project = "${project.key}" AND summary ~ "$summary""""
 
             val basicIssue = BasicIssue(URI(""), "$PROJECT_KEY-1", 1L)
             val existingIssues =

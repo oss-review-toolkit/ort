@@ -44,12 +44,12 @@ import org.ossreviewtoolkit.model.utils.toPurl
 import org.ossreviewtoolkit.utils.ort.Environment
 import org.ossreviewtoolkit.utils.ort.normalizeVcsUrl
 
-private val ORT_VERSION_REGEX = Regex("(ort_version): \".*\"")
-private val JAVA_VERSION_REGEX = Regex("(java_version): \".*\"")
-private val ENV_VAR_REGEX = Regex("(\\s{4}variables:)\\n(?:\\s{6}.+)+")
-private val ENV_TOOL_REGEX = Regex("(\\s{4}tool_versions:)\\n(?:\\s{6}.+)+")
-private val START_AND_END_TIME_REGEX = Regex("((start|end)_time): \".*\"")
-private val TIMESTAMP_REGEX = Regex("(timestamp): \".*\"")
+private val ORT_VERSION_REGEX = Regex("""(ort_version): ".*"""")
+private val JAVA_VERSION_REGEX = Regex("""(java_version): ".*"""")
+private val ENV_VAR_REGEX = Regex("""(\s{4}variables:)\n(?:\s{6}.+)+""")
+private val ENV_TOOL_REGEX = Regex("""(\s{4}tool_versions:)\n(?:\s{6}.+)+""")
+private val START_AND_END_TIME_REGEX = Regex("""((start|end)_time): ".*"""")
+private val TIMESTAMP_REGEX = Regex("""(timestamp): ".*"""")
 
 /** Create an [AdvisorRun] with the given [results]. */
 fun advisorRunOf(vararg results: Pair<Identifier, List<AdvisorResult>>): AdvisorRun =

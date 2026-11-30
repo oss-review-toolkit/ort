@@ -208,8 +208,8 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
     ) = throw NotImplementedError() // This is not implemented in favor of overriding [resolveDependencies].
 }
 
-private val PROJECT_REGEX = Regex("\\[info] \t [ *] (\\S+)")
-private val POM_REGEX = Regex("\\[info] Wrote (.+\\.pom)")
+private val PROJECT_REGEX = Regex("""\[info] \t [ *] (\S+)""")
+private val POM_REGEX = Regex("""\[info] Wrote (.+\.pom)""")
 
 private val DEFAULT_SBT_OPTIONS = listOfNotNull(
     // Batch mode (which suppresses interactive prompts) is not supported on Windows, compare

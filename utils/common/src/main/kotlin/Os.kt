@@ -115,14 +115,14 @@ object Os {
         val paths = env["PATH"]?.splitToSequence(File.pathSeparatorChar).orEmpty()
 
         return if (isWindows) {
-            val referencePattern = Regex("%(\\w+)%")
+            val referencePattern = Regex("""%(\w+)%""")
 
             paths.firstNotNullOfOrNull { path ->
                 val expandedPath = path.expandVariable(referencePattern)
                 resolveExecutable(File(expandedPath, executable))
             }
         } else {
-            val referencePattern = Regex("\\$\\{?(\\w+)}?")
+            val referencePattern = Regex("""\$\{?(\w+)}?""")
 
             paths.map { path ->
                 val expandedPath = path.expandVariable(referencePattern)

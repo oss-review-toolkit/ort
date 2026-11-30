@@ -129,7 +129,7 @@ class JiraNotifier(private val restClient: JiraRestClient) {
 
             if (avoidDuplicates) {
                 val searchResult = restClient.searchClient.searchJql(
-                    "project = \"$projectKey\" AND summary ~ \"$summary\""
+                    """project = "$projectKey" AND summary ~ "$summary""""
                 ).claim()
 
                 // TODO: Currently, only a comment is added to an issue if there is exactly one duplicate of it. If the

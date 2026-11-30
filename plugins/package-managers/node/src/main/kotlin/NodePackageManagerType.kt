@@ -120,7 +120,7 @@ enum class NodePackageManagerType(
         const val DEFINITION_FILE = "package.json"
 
         /** A regular expression to find an asterisk that is not surrounded by another asterisk. */
-        private val WORKSPACES_SINGLE_ASTERISK_REGEX = Regex("(?<!\\*)\\*(?!\\*)")
+        private val WORKSPACES_SINGLE_ASTERISK_REGEX = Regex("""(?<!\*)\*(?!\*)""")
 
         /** Return the set of package managers that are most likely responsible for the given [projectDir]. */
         fun forDirectory(projectDir: File): Set<NodePackageManagerType> {

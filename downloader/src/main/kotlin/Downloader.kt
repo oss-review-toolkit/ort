@@ -191,6 +191,7 @@ class Downloader(private val config: DownloaderConfiguration) {
         dryRun: Boolean = false
     ): RepositoryProvenance {
         if (pkg.vcsProcessed.url.isBlank()) {
+            @Suppress("StringShouldBeRawString")
             val hint = when (pkg.id.type) {
                 "Bundler", "Gem" ->
                     " Please define the \"source_code_uri\" in the \"metadata\" of the Gemspec, see: " +

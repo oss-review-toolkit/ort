@@ -134,6 +134,7 @@ fun getLicenseHeader(year: Int = 2017) =
     |
     """.trimMargin()
 
+@Suppress("StringShouldBeRawString")
 fun licenseToEnumEntry(info: LicenseInfo): String {
     var enumEntry = info.id.uppercase().replace(Regex("[-.]"), "_").replace("+", "PLUS")
     if (enumEntry.first().isDigit()) {
@@ -229,7 +230,7 @@ fun Task.generateEnumClass(
         | */
         |@KeepGeneratedSerializer
         |@Serializable(${className}Serializer::class)
-        |@Suppress("EnumEntryName", "EnumNaming")
+        |@Suppress("EnumEntryName", "EnumNaming", "StringShouldBeRawString")
         |enum class $className(
         |    /** The SPDX id of the $description. */
         |    val id: String,

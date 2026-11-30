@@ -124,7 +124,7 @@ class ScorecardFunTest : StringSpec({
                 with(result.healthMetrics.single { it.name == "CI-Tests" }) {
                     value shouldBe 10.0
                     criticality shouldBe Criticality.LOW
-                    reason should match("\\d+ out of \\d+ merged PRs checked by a CI test -- score normalized to 10")
+                    reason should match("""\d+ out of \d+ merged PRs checked by a CI test -- score normalized to 10""")
                     details should beEmpty()
                     documentation shouldBe "Determines if the project runs tests before pull requests are merged."
                     documentationLink.toString() should match("$checksUrl#${name.lowercase()}")
@@ -153,7 +153,7 @@ class ScorecardFunTest : StringSpec({
                 with(result.healthMetrics.single { it.name == "Contributors" }) {
                     value shouldBe 10.0
                     criticality shouldBe Criticality.LOW
-                    reason should match("project has \\d+ contributing companies or organizations")
+                    reason should match("""project has \d+ contributing companies or organizations""")
                     details.shouldBeSingle() should startWith("Info: found contributions from: ")
                     documentation shouldBe "Determines if the project has a set of contributors from multiple " +
                         "organizations (e.g., companies)."
@@ -204,7 +204,7 @@ class ScorecardFunTest : StringSpec({
                     value shouldBe 10.0
                     criticality shouldBe Criticality.LOW
                     reason should match(
-                        "\\d+ commit\\(s\\) and \\d+ issue activity found in the last 90 days -- score normalized to 10"
+                        """\d+ commit\(s\) and \d+ issue activity found in the last 90 days -- score normalized to 10"""
                     )
                     details should beEmpty()
                     documentation shouldBe "Determines if the project is \"actively maintained\"."
@@ -262,7 +262,7 @@ class ScorecardFunTest : StringSpec({
                 with(result.healthMetrics.single { it.name == "Signed-Releases" }) {
                     value shouldBe 8.0
                     criticality shouldBe Criticality.LOW
-                    reason should match("\\d+ out of the last \\d+ releases have a total of \\d+ signed artifacts.")
+                    reason should match("""\d+ out of the last \d+ releases have a total of \d+ signed artifacts.""")
 
                     details.forAll {
                         it should (
@@ -301,7 +301,7 @@ class ScorecardFunTest : StringSpec({
                 with(result.healthMetrics.single { it.name == "Vulnerabilities" }) {
                     value shouldBe 0.0
                     criticality shouldBe Criticality.CRITICAL
-                    reason should match("\\d+ existing vulnerabilities detected")
+                    reason should match("""\d+ existing vulnerabilities detected""")
                     // Do not explicitly assert all reported findings as there are currently hundrets of them.
                     details shouldHave atLeastSize(100)
                     documentation shouldBe "Determines if the project has open, known unfixed vulnerabilities."

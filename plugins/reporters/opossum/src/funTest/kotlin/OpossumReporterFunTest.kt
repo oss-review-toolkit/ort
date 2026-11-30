@@ -34,8 +34,8 @@ import org.ossreviewtoolkit.utils.test.readResource
 
 class OpossumReporterFunTest : WordSpec({
     val replacements = mapOf(
-        "(\"fileCreationDate\" ?: ?)\"[^\"]+\"" to "$1\"${LocalDateTime.MIN}\"",
-        "\"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\"" to "\"00000000-0000-0000-0000-000000000000\""
+        """("fileCreationDate" ?: ?)"[^"]+"""" to """$1"${LocalDateTime.MIN}"""",
+        """"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"""" to """"00000000-0000-0000-0000-000000000000""""
     )
 
     "The generated report" should {

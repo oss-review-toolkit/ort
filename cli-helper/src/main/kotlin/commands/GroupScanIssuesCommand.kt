@@ -86,19 +86,19 @@ private enum class ScanIssueCategory(
     val regex: Regex
 ) {
     PROVENANCE_INFO_MISSING(
-        "IOException: Could not resolve provenance for package '.*' for source code origins \\[.*\\]\\."
+        """IOException: Could not resolve provenance for package '.*' for source code origins \[.*\]\."""
     ),
     SCAN_TIMED_OUT(
-        "ERROR: Timeout after .* seconds while scanning file '.*'\\."
+        """ERROR: Timeout after .* seconds while scanning file '.*'\."""
     ),
     VCS_REVISION_NOT_FOUND(
-        ".*Could not resolve revision.*Could not find any revision candidates.*"
+        """.*Could not resolve revision.*Could not find any revision candidates.*"""
     ),
     VCS_PATH_NOT_EXISTENT(
-        ".*Could not resolve provenance.*because the requested VCS path.*does not exist."
+        """.*Could not resolve provenance.*because the requested VCS path.*does not exist."""
     ),
     VCS_TYPE_UNKNOWN(
-        ".*Could not determine VCS for type.*"
+        """.*Could not determine VCS for type.*"""
     ),
     OTHER("");
 
