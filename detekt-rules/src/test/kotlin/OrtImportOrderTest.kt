@@ -19,16 +19,22 @@
 
 package org.ossreviewtoolkit.detekt
 
+import dev.detekt.api.modifiedText
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
+import dev.detekt.test.utils.compileContentForTest
 
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.should
+import io.kotest.matchers.string.startWith
 
 class OrtImportOrderTest : WordSpec({
+    // Construct the rules before any file is compiled, which initializes the IntelliJ application. For this to cover
+    // the initialization order, this spec must run in its own JVM, see the test task configuration.
     val rule = OrtImportOrder(TestConfig("autoCorrect" to false))
+    val correctingRule = OrtImportOrder(TestConfig("autoCorrect" to true))
 
     "OrtImportOrder rule" should {
         "succeed if the order is correct" {
@@ -84,10 +90,41 @@ class OrtImportOrderTest : WordSpec({
                 """
                 import java.time.Instant
                 import kotlinx.coroutines.CoroutineScope
+
+                class B
                 """.trimIndent()
             )
 
             findings should haveSize(1)
+        }
+
+        "auto-correct the order of imports in multiple files" {
+            val files = listOf(
+                compileContentForTest(
+                    // language=Kotlin
+                    """
+                    import java.time.Instant
+                    import java.io.File
+
+                    class A
+                    """.trimIndent()
+                ),
+                compileContentForTest(
+                    // language=Kotlin
+                    """
+                    import kotlinx.coroutines.CoroutineScope
+                    import java.io.File
+
+                    class B
+                    """.trimIndent()
+                )
+            )
+
+            // The second file covers the extension point already having been registered.
+            files.forEach { correctingRule.lint(it) should haveSize(1) }
+
+            files[0].modifiedText should startWith("import java.io.File\nimport java.time.Instant\n")
+            files[1].modifiedText should startWith("import java.io.File\n\nimport kotlinx.coroutines.CoroutineScope\n")
         }
     }
 })

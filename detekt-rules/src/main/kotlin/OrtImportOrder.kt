@@ -104,13 +104,14 @@ class OrtImportOrder(
         val expectedImportOrder = createExpectedImportOrder(importPaths)
 
         if (importPaths != expectedImportOrder) {
-            if (autoCorrect) fixImportListOrder(checkNotNull(workingFile.importList), expectedImportOrder)
-
+            // Create the finding before auto-correcting as the location cannot be determined for modified elements.
             val finding = Finding(
                 Entity.from(importList),
                 "Imports are not sorted alphabetically or single blank lines are missing between different top-level " +
                     "packages"
             )
+
+            if (autoCorrect) fixImportListOrder(checkNotNull(workingFile.importList), expectedImportOrder)
 
             report(finding)
         }
