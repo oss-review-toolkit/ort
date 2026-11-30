@@ -121,23 +121,20 @@ class OrtImportOrder(
         val project = importList.project
         val factory = KtPsiFactory(project)
 
-        // Remove all existing imports and re-add them in the expected order.
+        // Remove all existing imports and re-add them in the expected order. Only separate the entries by line breaks,
+        // as the whitespace following the import list is not part of it and remains untouched.
         importList.allChildren.toList().forEach { it.delete() }
-        expectedImportOrder.forEach { importPath ->
+        expectedImportOrder.forEachIndexed { index, importPath ->
             if (importPath.isNotEmpty()) {
                 val import = importPath.substringBefore(" as ").trim()
                 val alias = importPath.substringAfter(" as ", "")
                     .takeIf { it.isNotBlank() }?.let { Name.identifier(it.trim()) }
                 val importDirective = factory.createImportDirective(ImportPath(FqName(import), false, alias))
                 importList.add(importDirective)
-                importList.addNewLine()
-            } else {
-                importList.addNewLine()
             }
-        }
 
-        // Ensure the last empty line is preserved.
-        if (expectedImportOrder.last().isNotEmpty()) importList.addNewLine()
+            if (index < expectedImportOrder.lastIndex) importList.addNewLine()
+        }
     }
 
     private fun createExpectedImportOrder(importPaths: List<String>): List<String> {
