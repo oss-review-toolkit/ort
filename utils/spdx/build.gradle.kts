@@ -231,19 +231,13 @@ fun Task.generateEnumClass(
         |@Serializable(${className}Serializer::class)
         |@Suppress("EnumEntryName", "EnumNaming")
         |enum class $className(
-        |    /**
-        |     * The SPDX id of the $description.
-        |     */
+        |    /** The SPDX id of the $description. */
         |    val id: String,
         |
-        |    /**
-        |     * The human-readable name of the $description.
-        |     */
+        |    /** The human-readable name of the $description. */
         |    val fullName: String,
         |
-        |    /**
-        |     * Whether the [id] is deprecated or not.
-        |     */
+        |    /** Whether the [id] is deprecated or not. */
         |    val deprecated: Boolean = false
         |) {
         |
@@ -269,9 +263,7 @@ fun Task.generateEnumClass(
         enumFile.appendText(
             """
         |
-        |        /**
-        |         * The version of the license list.
-        |         */
+        |        /** The version of the license list. */
         |        const val LICENSE_LIST_VERSION = "$spdxLicenseListVersion"
         |
             """.trimMargin()
@@ -282,9 +274,7 @@ fun Task.generateEnumClass(
         enumFile.appendText(
             """
         |
-        |        /**
-        |         * The map which associates SPDX exceptions with their applicable SPDX licenses.
-        |         */
+        |        /** The map which associates SPDX exceptions with their applicable SPDX licenses. */
         |        val association: Map<String, List<SpdxLicense>> by lazy {
         |            val resource = checkNotNull(SpdxLicenseException::class.java.getResource("/exception-association.yml"))
         |            resource.openStream().use { Yaml.default.decodeFromStream(it) }
@@ -297,9 +287,7 @@ fun Task.generateEnumClass(
     enumFile.appendText(
         """
         |
-        |        /**
-        |         * Return the enum value for the given [id], or null if it is no SPDX $description id.
-        |         */
+        |        /** Return the enum value for the given [id], or null if it is no SPDX $description id. */
         |        @JvmStatic
         |        fun forId(id: String) = ENUM_ENTRY_FOR_LOWERCASE_ID_OR_FULL_NAME[id.lowercase()]
         |    }
@@ -310,9 +298,7 @@ fun Task.generateEnumClass(
 
     enumFile.appendText(
         """
-        |    /**
-        |     * The full $description text as a string.
-        |     */
+        |    /** The full $description text as a string. */
         |    val text by lazy { checkNotNull(javaClass.getResource("/$resourcePath/${'$'}id")).readText() }
         |}
         |
