@@ -91,11 +91,20 @@ describe("LicenseChoicesTable", () => {
     it("links a package-specific choice to its package", async () => {
         const onSelectPackage = vi.fn();
         const user = userEvent.setup();
-        render(<LicenseChoicesTable licenseChoices={CHOICES} onSelectPackage={onSelectPackage} />);
+        render(
+            <LicenseChoicesTable licenseChoices={CHOICES} onSelectPackage={onSelectPackage} hasPackage={() => true} />,
+        );
 
         await user.click(screen.getAllByRole("button", { name: PACKAGE_ID })[0] as HTMLElement);
 
         expect(onSelectPackage).toHaveBeenCalledWith(PACKAGE_ID);
+    });
+
+    it("leaves a package id unlinked when the report has no package with that id", () => {
+        render(<LicenseChoicesTable licenseChoices={CHOICES} onSelectPackage={vi.fn()} hasPackage={() => false} />);
+
+        expect(screen.queryByRole("button", { name: PACKAGE_ID })).not.toBeInTheDocument();
+        expect(screen.getAllByText(PACKAGE_ID)).toHaveLength(2);
     });
 
     it("leaves the package id unlinked when there is nowhere to navigate", () => {

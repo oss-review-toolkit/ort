@@ -37,6 +37,8 @@ export interface LicenseChoicesTableProps {
     licenseChoices: WebAppLicenseChoices;
     // Jumps to a package in the results table; package-specific rows link their package id when set.
     onSelectPackage?: (packageId: string) => void;
+    // Returns whether this report has a package with the given id; only such package ids get a link.
+    hasPackage?: (packageId: string) => boolean;
 }
 
 /** One applied license choice: a disjunctive expression and the license picked out of it. */
@@ -91,7 +93,7 @@ function buildRows(licenseChoices: WebAppLicenseChoices): LicenseChoiceRow[] {
 // A table of the license choices applied to this run: which disjunctive (OR) expression each one resolves,
 // the license it selects, whether it applies repository-wide or to a single package, and the comment
 // explaining it, if one was configured.
-function LicenseChoicesTable({ licenseChoices, onSelectPackage }: LicenseChoicesTableProps): JSX.Element {
+function LicenseChoicesTable({ licenseChoices, onSelectPackage, hasPackage }: LicenseChoicesTableProps): JSX.Element {
     const data = useMemo(() => buildRows(licenseChoices), [licenseChoices]);
 
     const columns = useMemo<ColumnDef<LicenseChoiceRow, unknown>[]>(
@@ -105,15 +107,22 @@ function LicenseChoicesTable({ licenseChoices, onSelectPackage }: LicenseChoices
                         <DataTableFacetedFilter column={column} title="Applies to" />
                     </div>
                 ),
-                cell: ({ row }) =>
-                    row.original.packageId ? (
-                        <PackageLink
-                            id={row.original.packageId}
-                            {...(onSelectPackage ? { onClick: onSelectPackage } : {})}
-                        />
-                    ) : (
-                        <span className="text-muted-foreground text-xs">{ALL_PACKAGES}</span>
-                    ),
+                cell: ({ row }) => {
+                    const { packageId } = row.original;
+
+                    // Match repository-wide license choice without package id.
+                    if (!packageId) {
+                        return <span className="text-muted-foreground text-xs">{ALL_PACKAGES}</span>;
+                    }
+
+                    // Match package id of a package in the report.
+                    if (onSelectPackage && hasPackage?.(packageId)) {
+                        return <PackageLink id={packageId} onClick={onSelectPackage} />;
+                    }
+
+                    // Otherwise render package id as plain text.
+                    return <PackageLink id={packageId} />;
+                },
                 filterFn: "arrIncludesSome",
                 enableColumnFilter: true,
             },
@@ -150,7 +159,7 @@ function LicenseChoicesTable({ licenseChoices, onSelectPackage }: LicenseChoices
                 meta: { cellClassName: "whitespace-pre-wrap" },
             },
         ],
-        [onSelectPackage],
+        [onSelectPackage, hasPackage],
     );
 
     return (
