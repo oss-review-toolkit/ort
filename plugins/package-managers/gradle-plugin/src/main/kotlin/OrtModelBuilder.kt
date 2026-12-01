@@ -59,6 +59,21 @@ internal class OrtModelBuilder : ToolingModelBuilder {
     private val ortComponentReferenceCache = mutableMapOf<OrtComponentReference, OrtComponentReference>()
 
     /**
+     * The references created for components of the configuration that is currently processed, to reuse them for other
+     * paths to the same component. All paths to a component lead to the same [ResolvedComponentResult] and thus to the
+     * same dependencies. Only the references of components that are part of a dependency cycle depend on the path, as
+     * the cycle gets cut at a different place for each path, so these are not reused, see [componentsInCycles].
+     */
+    private val referencesForComponent = mutableMapOf<ComponentIdentifier, OrtComponentReference>()
+
+    /**
+     * The components of the configuration that is currently processed that are known to be part of a dependency cycle.
+     * While creating the dependencies of such a component, the cycle always gets cut at the component itself or at a
+     * component above it on the path, so the component is known to be part of the cycle before its reference exists.
+     */
+    private val componentsInCycles = mutableSetOf<ComponentIdentifier>()
+
+    /**
      * The project that the dependency tree model is currently built for. This is used to detect and filter out
      * dependencies that (transitively) resolve back to this very project, see [isSelfDependency].
      */
@@ -113,6 +128,10 @@ internal class OrtModelBuilder : ToolingModelBuilder {
 
                 componentsForId.putIfAbsent(ortComponent.componentId, ortComponent)
             }
+
+            // Components are only identical within the same resolution result.
+            referencesForComponent.clear()
+            componentsInCycles.clear()
 
             // Omit configurations without dependencies.
             root.dependencies.takeUnless { it.isEmpty() }?.let { dependencies ->
@@ -260,7 +279,14 @@ internal class OrtModelBuilder : ToolingModelBuilder {
         val id = selected.id
 
         // Cut the graph on cyclic dependencies.
-        if (id in visited) return null
+        if (id in visited) {
+            // The visited components are in path order, so all components from this one on are part of the cycle.
+            componentsInCycles += visited.dropWhile { it != id }
+            return null
+        }
+
+        // Without reuse, the graph would be unfolded path by path, which takes exponential time for large graphs.
+        referencesForComponent[id]?.let { return it }
 
         if (id is ModuleComponentIdentifier) {
             return OrtComponentReferenceImpl(
@@ -269,7 +295,7 @@ internal class OrtModelBuilder : ToolingModelBuilder {
             ).run {
                 // Use the same instance for identical subtrees to reduce main memory consumption.
                 ortComponentReferenceCache.getOrPut(this) { this }
-            }
+            }.also { if (id !in componentsInCycles) referencesForComponent[id] = it }
         }
 
         if (id is ProjectComponentIdentifier) {
@@ -290,7 +316,7 @@ internal class OrtModelBuilder : ToolingModelBuilder {
             ).run {
                 // Use the same instance for identical subtrees to reduce main memory consumption.
                 ortComponentReferenceCache.getOrPut(this) { this }
-            }
+            }.also { if (id !in componentsInCycles) referencesForComponent[id] = it }
         }
 
         val message = "Unhandled component identifier type $id."
