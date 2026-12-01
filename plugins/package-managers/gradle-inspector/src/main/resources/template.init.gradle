@@ -32,6 +32,7 @@ initscript {
 gradle.projectsLoaded {
     rootProject.ext.ortExcludedScopes = '<REPLACE_EXCLUDED_SCOPES>'
     rootProject.ext.ortIncludedScopes = '<REPLACE_INCLUDED_SCOPES>'
+    rootProject.ext.ortResolveBuildScriptDependencies = <REPLACE_RESOLVE_BUILD_SCRIPT_DEPENDENCIES>
 }
 
 allprojects {

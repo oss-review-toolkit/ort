@@ -29,16 +29,19 @@ import org.apache.maven.model.building.ModelBuildingResult
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.artifacts.ConfigurationContainer
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentSelector
+import org.gradle.api.artifacts.dsl.DependencyHandler
 import org.gradle.api.artifacts.repositories.UrlArtifactRepository
 import org.gradle.api.artifacts.result.DependencyResult
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.initialization.dsl.ScriptHandler
 import org.gradle.api.internal.GradleInternal
 import org.gradle.api.internal.artifacts.DefaultModuleIdentifier
 import org.gradle.api.internal.artifacts.result.ResolvedComponentResultInternal
@@ -49,6 +52,28 @@ import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
 import org.gradle.tooling.provider.model.ToolingModelBuilder
 import org.gradle.util.GradleVersion
+
+/**
+ * The configurations of a project, or of a build or settings script, along with what is needed to resolve them. Each
+ * source has its own [repositories], as repositories of different sources may have the same names but different URLs.
+ * The names of scopes created from the configurations are prefixed with [scopePrefix].
+ */
+private class ConfigurationSource(
+    val scopePrefix: String,
+    val configurations: ConfigurationContainer,
+    val dependencies: DependencyHandler,
+    val repositories: Map<String, UrlArtifactRepository>
+) {
+    fun scopeName(config: Configuration) = "$scopePrefix${config.name}"
+}
+
+private fun ScriptHandler.toConfigurationSource(scopePrefix: String) =
+    ConfigurationSource(
+        scopePrefix,
+        configurations,
+        dependencies,
+        repositories.associateNamesWithUrlsTo(mutableMapOf())
+    )
 
 internal class OrtModelBuilder : ToolingModelBuilder {
     private val repositories = mutableMapOf<String, UrlArtifactRepository>()
@@ -90,16 +115,35 @@ internal class OrtModelBuilder : ToolingModelBuilder {
             )
         }
 
-        val relevantConfigurations = project.configurations.filter { config ->
-            config.isRelevant() && config.name.isOrtScopeIncluded(excludedScopes, includedScopes)
+        val resolveBuildScriptDependencies =
+            project.rootProject.extensions.extraProperties.get("ortResolveBuildScriptDependencies") as Boolean
+
+        val sources = buildList {
+            add(ConfigurationSource("", project.configurations, project.dependencies, repositories))
+
+            if (resolveBuildScriptDependencies) {
+                add(project.buildscript.toConfigurationSource("buildscript:"))
+
+                // Settings belong to the whole build, so only report their dependencies for the root project.
+                if (project == project.rootProject) {
+                    val settings = (project.gradle as GradleInternal).settings
+                    add(settings.buildscript.toConfigurationSource("buildscript:settings:"))
+                }
+            }
+        }
+
+        val relevantConfigurations = sources.flatMap { source ->
+            source.configurations.filter { config ->
+                config.isRelevant() && source.scopeName(config).isOrtScopeIncluded(excludedScopes, includedScopes)
+            }.map { source to it }
         }
 
         val componentsForId = mutableMapOf<OrtComponentIdentifier, OrtComponent>()
 
-        val ortConfigurations = relevantConfigurations.mapNotNull { config ->
+        val ortConfigurations = relevantConfigurations.mapNotNull { (source, config) ->
             // Explicitly resolve all POM files and their parents, as the latter otherwise may get resolved in Gradle's
             // own binary "descriptor.bin" format only.
-            val poms = project.resolvePoms(config)
+            val poms = source.dependencies.resolvePoms(config)
 
             // Get the root of the resolved dependency graph. This is also what Gradle's own "dependencies" task uses to
             // recursively obtain information about resolved dependencies. Resolving dependencies triggers the download
@@ -109,7 +153,11 @@ internal class OrtModelBuilder : ToolingModelBuilder {
             val root = config.incoming.resolutionResult.root
 
             config.incoming.resolutionResult.allComponents.forEach { component ->
-                val ortComponent = component.toOrtComponent(poms) ?: return@forEach
+                // The root resolves the configuration and is no dependency of it. For build script configurations, it
+                // is not even the project, but a component of its own type.
+                if (component.id == root.id) return@forEach
+
+                val ortComponent = component.toOrtComponent(poms, source.repositories) ?: return@forEach
 
                 componentsForId.putIfAbsent(ortComponent.componentId, ortComponent)
             }
@@ -117,7 +165,7 @@ internal class OrtModelBuilder : ToolingModelBuilder {
             // Omit configurations without dependencies.
             root.dependencies.takeUnless { it.isEmpty() }?.let { dependencies ->
                 OrtConfigurationImpl(
-                    name = config.name,
+                    name = source.scopeName(config),
                     dependencies = dependencies.toOrtComponentReferences(emptySet())
                 )
             }
@@ -135,11 +183,14 @@ internal class OrtModelBuilder : ToolingModelBuilder {
         )
     }
 
-    private fun ResolvedComponentResult.toOrtComponent(poms: Map<String, ModelBuildingResult>): OrtComponent? {
+    private fun ResolvedComponentResult.toOrtComponent(
+        poms: Map<String, ModelBuildingResult>,
+        repositories: Map<String, UrlArtifactRepository>
+    ): OrtComponent? {
         val componentId = id
 
         if (componentId is ModuleComponentIdentifier) {
-            val pomFile = getPomFile()
+            val pomFile = getPomFile(repositories)
 
             val modelBuildingResult = poms[id.toString()]
             if (modelBuildingResult == null) {
@@ -301,7 +352,7 @@ internal class OrtModelBuilder : ToolingModelBuilder {
         return null
     }
 
-    private fun ResolvedComponentResult.getPomFile(): String? {
+    private fun ResolvedComponentResult.getPomFile(repositories: Map<String, UrlArtifactRepository>): String? {
         if (this !is ResolvedComponentResultInternal) return null
         val id = this.id as? ModuleComponentIdentifier ?: return null
 
@@ -343,7 +394,7 @@ internal class OrtModelBuilder : ToolingModelBuilder {
 }
 
 /** Resolve the POM files for all dependences in the given [Gradle configuration][config] incl. their parent POMs. */
-private fun Project.resolvePoms(config: Configuration): Map<String, ModelBuildingResult> {
+private fun DependencyHandler.resolvePoms(config: Configuration): Map<String, ModelBuildingResult> {
     val allComponentIds = config.incoming.resolutionResult.allComponents.map { it.id }
 
     // Get the POM files for all resolved dependencies.
@@ -365,8 +416,8 @@ private fun Project.resolvePoms(config: Configuration): Map<String, ModelBuildin
 }
 
 /** Resolve the POM files for the given [componentIds] and return them. */
-private fun Project.resolvePoms(componentIds: List<ComponentIdentifier>): List<ResolvedArtifactResult> {
-    val resolutionResult = dependencies.createArtifactResolutionQuery()
+private fun DependencyHandler.resolvePoms(componentIds: List<ComponentIdentifier>): List<ResolvedArtifactResult> {
+    val resolutionResult = createArtifactResolutionQuery()
         .forComponents(componentIds.distinct())
         .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java)
         .execute()

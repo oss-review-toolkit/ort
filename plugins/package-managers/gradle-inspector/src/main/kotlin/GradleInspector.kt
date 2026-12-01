@@ -50,6 +50,7 @@ import org.ossreviewtoolkit.model.createAndLogIssue
 import org.ossreviewtoolkit.model.utils.DependencyGraphBuilder
 import org.ossreviewtoolkit.model.utils.isScopeIncluded
 import org.ossreviewtoolkit.plugins.api.OrtPlugin
+import org.ossreviewtoolkit.plugins.api.OrtPluginOption
 import org.ossreviewtoolkit.plugins.api.PluginDescriptor
 import org.ossreviewtoolkit.utils.common.Os
 import org.ossreviewtoolkit.utils.common.collectMessages
@@ -95,7 +96,16 @@ data class GradleInspectorConfig(
      * The directory of the Java home to use when analyzing projects. By default, the same Java home as for ORT itself
      * is used.
      */
-    val javaHome: String?
+    val javaHome: String?,
+
+    /**
+     * Also report the dependencies of build scripts, like applied Gradle plugins and their transitive dependencies.
+     * They are added as scopes named after the build script configuration with a "buildscript:" prefix, for example
+     * "buildscript:classpath". The dependencies of the settings script are added to the root project only, with a
+     * "buildscript:settings:" prefix. Disabled by default.
+     */
+    @OrtPluginOption(defaultValue = "false")
+    val resolveBuildScriptDependencies: Boolean
 )
 
 /**
@@ -127,6 +137,7 @@ class GradleInspector(
             .replace("<REPLACE_PLUGIN_JAR>", pluginJar.invariantSeparatorsPath)
             .replace("<REPLACE_EXCLUDED_SCOPES>", excludedScopes.joinToString("\u0000"))
             .replace("<REPLACE_INCLUDED_SCOPES>", includedScopes.joinToString("\u0000"))
+            .replace("<REPLACE_RESOLVE_BUILD_SCRIPT_DEPENDENCIES>", config.resolveBuildScriptDependencies.toString())
 
         val initScript = toolsDir / "init.gradle"
 
