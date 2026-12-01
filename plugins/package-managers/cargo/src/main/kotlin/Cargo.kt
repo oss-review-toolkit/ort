@@ -115,11 +115,7 @@ class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor)
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
-        val metadataProcess = CargoCommand.run("metadata", "--format-version=1", "--manifest-path=$definitionFile")
-            .requireSuccess()
-        val metadata = json.decodeFromString<CargoMetadata>(metadataProcess.stdout)
-
-        logger.debug { "Metadata has ${metadata.packages.size} packages and / or projects." }
+        val metadata = getMetadata(definitionFile)
 
         val lockfile = resolveLockfile(metadata)
 
@@ -181,6 +177,17 @@ class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor)
 }
 
 private val logger = loggerOf(MethodHandles.lookup().lookupClass())
+
+/** Return the metadata for the project defined by [definitionFile]. */
+private fun getMetadata(definitionFile: File): CargoMetadata {
+    val args = listOf("metadata", "--format-version=1", "--manifest-path=$definitionFile")
+
+    val metadata = json.decodeFromString<CargoMetadata>(CargoCommand.run(*args.toTypedArray()).requireSuccess().stdout)
+
+    logger.debug { "Metadata has ${metadata.packages.size} packages and / or projects." }
+
+    return metadata
+}
 
 /**
  * Cargo.lock is located next to Cargo.toml or in one of the parent directories. The latter is the case when the
