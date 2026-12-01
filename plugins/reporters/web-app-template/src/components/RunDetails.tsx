@@ -111,6 +111,7 @@ function RunDetails({ focusTab, onSelectPackage, webAppEvaluatedModel }: RunDeta
                         <LicenseChoicesTable
                             licenseChoices={webAppEvaluatedModel.licenseChoices}
                             {...(onSelectPackage ? { onSelectPackage } : {})}
+                            hasPackage={(packageId) => !Array.isArray(webAppEvaluatedModel.getPackageById(packageId))}
                         />
                     </div>
                 ),

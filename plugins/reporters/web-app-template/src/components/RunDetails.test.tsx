@@ -18,7 +18,8 @@
  */
 
 import { screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { RunDetails } from "@/components/RunDetails";
 import type WebAppEvaluatedModel from "@/models/WebAppEvaluatedModel";
 import { buildResult, loadSampleEvaluatedModel } from "@/test/fixture";
@@ -73,6 +74,19 @@ describe("RunDetails", () => {
         render(<RunDetails focusTab="license-choices" webAppEvaluatedModel={result} />);
 
         expect(screen.getByRole("tab", { name: /license choices/i })).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("links a License Choices package id that names a package in the report", async () => {
+        const packageId = "PyPI::six:1.17.0";
+        const onSelectPackage = vi.fn();
+        const user = userEvent.setup();
+        render(
+            <RunDetails focusTab="license-choices" onSelectPackage={onSelectPackage} webAppEvaluatedModel={result} />,
+        );
+
+        await user.click(screen.getByRole("button", { name: packageId }));
+
+        expect(onSelectPackage).toHaveBeenCalledWith(packageId);
     });
 
     it("opens the focused tab first when focusTab is set", () => {
