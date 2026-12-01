@@ -60,7 +60,13 @@ internal data class OrtComponentIdentifierImpl(
 internal data class OrtComponentReferenceImpl(
     override val componentId: OrtComponentIdentifier,
     override val dependencies: List<OrtComponentReference>
-) : OrtComponentReference, Serializable
+) : OrtComponentReference, Serializable {
+    // Subtrees are shared between references, so only compute the recursive hash code once per reference instead of
+    // traversing the whole subtree on every call.
+    private val hash by lazy { 31 * componentId.hashCode() + dependencies.hashCode() }
+
+    override fun hashCode() = hash
+}
 
 @Suppress("SerialVersionUIDInSerializableClass")
 internal class OrtComponentImpl(
