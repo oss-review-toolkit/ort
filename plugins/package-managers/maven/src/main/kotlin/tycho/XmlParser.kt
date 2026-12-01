@@ -22,6 +22,7 @@ package org.ossreviewtoolkit.plugins.packagemanagers.maven.tycho
 import java.io.File
 import java.io.InputStream
 
+import javax.xml.XMLConstants
 import javax.xml.parsers.SAXParserFactory
 
 import org.xml.sax.Attributes
@@ -84,11 +85,24 @@ internal class ElementHandler<S : Any>(initialState: S) : DefaultHandler() {
 }
 
 /**
+ * The SAX feature that makes the parser reject documents containing a document type declaration. This prevents XML
+ * external entity (XXE) attacks and entity expansion attacks.
+ */
+private const val FEATURE_DISALLOW_DOCTYPE_DECL = "http://apache.org/xml/features/disallow-doctype-decl"
+
+/**
  * Parse the given [stream] with an XML document using the given [handler] and return the result produced by the
- * [handler]. Callers are responsible for closing the [stream].
+ * [handler]. Callers are responsible for closing the [stream]. The parser rejects documents with a document type
+ * declaration, as the parsed documents may come from untrusted sources like remote P2 repositories, and the documents
+ * used by Tycho do not need one.
  */
 internal fun <S : Any> parseXml(stream: InputStream, handler: ElementHandler<S>): S {
-    val factory = SAXParserFactory.newInstance()
+    val factory = SAXParserFactory.newInstance().apply {
+        setFeature(FEATURE_DISALLOW_DOCTYPE_DECL, true)
+        setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+        isXIncludeAware = false
+    }
+
     val parser = factory.newSAXParser()
 
     parser.parse(stream, handler)
