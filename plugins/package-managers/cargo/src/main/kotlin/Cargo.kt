@@ -67,15 +67,32 @@ internal object CargoCommand : CommandLineTool {
         output.removePrefix("cargo ").substringBefore(' ')
 }
 
+data class CargoConfig(
+    /**
+     * The targets to resolve dependencies for, specified as target triples like `x86_64-unknown-linux-gnu`, see
+     * https://doc.rust-lang.org/cargo/appendix/glossary.html#target. If set, dependencies are resolved separately for
+     * each target and put into three scopes per target, which have the target triple as a suffix of their name:
+     * `dependencies-<triple>`, `dev-dependencies-<triple>`, and `build-dependencies-<triple>`. If not set, dependencies
+     * are resolved for all targets at once and put into the scopes `dependencies`, `dev-dependencies`, and
+     * `build-dependencies`.
+     */
+    val targets: List<String>?
+)
+
 /** The [Cargo](https://doc.rust-lang.org/cargo/) package manager for Rust. */
 @OrtPlugin(
     displayName = "Cargo",
     summary = "The Cargo package manager for Rust.",
     factory = PackageManagerFactory::class
 )
-class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor) : PackageManager(PROJECT_TYPE) {
+class Cargo(
+    override val descriptor: PluginDescriptor = CargoFactory.descriptor,
+    private val config: CargoConfig
+) : PackageManager(PROJECT_TYPE) {
     private val graphBuilder = DependencyGraphBuilder(CargoDependencyHandler)
-    private val contextForWorkspaceRoot = mutableMapOf<String, CargoProjectContext>()
+
+    /** The contexts by workspace root and target, where a null target stands for all targets. */
+    private val contextForWorkspaceRootAndTarget = mutableMapOf<Pair<String, String?>, CargoProjectContext>()
 
     override val globsForDefinitionFiles = listOf("Cargo.toml")
 
@@ -115,7 +132,12 @@ class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor)
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
-        val metadata = getMetadata(definitionFile)
+        // A null target stands for all targets. Handle an empty list like an unset option.
+        val targets = config.targets.orEmpty().ifEmpty { listOf(null) }
+        val metadataForTarget = targets.associateWith { getMetadata(definitionFile, it) }
+
+        // The properties used from here on do not depend on the target.
+        val metadata = metadataForTarget.values.first()
 
         val lockfile = resolveLockfile(metadata)
 
@@ -123,38 +145,40 @@ class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor)
             lockfile.isFile
         }
 
-        // All members of a workspace share the same metadata, so only create a single context for them.
-        val context = contextForWorkspaceRoot.getOrPut(metadata.workspaceRoot) {
-            CargoProjectContext(
-                analysisRoot,
-                packageById = metadata.packages.associateBy { it.id },
-                nodeById = metadata.resolve.nodes.associateBy { it.id },
-                hashes = readHashes(lockfile)
-            )
-        }
-
-        val packageById = context.packageById
-        val nodeById = context.nodeById
+        val hashes = readHashes(lockfile)
 
         // Virtual workspaces have been filtered out in "mapDefinitionFiles".
         val projectId = checkNotNull(metadata.resolve.root)
 
-        val dependenciesByScopeName = mutableMapOf<String, MutableSet<CargoDependency>>()
-        nodeById.getValue(projectId).deps.forEach { dep ->
-            dep.depKinds.forEach { depKind ->
-                SCOPE_NAME_FOR_KIND[depKind.kind]?.also { scopeName ->
-                    dependenciesByScopeName.getOrPut(scopeName) { mutableSetOf() } +=
-                        CargoDependency(nodeById.getValue(dep.pkg), context)
+        val projectPkg = metadata.packages.single { it.id == projectId }.let { cargoPkg ->
+            cargoPkg.toPackage(hashes).let { it.copy(id = it.id.copy(type = projectType)) }
+        }
+
+        metadataForTarget.forEach { (target, targetMetadata) ->
+            // All members of a workspace share the same metadata, so only create a single context for them.
+            val context = contextForWorkspaceRootAndTarget.getOrPut(targetMetadata.workspaceRoot to target) {
+                CargoProjectContext(
+                    analysisRoot,
+                    packageById = targetMetadata.packages.associateBy { it.id },
+                    nodeById = targetMetadata.resolve.nodes.associateBy { it.id },
+                    hashes = hashes
+                )
+            }
+
+            val dependenciesByScopeName = mutableMapOf<String, MutableSet<CargoDependency>>()
+            context.nodeById.getValue(projectId).deps.forEach { dep ->
+                dep.depKinds.forEach { depKind ->
+                    SCOPE_NAME_FOR_KIND[depKind.kind]?.also { kindName ->
+                        val scopeName = listOfNotNull(kindName, target).joinToString("-")
+                        dependenciesByScopeName.getOrPut(scopeName) { mutableSetOf() } +=
+                            CargoDependency(context.nodeById.getValue(dep.pkg), context)
+                    }
                 }
             }
-        }
 
-        val projectPkg = packageById.getValue(projectId).let { cargoPkg ->
-            cargoPkg.toPackage(context.hashes).let { it.copy(id = it.id.copy(type = projectType)) }
-        }
-
-        dependenciesByScopeName.forEach { (scopeName, dependencies) ->
-            graphBuilder.addDependencies(projectPkg.id, scopeName, dependencies)
+            dependenciesByScopeName.forEach { (scopeName, dependencies) ->
+                graphBuilder.addDependencies(projectPkg.id, scopeName, dependencies)
+            }
         }
 
         val project = Project(
@@ -178,13 +202,23 @@ class Cargo(override val descriptor: PluginDescriptor = CargoFactory.descriptor)
 
 private val logger = loggerOf(MethodHandles.lookup().lookupClass())
 
-/** Return the metadata for the project defined by [definitionFile]. */
-private fun getMetadata(definitionFile: File): CargoMetadata {
-    val args = listOf("metadata", "--format-version=1", "--manifest-path=$definitionFile")
+/**
+ * Return the metadata for the project defined by [definitionFile]. If a [target] triple is given, the dependency graph
+ * only contains the dependencies for that target, otherwise it contains the dependencies for all targets.
+ */
+private fun getMetadata(definitionFile: File, target: String?): CargoMetadata {
+    val args = listOfNotNull(
+        "metadata",
+        "--format-version=1",
+        "--manifest-path=$definitionFile",
+        target?.let { "--filter-platform=$it" }
+    )
 
     val metadata = json.decodeFromString<CargoMetadata>(CargoCommand.run(*args.toTypedArray()).requireSuccess().stdout)
 
-    logger.debug { "Metadata has ${metadata.packages.size} packages and / or projects." }
+    logger.debug {
+        "Metadata for ${target ?: "all targets"} has ${metadata.packages.size} packages and / or projects."
+    }
 
     return metadata
 }
