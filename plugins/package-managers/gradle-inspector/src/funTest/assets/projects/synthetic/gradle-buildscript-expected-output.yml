@@ -1,0 +1,249 @@
+---
+project:
+  id: "Gradle:org.ossreviewtoolkit.gradle.example:gradle-buildscript:1.0.0"
+  definition_file_path: "plugins/package-managers/gradle-inspector/src/funTest/assets/projects/synthetic/gradle-buildscript/build.gradle"
+  declared_licenses: []
+  declared_licenses_processed: {}
+  vcs:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: "Git"
+    url: "<REPLACE_VCS_PROCESSED_URL>"
+    revision: "<REPLACE_VCS_REVISION>"
+    path: "plugins/package-managers/gradle-inspector/src/funTest/assets/projects/synthetic/gradle-buildscript"
+  homepage_url: ""
+  scopes:
+  - name: "buildscript:classpath"
+    dependencies:
+    - id: "Maven:com.adarshr.test-logger:com.adarshr.test-logger.gradle.plugin:4.0.0"
+      dependencies:
+      - id: "Maven:com.adarshr:gradle-test-logger-plugin:4.0.0"
+        dependencies:
+        - id: "Maven:org.fusesource.jansi:jansi:2.4.0"
+    - id: "Maven:de.undercouch:gradle-download-task:5.6.0"
+  - name: "buildscript:settings:classpath"
+    dependencies:
+    - id: "Maven:org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0"
+      dependencies:
+      - id: "Maven:org.gradle.toolchains:foojay-resolver:1.0.0"
+  - name: "compileClasspath"
+    dependencies:
+    - id: "Maven:log4j:log4j:1.2.17"
+  - name: "runtimeClasspath"
+    dependencies:
+    - id: "Maven:log4j:log4j:1.2.17"
+  - name: "testCompileClasspath"
+    dependencies:
+    - id: "Maven:log4j:log4j:1.2.17"
+  - name: "testRuntimeClasspath"
+    dependencies:
+    - id: "Maven:log4j:log4j:1.2.17"
+packages:
+- id: "Maven:com.adarshr:gradle-test-logger-plugin:4.0.0"
+  purl: "pkg:maven/com.adarshr/gradle-test-logger-plugin@4.0.0"
+  declared_licenses: []
+  declared_licenses_processed: {}
+  description: ""
+  homepage_url: ""
+  binary_artifact:
+    url: "https://plugins.gradle.org/m2/com/adarshr/gradle-test-logger-plugin/4.0.0/gradle-test-logger-plugin-4.0.0.jar"
+    hash:
+      value: "9b3ee6759e40da1db7c0d868f7b4d9cc32de7b51"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://plugins.gradle.org/m2/com/adarshr/gradle-test-logger-plugin/4.0.0/gradle-test-logger-plugin-4.0.0-sources.jar"
+    hash:
+      value: "8b8b0b174e2e483037125e1dd9913b8b97246aba"
+      algorithm: "SHA-1"
+  vcs:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+- id: "Maven:com.adarshr.test-logger:com.adarshr.test-logger.gradle.plugin:4.0.0"
+  purl: "pkg:maven/com.adarshr.test-logger/com.adarshr.test-logger.gradle.plugin@4.0.0"
+  declared_licenses: []
+  declared_licenses_processed: {}
+  description: ""
+  homepage_url: ""
+  binary_artifact:
+    url: "https://plugins.gradle.org/m2/com/adarshr/test-logger/com.adarshr.test-logger.gradle.plugin/4.0.0/com.adarshr.test-logger.gradle.plugin-4.0.0.pom"
+    hash:
+      value: "adac5992a9b83e26aaf073bfe94e5e90c2a3c5d7"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://plugins.gradle.org/m2/com/adarshr/test-logger/com.adarshr.test-logger.gradle.plugin/4.0.0/com.adarshr.test-logger.gradle.plugin-4.0.0.pom"
+    hash:
+      value: "adac5992a9b83e26aaf073bfe94e5e90c2a3c5d7"
+      algorithm: "SHA-1"
+  vcs:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  is_metadata_only: true
+- id: "Maven:de.undercouch:gradle-download-task:5.6.0"
+  purl: "pkg:maven/de.undercouch/gradle-download-task@5.6.0"
+  authors:
+  - "Michel Kraemer"
+  declared_licenses:
+  - "The Apache Software License, Version 2.0"
+  declared_licenses_processed:
+    spdx_expression: "Apache-2.0"
+    mapped:
+      The Apache Software License, Version 2.0: "Apache-2.0"
+  description: "Adds a download task to Gradle that displays progress information"
+  homepage_url: "https://github.com/michel-kraemer/gradle-download-task"
+  binary_artifact:
+    url: "https://repo.maven.apache.org/maven2/de/undercouch/gradle-download-task/5.6.0/gradle-download-task-5.6.0.jar"
+    hash:
+      value: "28d1bd7f90c4223629d27064476d5b105f8664f8"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://repo.maven.apache.org/maven2/de/undercouch/gradle-download-task/5.6.0/gradle-download-task-5.6.0-sources.jar"
+    hash:
+      value: "e88bc2610f125f56eb8ed200621866bdfa94633d"
+      algorithm: "SHA-1"
+  vcs:
+    type: "Git"
+    url: "git://github.com/michel-kraemer/gradle-download-task.git"
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: "Git"
+    url: "https://github.com/michel-kraemer/gradle-download-task.git"
+    revision: ""
+    path: ""
+- id: "Maven:log4j:log4j:1.2.17"
+  purl: "pkg:maven/log4j/log4j@1.2.17"
+  authors:
+  - "Apache Software Foundation"
+  declared_licenses:
+  - "The Apache Software License, Version 2.0"
+  declared_licenses_processed:
+    spdx_expression: "Apache-2.0"
+    mapped:
+      The Apache Software License, Version 2.0: "Apache-2.0"
+  description: "Apache Log4j 1.2"
+  homepage_url: "http://logging.apache.org/log4j/1.2/"
+  binary_artifact:
+    url: "https://repo.maven.apache.org/maven2/log4j/log4j/1.2.17/log4j-1.2.17.jar"
+    hash:
+      value: "5af35056b4d257e4b64b9e8069c0746e8b08629f"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://repo.maven.apache.org/maven2/log4j/log4j/1.2.17/log4j-1.2.17-sources.jar"
+    hash:
+      value: "677abe279b68c5e7490d6d50c6951376238d7d3e"
+      algorithm: "SHA-1"
+  vcs:
+    type: "Subversion"
+    url: "http://svn.apache.org/repos/asf/logging/log4j/tags/v1_2_17_rc3"
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: "Subversion"
+    url: "http://svn.apache.org/repos/asf/logging/log4j"
+    revision: "tags/v1_2_17_rc3"
+    path: ""
+- id: "Maven:org.fusesource.jansi:jansi:2.4.0"
+  purl: "pkg:maven/org.fusesource.jansi/jansi@2.4.0"
+  authors:
+  - "FuseSource, Corp."
+  - "Guillaume Nodet"
+  - "Hiram Chirino"
+  declared_licenses:
+  - "The Apache Software License, Version 2.0"
+  declared_licenses_processed:
+    spdx_expression: "Apache-2.0"
+    mapped:
+      The Apache Software License, Version 2.0: "Apache-2.0"
+  description: "Jansi is a java library for generating and interpreting ANSI escape\
+    \ sequences."
+  homepage_url: "http://fusesource.github.io/jansi"
+  binary_artifact:
+    url: "https://repo.maven.apache.org/maven2/org/fusesource/jansi/jansi/2.4.0/jansi-2.4.0.jar"
+    hash:
+      value: "321c614f85f1dea6bb08c1817c60d53b7f3552fd"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://repo.maven.apache.org/maven2/org/fusesource/jansi/jansi/2.4.0/jansi-2.4.0-sources.jar"
+    hash:
+      value: "2548bc6e2c7a7f28cc9c6d63ee068e68f387f924"
+      algorithm: "SHA-1"
+  vcs:
+    type: "Git"
+    url: "git://github.com/fusesource/jansi.git"
+    revision: "jansi-2.4.0"
+    path: ""
+  vcs_processed:
+    type: "Git"
+    url: "https://github.com/fusesource/jansi.git"
+    revision: "jansi-2.4.0"
+    path: ""
+- id: "Maven:org.gradle.toolchains:foojay-resolver:1.0.0"
+  purl: "pkg:maven/org.gradle.toolchains/foojay-resolver@1.0.0"
+  declared_licenses: []
+  declared_licenses_processed: {}
+  description: ""
+  homepage_url: ""
+  binary_artifact:
+    url: "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar"
+    hash:
+      value: "72c0af50bc9156fb2a9429ed152abb4417bb6eaf"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0-sources.jar"
+    hash:
+      value: "00488183445640913b40e622c513323ced549530"
+      algorithm: "SHA-1"
+  vcs:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+- id: "Maven:org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0"
+  purl: "pkg:maven/org.gradle.toolchains.foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin@1.0.0"
+  declared_licenses: []
+  declared_licenses_processed: {}
+  description: ""
+  homepage_url: ""
+  binary_artifact:
+    url: "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom"
+    hash:
+      value: "91e01a9c41dbfd22a8cb9ee318e388554b2d72e1"
+      algorithm: "SHA-1"
+  source_artifact:
+    url: "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom"
+    hash:
+      value: "91e01a9c41dbfd22a8cb9ee318e388554b2d72e1"
+      algorithm: "SHA-1"
+  vcs:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  vcs_processed:
+    type: ""
+    url: ""
+    revision: ""
+    path: ""
+  is_metadata_only: true
