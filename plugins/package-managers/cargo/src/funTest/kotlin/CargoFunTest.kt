@@ -23,6 +23,8 @@ import io.kotest.core.annotation.Tags
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.should
 
 import org.ossreviewtoolkit.analyzer.resolveScopes
@@ -55,6 +57,36 @@ class CargoFunTest : StringSpec({
         val result = CargoFactory.create().resolveSingleProject(definitionFile, resolveScopes = true)
 
         result.toYaml() should matchExpectedResult(expectedResultFile, definitionFile)
+    }
+
+    "Dependencies are resolved separately for each configured target" {
+        val definitionFile = getAssetFile("projects/synthetic/cargo/Cargo.toml")
+        val linux = "x86_64-unknown-linux-gnu"
+        val windows = "x86_64-pc-windows-msvc"
+
+        val result = CargoFactory.create(targets = listOf(linux, windows))
+            .resolveSingleProject(definitionFile, resolveScopes = true)
+
+        result.issues should beEmpty()
+
+        val dependenciesByScopeName = result.project.scopes.associate { scope ->
+            scope.name to scope.collectDependencies().map { it.name }
+        }
+
+        dependenciesByScopeName.keys should containExactlyInAnyOrder(
+            "dependencies-$linux",
+            "dev-dependencies-$linux",
+            "build-dependencies-$linux",
+            "dependencies-$windows",
+            "dev-dependencies-$windows",
+            "build-dependencies-$windows"
+        )
+
+        // The "rand" dev dependency requires "libc" on Unix and "winapi" on Windows.
+        dependenciesByScopeName.getValue("dev-dependencies-$linux") shouldContain "libc"
+        dependenciesByScopeName.getValue("dev-dependencies-$linux") shouldNotContain "winapi"
+        dependenciesByScopeName.getValue("dev-dependencies-$windows") shouldContain "winapi"
+        dependenciesByScopeName.getValue("dev-dependencies-$windows") shouldNotContain "libc"
     }
 
     "Shared dependencies keep the transitive versions locked by each project" {
