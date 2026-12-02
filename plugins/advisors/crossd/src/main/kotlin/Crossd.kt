@@ -32,7 +32,6 @@ import java.time.Instant
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
@@ -103,35 +102,34 @@ class Crossd(
 
         val startTime = Instant.now()
 
-        // Find project owner and name from repository URL. Note that the "project is currently only intended for use
-        // with GitHub repositories", see https://github.com/FH-CrOSSD/crossd#known-issues-and-limitations.
         val packageIds = packages.mapNotNull { pkg ->
-            val slug = when (val vcsHost = VcsHost.fromUrl(pkg.vcsProcessed.url)) {
-                VcsHost.GITHUB -> {
-                    val projectOrg = vcsHost.getUserOrOrganization(pkg.vcsProcessed.url)
-                    val projectName = vcsHost.getProject(pkg.vcsProcessed.url)
-                    "$projectOrg/$projectName"
-                }
+            val host = VcsHost.fromUrl(pkg.vcsProcessed.url)
 
-                else -> {
-                    logger.debug { "The VCS URL '${pkg.vcsProcessed.url}' could not be mapped to a GitHub repository." }
-                    null
-                }
+            if (host != VcsHost.GITHUB) {
+                // The "project is currently only intended for use with GitHub repositories", see
+                // https://github.com/FH-CrOSSD/crossd#known-issues-and-limitations.
+                logger.debug { "The VCS URL '${pkg.vcsProcessed.url}' could not be mapped to a GitHub repository." }
+                return@mapNotNull null
             }
 
-            slug?.let { pkg to it }
+            val owner = host.getUserOrOrganization(pkg.vcsProcessed.url)
+            val name = host.getProject(pkg.vcsProcessed.url)
+
+            if (owner == null || name == null) return@mapNotNull null
+
+            pkg to "$owner/$name"
         }.toMap()
 
         // Query the actual metrics data.
         val metrics = withContext(Dispatchers.IO.limitedParallelism(20)) {
-            packageIds.map { (pkg, slug) ->
+            packageIds.mapValues { (_, term) ->
                 async {
-                    pkg to runCatching {
-                        val metrics = client.getMetrics(slug)
+                    runCatching {
+                        val metrics = client.getMetrics(term)
                         CROSSD_METRICS.mapNotNull { it.toHealthMetric(metrics, thresholds) }
                     }
                 }
-            }.awaitAll().toMap()
+            }.mapValues { it.value.await() }
         }
 
         val endTime = Instant.now()
