@@ -52,7 +52,7 @@ suspend fun HttpClient.getAvailableSnapshots(packageId: String): List<Double> {
     return (response.body() as JsonArray).map { it.jsonPrimitive.double }.sortedDescending()
 }
 
-suspend fun HttpClient.getLatestSnapshot(packageId: String): Double? = getAvailableSnapshots(packageId).getOrNull(0)
+suspend fun HttpClient.getLatestSnapshot(packageId: String): Double? = getAvailableSnapshots(packageId).maxOrNull()
 
 suspend fun HttpClient.getAverageValues(): Map<String, Double> {
     val response = post("/api/metrics/avg")
