@@ -104,43 +104,39 @@ class Scorecard(
         val startTime = Instant.now()
         val issues = mutableListOf<Issue>()
 
-        val packageInfo = packages.associateWith { pkg ->
-            val vcsHost = VcsHost.fromUrl(pkg.vcsProcessed.url)
+        data class ProjectInfo(val platform: String, val org: String, val repo: String)
 
-            vcsHost?.let { host ->
-                val hostname = host.hostname
-                val projectOrg = host.getUserOrOrganization(pkg.vcsProcessed.url)
-                val projectName = host.getProject(pkg.vcsProcessed.url)
+        val projectInfo = packages.mapNotNull { pkg ->
+            val host = VcsHost.fromUrl(pkg.vcsProcessed.url)
+            val org = host?.getUserOrOrganization(pkg.vcsProcessed.url)
+            val repo = host?.getProject(pkg.vcsProcessed.url)
 
-                if (projectOrg != null && projectName != null) {
-                    listOf(hostname, projectOrg, projectName)
-                } else {
-                    null
-                }
-            }
-        }
+            if (org == null || repo == null) return@mapNotNull null
+
+            pkg to ProjectInfo(host.hostname, org, repo)
+        }.toMap()
 
         val responses = withContext(Dispatchers.IO.limitedParallelism(20)) {
-            packageInfo.mapValues { (_, repoData) ->
+            projectInfo.mapValues { (_, info) ->
                 async {
-                    repoData?.let {
-                        val (platform, org, repo) = it
-                        client.getResult(platform, org, repo)
-                    }
+                    client.getResult(info.platform, info.org, info.repo)
                 }
-            }
-        }.mapValues { it.value.await() }
+            }.mapValues { it.value.await() }
+        }
 
         val endTime = Instant.now()
 
-        return responses.mapValues { (_, scorecardResult) ->
-            AdvisorResult(
+        return responses.mapNotNull { (pkg, scorecardResult) ->
+            // If there is neither metrics nor issues, there is no reason to create an advisor result for this package.
+            if (scorecardResult == null && issues.isEmpty()) return@mapNotNull null
+
+            pkg to AdvisorResult(
                 advisor = details,
                 summary = AdvisorSummary(startTime, endTime, issues),
                 healthMetrics = scorecardResult?.checks?.mapNotNull { it.toHealthMetric() }.orEmpty(),
                 healthSummary = scorecardResult?.toHealthSummary()
             )
-        }
+        }.toMap()
     }
 }
 

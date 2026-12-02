@@ -29,6 +29,7 @@ import io.kotest.matchers.collections.containOnly
 import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.collections.shouldBeSingle
 import io.kotest.matchers.doubles.between
+import io.kotest.matchers.maps.beEmpty as beEmptyMap
 import io.kotest.matchers.maps.matchExactly
 import io.kotest.matchers.nulls.beNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -339,7 +340,7 @@ class ScorecardFunTest : StringSpec({
         )
     }
 
-    "Return empty health metrics for a package with a non-existing VCS URL" {
+    "Return no findings for a package with a non-existing VCS URL" {
         val nonExistingVcs = VcsInfo(
             type = VcsType.GIT,
             // This repository does not exist and never will, because its URL contains disallowed characters.
@@ -354,32 +355,20 @@ class ScorecardFunTest : StringSpec({
 
         val findings = scorecard.retrievePackageFindings(setOf(pkg))
 
-        findings should matchExactly(
-            pkg to { result ->
-                result.advisor shouldBe scorecard.details
-                result.healthMetrics should beEmpty()
-                result.healthSummary should beNull()
-            }
-        )
+        findings should beEmptyMap()
     }
 
-    "Return empty health metrics for a package with empty VCS info" {
+    "Return no findings for a package with empty VCS info" {
         val pkg = Package.EMPTY.copy(
             id = Identifier("Maven:org.apache.logging.log4j:log4j-api:2.14.1")
         )
 
         val findings = scorecard.retrievePackageFindings(setOf(pkg))
 
-        findings should matchExactly(
-            pkg to { result ->
-                result.advisor shouldBe scorecard.details
-                result.healthMetrics should beEmpty()
-                result.healthSummary should beNull()
-            }
-        )
+        findings should beEmptyMap()
     }
 
-    "Return empty health metrics for a package with a malformed VCS URL" {
+    "Return no findings for a package with a malformed VCS URL" {
         val invalidVcs = VcsInfo(
             type = VcsType.GIT,
             url = "https://invalid-url",
@@ -393,12 +382,6 @@ class ScorecardFunTest : StringSpec({
 
         val findings = scorecard.retrievePackageFindings(setOf(pkg))
 
-        findings should matchExactly(
-            pkg to { result ->
-                result.advisor shouldBe scorecard.details
-                result.healthMetrics should beEmpty()
-                result.healthSummary should beNull()
-            }
-        )
+        findings should beEmptyMap()
     }
 })
