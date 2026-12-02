@@ -158,6 +158,14 @@ open class PackageRule(
             }
         }
 
+    /** A [RuleMatcher] which checks if the [package][pkg] provenance has at least one scan result. */
+    fun hasScanResult() =
+        object : RuleMatcher {
+            override val description: String get() = "hasScanResult(${pkg.metadata.id.toCoordinates()})"
+
+            override fun matches(): Boolean = ruleSet.ortResult.getScanResultsForId(pkg.metadata.id).isNotEmpty()
+        }
+
     /** A [RuleMatcher] that checks if the [package][pkg] is [excluded][Excludes]. */
     fun isExcluded() =
         object : RuleMatcher {
