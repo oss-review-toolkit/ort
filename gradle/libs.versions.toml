@@ -15,7 +15,7 @@ tapmocPlugin = "0.5.0"
 
 aeSecurity = "0.160.0"
 asciidoctorj = "3.0.1"
-asciidoctorjPdf = "2.3.27"
+asciidoctorjPdf = "2.3.28"
 blackduckCommon = "68.0.2"
 blackduckCommonApi = "2023.10.0.7"
 bouncyCastle = "1.87"
