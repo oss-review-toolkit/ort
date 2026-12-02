@@ -29,6 +29,7 @@ dependencies {
 
     implementation(projects.clients.scorecardClient)
     implementation(projects.downloader)
+    implementation(projects.utils.commonUtils)
     implementation(ktorLibs.client.contentNegotiation)
     implementation(ktorLibs.client.core)
     implementation(ktorLibs.client.okhttp)
