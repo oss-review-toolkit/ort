@@ -26,5 +26,14 @@ import org.ossreviewtoolkit.plugins.api.OrtPluginOption
 data class ScorecardConfig(
     /** The URL of the Scorecard server. */
     @OrtPluginOption(defaultValue = SCORECARD_BASE_URL)
-    val serverUrl: String
+    val serverUrl: String,
+
+    /**
+     * Whether to use the VCS revision of the package version as the commit hash for the Scorecard API request or not.
+     * In the latter case, which is the default, the most recently stored result for the repository is returned. If the
+     * option is enabled and the VCS revision is not a commit hash, no result will be returned, even if other commit
+     * hashes may return a result.
+     */
+    @OrtPluginOption(defaultValue = "false")
+    val usePackageRevision: Boolean
 )
