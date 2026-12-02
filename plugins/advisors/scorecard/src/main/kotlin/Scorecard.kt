@@ -50,10 +50,12 @@ import org.ossreviewtoolkit.model.HealthMetric
 import org.ossreviewtoolkit.model.HealthSummary
 import org.ossreviewtoolkit.model.Issue
 import org.ossreviewtoolkit.model.Package
+import org.ossreviewtoolkit.model.createAndLogIssue
 import org.ossreviewtoolkit.plugins.advisors.api.AdviceProvider
 import org.ossreviewtoolkit.plugins.advisors.api.AdviceProviderFactory
 import org.ossreviewtoolkit.plugins.api.OrtPlugin
 import org.ossreviewtoolkit.plugins.api.PluginDescriptor
+import org.ossreviewtoolkit.utils.common.collectMessages
 import org.ossreviewtoolkit.utils.ort.okHttpClient
 
 /** The documentation about how Scorecard calculates its scores. */
@@ -102,7 +104,6 @@ class Scorecard(
 
     override suspend fun retrievePackageFindings(packages: Set<Package>): Map<Package, AdvisorResult> {
         val startTime = Instant.now()
-        val issues = mutableListOf<Issue>()
 
         data class ProjectInfo(val platform: String, val org: String, val repo: String)
 
@@ -119,14 +120,26 @@ class Scorecard(
         val responses = withContext(Dispatchers.IO.limitedParallelism(20)) {
             projectInfo.mapValues { (_, info) ->
                 async {
-                    client.getResult(info.platform, info.org, info.repo)
+                    runCatching {
+                        client.getResult(info.platform, info.org, info.repo)
+                    }
                 }
             }.mapValues { it.value.await() }
         }
 
         val endTime = Instant.now()
 
-        return responses.mapNotNull { (pkg, scorecardResult) ->
+        return responses.mapNotNull { (pkg, result) ->
+            val issues = mutableListOf<Issue>()
+
+            val scorecardResult = result.getOrElse {
+                issues += createAndLogIssue(
+                    "Unable to get metrics for '${pkg.id.toCoordinates()}': ${it.collectMessages()}"
+                )
+
+                null
+            }
+
             // If there is neither metrics nor issues, there is no reason to create an advisor result for this package.
             if (scorecardResult == null && issues.isEmpty()) return@mapNotNull null
 
