@@ -86,7 +86,7 @@ plugins {
     id("org.jetbrains.kotlinx.kover.aggregation").version("0.9.11")
 
     // Required for the build-health plugin. Keep the version in sync with the one from the version catalog.
-    id("org.jetbrains.kotlin.jvm").version("2.4.21").apply(false)
+    id("org.jetbrains.kotlin.jvm").version("2.5.0").apply(false)
 }
 
 dependencyResolutionManagement {
