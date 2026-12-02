@@ -14236,7 +14236,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "The compat-data to determine required Babel plugins"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14356,7 +14356,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Helper functions on Babel compilation targets"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14387,7 +14387,7 @@ packages:
     spdx_expression: "MIT"
   description: "Compile class public and private fields, private methods and decorators\
     \ to ES6"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14417,7 +14417,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Compile ESNext Regular Expressions to ES5"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14475,7 +14475,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "A collection of JavaScript globals for Babel internal usage"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14716,7 +14716,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Helper which skips types and parentheses"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14776,7 +14776,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Validate identifier/keywords name"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -14806,7 +14806,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Validate plugin/preset options"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -16405,7 +16405,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Turn JSX into React function calls in development"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
@@ -16495,7 +16495,7 @@ packages:
   declared_licenses_processed:
     spdx_expression: "MIT"
   description: "Mark top-level React method calls as pure for tree shaking"
-  homepage_url: ""
+  homepage_url: "https://github.com/babel/babel#readme"
   binary_artifact:
     url: ""
     hash:
