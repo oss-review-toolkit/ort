@@ -158,6 +158,17 @@ open class PackageRule(
             }
         }
 
+    /** A [RuleMatcher] which checks if the [package][pkg] provenance has been resolved. */
+    fun hasResolvedProvenance() =
+        object : RuleMatcher {
+            override val description: String get() = "hasResolvedProvenance(${pkg.metadata.id.toCoordinates()})"
+
+            override fun matches(): Boolean {
+                val scannerRun = ruleSet.ortResult.scanner ?: return false
+                return scannerRun.provenances.singleOrNull { it.id == pkg.metadata.id }?.packageProvenance != null
+            }
+        }
+
     /** A [RuleMatcher] which checks if the [package][pkg] provenance has at least one scan result. */
     fun hasScanResult() =
         object : RuleMatcher {
