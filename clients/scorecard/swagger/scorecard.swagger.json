@@ -6,15 +6,15 @@
     "application/json"
   ],
   "schemes": [
-    "http"
+    "https"
   ],
   "swagger": "2.0",
   "info": {
     "description": "API to interact with a project's published Scorecard result",
     "title": "OpenSSF Scorecard API",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
-  "host": "api.securityscorecards.dev",
+  "host": "api.scorecard.dev",
   "paths": {
     "/projects/{platform}/{org}/{repo}": {
       "get": {
@@ -50,13 +50,39 @@
             }
           },
           "400": {
-            "$ref": "#/responses/BadRequest"
+            "description": "The request provided to the server was invalid",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "headers": {
+              "Cache-Control": {
+                "type": "string",
+                "description": "TTL for browser caching. Example: max-age=3600"
+              },
+              "Surrogate-Control": {
+                "type": "string",
+                "description": "TTL for CDN caching. Example: max-age=3600"
+              }
+            }
           },
           "404": {
-            "$ref": "#/responses/NotFound"
+            "description": "The content requested could not be found",
+            "headers": {
+              "Cache-Control": {
+                "type": "string",
+                "description": "TTL for browser caching. Example: max-age=3600"
+              },
+              "Surrogate-Control": {
+                "type": "string",
+                "description": "TTL for CDN caching. Example: max-age=3600"
+              }
+            }
           },
           "default": {
-            "$ref": "#/responses/InternalServerError"
+            "description": "There was an internal error in the server while processing the request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
           }
         }
       },
@@ -84,10 +110,26 @@
             }
           },
           "400": {
-            "$ref": "#/responses/BadRequest"
+            "description": "The request provided to the server was invalid",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "headers": {
+              "Cache-Control": {
+                "type": "string",
+                "description": "TTL for browser caching. Example: max-age=3600"
+              },
+              "Surrogate-Control": {
+                "type": "string",
+                "description": "TTL for CDN caching. Example: max-age=3600"
+              }
+            }
           },
           "default": {
-            "$ref": "#/responses/InternalServerError"
+            "description": "There was an internal error in the server while processing the request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
           }
         }
       },
@@ -181,7 +223,42 @@
             }
           },
           "default": {
-            "$ref": "#/responses/InternalServerError"
+            "description": "There was an internal error in the server while processing the request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "description": "Reports the scorecard-infra release and commit this server was built from, and the workflow parser that verifies uploads. Cached by the CDN for the TTL in the response's Surrogate-Control header.",
+        "tags": [
+          "version"
+        ],
+        "summary": "Get the build this server is running",
+        "operationId": "getVersion",
+        "responses": {
+          "200": {
+            "description": "The server's build information",
+            "schema": {
+              "$ref": "#/definitions/VersionInfo"
+            },
+            "headers": {
+              "Cache-Control": {
+                "type": "string",
+                "description": "TTL for browser caching. Example: max-age=3600"
+              },
+              "Surrogate-Control": {
+                "type": "string",
+                "description": "TTL for Fastly CDN caching. Example: max-age=3600"
+              },
+              "Surrogate-Key": {
+                "type": "string",
+                "description": "Surrogate key for Fastly CDN purging."
+              }
+            }
           }
         }
       }
@@ -192,87 +269,85 @@
       "type": "object",
       "properties": {
         "code": {
-          "type": "integer"
+          "type": "integer",
+          "x-order": 0
         },
         "message": {
-          "type": "string"
+          "type": "string",
+          "x-order": 1
         }
       }
     },
     "Repo": {
       "type": "object",
       "properties": {
+        "name": {
+          "description": "respository that was analyzed",
+          "type": "string",
+          "x-order": 0
+        },
         "commit": {
           "description": "SHA1 value of the analyzed commit expressed as hexadecimal",
           "type": "string",
           "pattern": "^[0-9a-fA-F]{40}$",
           "x-order": 1
-        },
-        "name": {
-          "description": "respository that was analyzed",
-          "type": "string",
-          "x-order": 0
         }
       }
     },
     "ScorecardCheck": {
       "type": "object",
       "properties": {
+        "name": {
+          "type": "string",
+          "x-order": 0
+        },
+        "score": {
+          "type": "integer",
+          "x-omitempty": false,
+          "x-order": 1
+        },
+        "reason": {
+          "type": "string",
+          "x-order": 2
+        },
+        "documentation": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "x-order": 0
+            },
+            "short": {
+              "type": "string",
+              "x-order": 1
+            }
+          },
+          "x-order": 3
+        },
         "details": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "x-order": 4
-        },
-        "documentation": {
-          "type": "object",
-          "properties": {
-            "short": {
-              "type": "string"
-            },
-            "url": {
-              "type": "string"
-            }
-          },
-          "x-order": 3
-        },
-        "name": {
-          "type": "string",
-          "x-order": 0
-        },
-        "reason": {
-          "type": "string",
-          "x-order": 2
-        },
-        "score": {
-          "type": "integer",
-          "x-omitempty": false,
-          "x-order": 1
         }
       }
     },
     "ScorecardResult": {
       "type": "object",
       "properties": {
-        "checks": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/ScorecardCheck"
-          },
-          "x-order": 4
-        },
         "date": {
           "type": "string",
           "x-order": 0
         },
-        "metadata": {
-          "type": "string",
-          "x-order": 5
-        },
         "repo": {
           "x-order": 1,
           "$ref": "#/definitions/Repo"
+        },
+        "scorecard": {
+          "type": "object",
+          "x-order": 2,
+          "$ref": "#/definitions/ScorecardVersion"
         },
         "score": {
           "description": "Aggregate score of the repository",
@@ -280,87 +355,75 @@
           "x-omitempty": false,
           "x-order": 3
         },
-        "scorecard": {
-          "type": "object",
-          "x-order": 2,
-          "$ref": "#/definitions/ScorecardVersion"
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScorecardCheck"
+          },
+          "x-order": 4
+        },
+        "metadata": {
+          "type": "string",
+          "x-order": 5
         }
       }
     },
     "ScorecardVersion": {
       "type": "object",
       "properties": {
+        "version": {
+          "description": "Scorecard version used for this analysis",
+          "type": "string",
+          "x-order": 0
+        },
         "commit": {
           "description": "SHA1 value of the Scorecard commit used for analysis",
           "type": "string",
           "pattern": "^[0-9a-fA-F]{40}$",
           "x-order": 1
-        },
-        "version": {
-          "description": "Scorecard version used for this analysis",
-          "type": "string",
-          "x-order": 0
         }
       }
     },
     "VerifiedScorecardResult": {
       "type": "object",
       "properties": {
-        "accessToken": {
-          "type": "string"
+        "result": {
+          "type": "string",
+          "x-order": 0
         },
         "branch": {
-          "type": "string"
+          "type": "string",
+          "x-order": 1
         },
-        "result": {
-          "type": "string"
+        "accessToken": {
+          "type": "string",
+          "x-order": 2
         },
         "tlogIndex": {
-          "type": "integer"
-        }
-      }
-    }
-  },
-  "responses": {
-    "BadRequest": {
-      "description": "The request provided to the server was invalid",
-      "schema": {
-        "$ref": "#/definitions/Error"
-      },
-      "headers": {
-        "Cache-Control": {
-          "type": "string",
-          "description": "TTL for browser caching. Example: max-age=3600"
-        },
-        "Surrogate-Control": {
-          "type": "string",
-          "description": "TTL for Fastly CDN caching. Example: max-age=3600"
+          "type": "integer",
+          "x-order": 3
         }
       }
     },
-    "InternalServerError": {
-      "description": "There was an internal error in the server while processing the request",
-      "schema": {
-        "$ref": "#/definitions/Error"
-      }
-    },
-    "NotFound": {
-      "description": "The content requested could not be found",
-      "headers": {
-        "Cache-Control": {
+    "VersionInfo": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "scorecard-infra release, or git describe output for other builds",
           "type": "string",
-          "description": "TTL for browser caching. Example: max-age=3600"
+          "x-order": 0
         },
-        "Surrogate-Control": {
+        "commit": {
+          "description": "scorecard-infra commit the server was built from",
           "type": "string",
-          "description": "TTL for Fastly CDN caching. Example: max-age=3600"
+          "x-order": 1
+        },
+        "parser": {
+          "description": "Module and version of the workflow parser used to verify uploads",
+          "type": "string",
+          "x-order": 2
         }
       }
     }
-  },
-  "x-google-allow": "all",
-  "x-google-backend": {
-    "address": "https://scorecard-api-prod-x3pmld2cbq-uc.a.run.app",
-    "protocol": "h2"
   }
 }
