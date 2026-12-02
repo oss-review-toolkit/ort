@@ -102,7 +102,7 @@ class ScanOssFunTest : WordSpec({
                     severity should beNull()
                     score.shouldNotBeNull() shouldBe (0.002f plusOrMinus 0.001f)
                     // Compare EPSS with tolerance as values may change over time.
-                    vector?.toFloatOrNull().shouldNotBeNull() shouldBe (0.06f plusOrMinus 0.03f)
+                    vector?.toFloatOrNull().shouldNotBeNull() shouldBe (0.11f plusOrMinus 0.06f)
                 }
             }
         }
