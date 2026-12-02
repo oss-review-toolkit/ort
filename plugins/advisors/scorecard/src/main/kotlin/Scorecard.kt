@@ -78,7 +78,7 @@ private const val MAX_SCORE = 10.0
 )
 class Scorecard(
     override val descriptor: PluginDescriptor = ScorecardFactory.descriptor,
-    config: ScorecardConfig
+    private val config: ScorecardConfig
 ) : AdviceProvider {
     private val client = HttpClient(OkHttp) {
         engine {
@@ -105,23 +105,24 @@ class Scorecard(
     override suspend fun retrievePackageFindings(packages: Set<Package>): Map<Package, AdvisorResult> {
         val startTime = Instant.now()
 
-        data class ProjectInfo(val platform: String, val org: String, val repo: String)
+        data class ProjectInfo(val platform: String, val org: String, val repo: String, val commit: String?)
 
         val projectInfo = packages.mapNotNull { pkg ->
             val host = VcsHost.fromUrl(pkg.vcsProcessed.url)
             val org = host?.getUserOrOrganization(pkg.vcsProcessed.url)
             val repo = host?.getProject(pkg.vcsProcessed.url)
+            val commit = pkg.vcsProcessed.revision.takeIf { config.usePackageRevision && it.isNotEmpty() }
 
             if (org == null || repo == null) return@mapNotNull null
 
-            pkg to ProjectInfo(host.hostname, org, repo)
+            pkg to ProjectInfo(host.hostname, org, repo, commit)
         }.toMap()
 
         val responses = withContext(Dispatchers.IO.limitedParallelism(20)) {
             projectInfo.mapValues { (_, info) ->
                 async {
                     runCatching {
-                        client.getResult(info.platform, info.org, info.repo)
+                        client.getResult(info.platform, info.org, info.repo, info.commit)
                     }
                 }
             }.mapValues { it.value.await() }

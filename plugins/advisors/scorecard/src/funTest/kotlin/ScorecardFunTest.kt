@@ -50,7 +50,7 @@ import org.ossreviewtoolkit.model.VcsInfo
 import org.ossreviewtoolkit.model.VcsType
 
 class ScorecardFunTest : StringSpec({
-    val scorecard by lazy { ScorecardFactory.create() }
+    val scorecard by lazy { ScorecardFactory.create(usePackageRevision = true) }
     val checksUrl = "https://github.com/ossf/scorecard/blob/${HashAlgorithm.SHA1.validationRegex}/docs/checks.md"
 
     "Return findings for a valid package" {
@@ -112,6 +112,8 @@ class ScorecardFunTest : StringSpec({
                     details should containExactlyInAnyOrder(
                         "Info: 'allow deletion' disabled on branch 'main'",
                         "Info: 'force pushes' disabled on branch 'main'",
+                        "Info: 'branch protection settings apply to administrators' is required to merge on branch " +
+                            "'main'",
                         "Warn: required approving review count is 1 on branch 'main'",
                         "Warn: codeowners review is not required on branch 'main'",
                         "Info: status check found to merge onto on branch 'main'",
@@ -308,6 +310,30 @@ class ScorecardFunTest : StringSpec({
                     documentation shouldBe "Determines if the project has open, known unfixed vulnerabilities."
                     documentationLink.toString() should match("$checksUrl#${name.lowercase()}")
                 }
+            }
+        )
+    }
+
+    "Return an issue for an invalid commit hash" {
+        val vcs = VcsInfo(
+            type = VcsType.GIT,
+            url = "https://github.com/oss-review-toolkit/ort.git",
+            revision = "main"
+        )
+        val pkg = Package.EMPTY.copy(
+            id = Identifier("Maven:org.ossreviewtoolkit:cli:99.0.0"),
+            vcs = vcs,
+            vcsProcessed = vcs
+        )
+
+        val findings = scorecard.retrievePackageFindings(setOf(pkg))
+
+        findings should matchExactly(
+            pkg to { result ->
+                result.healthMetrics should beEmpty()
+                result.healthSummary should beNull()
+                result.summary.issues.shouldBeSingle().message shouldBe "Unable to get metrics for " +
+                    "'Maven:org.ossreviewtoolkit:cli:99.0.0': Error: commit in query should match '^[0-9a-fA-F]{40}$'"
             }
         )
     }
