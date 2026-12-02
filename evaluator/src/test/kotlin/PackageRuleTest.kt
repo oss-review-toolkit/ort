@@ -158,6 +158,22 @@ class PackageRuleTest : WordSpec() {
             }
         }
 
+        "hasScanResult()" should {
+            "return true if the package has a scan result" {
+                val rule = createPackageRule(packageWithOnlyDetectedLicense)
+                val matcher = rule.hasScanResult()
+
+                matcher.matches() shouldBe true
+            }
+
+            "return false if the package has no scan result" {
+                val rule = createPackageRule(packageWithConcludedAndDeclaredLicense)
+                val matcher = rule.hasScanResult()
+
+                matcher.matches() shouldBe false
+            }
+        }
+
         "isExcluded()" should {
             "return true if the package is excluded" {
                 val rule = createPackageRule(packageExcluded)
