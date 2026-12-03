@@ -33,8 +33,10 @@ fun List<Vulnerability>.normalizeVulnerabilityData(): List<Vulnerability> =
         val normalizedReferences = vulnerability.references.map { reference ->
             reference
                 .run {
-                    // Treat "MODERATE" as an alias for "MEDIUM" independently of the scoring system.
-                    if (severity == "MODERATE") copy(severity = "MEDIUM") else this
+                    // Use the normalized name for known ratings, e.g. "MEDIUM" for "Medium" or "MODERATE",
+                    // independently of the scoring system. Leave other severities, like vendor-specific ratings,
+                    // unchanged.
+                    VulnerabilityReference.normalizeRatingName(severity)?.let { copy(severity = it) } ?: this
                 }
                 .run {
                     // Reconstruct the base score from the vector if possible.

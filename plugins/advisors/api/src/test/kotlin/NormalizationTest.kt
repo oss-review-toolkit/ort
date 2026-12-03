@@ -33,6 +33,19 @@ class NormalizationTest : WordSpec({
             reference("CVSS3", "MODERATE").normalize() shouldBe reference("CVSS3", "MEDIUM")
         }
 
+        "map MODERATE to MEDIUM case-insensitively" {
+            reference("CVSS3", "Moderate").normalize() shouldBe reference("CVSS3", "MEDIUM")
+            reference("cvssv3.1_qr", "moderate").normalize() shouldBe reference("cvssv3.1_qr", "MEDIUM")
+        }
+
+        "use upper case for known rating names independently of the scoring system" {
+            reference("CVSS:3.1", "Critical", 9.8f).normalize() shouldBe reference("CVSS:3.1", "CRITICAL", 9.8f)
+            reference("generic_textual", "Medium").normalize() shouldBe reference("generic_textual", "MEDIUM")
+            reference(null, "high").normalize() shouldBe reference(null, "HIGH")
+            reference(null, " Low ").normalize() shouldBe reference(null, "LOW")
+            reference("CVSS:3.1", "None", 0.0f).normalize() shouldBe reference("CVSS:3.1", "NONE", 0.0f)
+        }
+
         "calculate a missing score from the vector" {
             reference("CVSS_V3", "HIGH", vector = CVSS3_VECTOR_7_5).normalize() shouldBe
                 reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
