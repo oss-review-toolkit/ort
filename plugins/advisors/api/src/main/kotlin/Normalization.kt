@@ -48,13 +48,13 @@ fun List<Vulnerability>.normalizeVulnerabilityData(): List<Vulnerability> =
                     }
                 }
                 .run {
-                    // Reconstruct the severity from the scoring system and score if possible.
-                    if (severity == null && scoringSystem != null && score != null) {
-                        val severity = VulnerabilityReference.getQualitativeRating(scoringSystem, score)?.name
-                        copy(severity = severity)
-                    } else {
-                        this
-                    }
+                    // Reconstruct the severity from the scoring system and score if it is missing or is no rating of
+                    // the scoring system, like "CRITICAL" for CVSS version 2 or a vendor-specific rating. Keep ratings
+                    // of the scoring system even if they do not match the score, as they were assigned by the source.
+                    val validRating = VulnerabilityReference.parseQualitativeRating(scoringSystem, severity)
+                    val derivedRating = VulnerabilityReference.getQualitativeRating(scoringSystem, score)
+
+                    if (validRating == null && derivedRating != null) copy(severity = derivedRating.name) else this
                 }
         }
 

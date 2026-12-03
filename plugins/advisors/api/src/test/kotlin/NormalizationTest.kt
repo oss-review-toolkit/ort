@@ -60,6 +60,21 @@ class NormalizationTest : WordSpec({
                 reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
         }
 
+        "derive the severity from the score if it is no rating of the scoring system" {
+            reference("CVSS:3.1", "Important", 7.5f).normalize() shouldBe reference("CVSS:3.1", "HIGH", 7.5f)
+            reference("CVSS2", "CRITICAL", 9.3f).normalize() shouldBe reference("CVSS2", "HIGH", 9.3f)
+            reference("CVSS2", "NONE", 5.0f).normalize() shouldBe reference("CVSS2", "MEDIUM", 5.0f)
+        }
+
+        "derive the severity from the vector if it is no rating of the scoring system" {
+            reference("CVSS_V3", "Important", vector = CVSS3_VECTOR_7_5).normalize() shouldBe
+                reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
+        }
+
+        "keep a severity that is no rating if the scoring system is unknown" {
+            reference("rhas", "Important", 7.5f).normalize() shouldBe reference("rhas", "Important", 7.5f)
+        }
+
         "keep a rating that does not match the score" {
             reference("CVSS3", "HIGH", 5.0f).normalize() shouldBe reference("CVSS3", "HIGH", 5.0f)
         }
