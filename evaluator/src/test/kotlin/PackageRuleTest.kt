@@ -37,6 +37,7 @@ import org.ossreviewtoolkit.model.config.AdvisorConfiguration
 import org.ossreviewtoolkit.model.licenses.LicenseView
 import org.ossreviewtoolkit.model.licenses.ResolvedLicense
 import org.ossreviewtoolkit.model.licenses.ResolvedOriginalExpression
+import org.ossreviewtoolkit.model.vulnerabilities.Vulnerability
 import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.ort.DeclaredLicenseProcessor
 import org.ossreviewtoolkit.utils.ort.Environment
@@ -357,32 +358,36 @@ class PackageRuleTest : WordSpec() {
                         }
                     }
                 )
-                val advisor = AdvisorRun(
-                    startTime = Instant.EPOCH,
-                    endTime = Instant.EPOCH,
-                    environment = Environment(),
-                    config = AdvisorConfiguration(),
-                    results = mapOf(
-                        packageWithVulnerabilities.id to listOf(
-                            AdvisorResult(
-                                advisor = AdvisorDetails("Advisor"),
-                                summary = AdvisorSummary(startTime = Instant.EPOCH, endTime = Instant.EPOCH),
-                                vulnerabilities = listOf(
-                                    qualitativeCriticalVulnerability,
-                                    lowVulnerability
-                                )
-                            )
-                        )
-                    )
+                val rule = createPackageRule(
+                    packageWithVulnerabilities,
+                    ortResultWithVulnerabilities(qualitativeCriticalVulnerability, lowVulnerability)
                 )
-                val ortResultWithQualitativeVulnerability = ortResult.copy(advisor = advisor)
-                val rule = createPackageRule(packageWithVulnerabilities, ortResultWithQualitativeVulnerability)
                 val matcher = rule.hasVulnerability(10.0f, "CVSS3")
 
                 matcher.matches() shouldBe true
             }
         }
     }
+}
+
+private fun ortResultWithVulnerabilities(vararg vulnerabilities: Vulnerability): OrtResult {
+    val advisor = AdvisorRun(
+        startTime = Instant.EPOCH,
+        endTime = Instant.EPOCH,
+        environment = Environment(),
+        config = AdvisorConfiguration(),
+        results = mapOf(
+            packageWithVulnerabilities.id to listOf(
+                AdvisorResult(
+                    advisor = AdvisorDetails("Advisor"),
+                    summary = AdvisorSummary(startTime = Instant.EPOCH, endTime = Instant.EPOCH),
+                    vulnerabilities = vulnerabilities.toList()
+                )
+            )
+        )
+    )
+
+    return ortResult.copy(advisor = advisor)
 }
 
 private fun packageWithConcludedLicense(license: String?): Package =
