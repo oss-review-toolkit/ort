@@ -36,7 +36,7 @@ import org.ossreviewtoolkit.reporter.Reporter
 import org.ossreviewtoolkit.reporter.ReporterFactory
 import org.ossreviewtoolkit.reporter.ReporterInput
 
-internal const val DEFAULT_SCHEMA_VERSION_NAME = "1.6" // Version.VERSION_16.versionString
+internal const val DEFAULT_SCHEMA_VERSION_NAME = "1.7" // Version.VERSION_17.versionString
 
 @Suppress("EnumEntryNameCase", "EnumNaming")
 enum class SchemaVersion(val version: Version) {
@@ -59,11 +59,14 @@ enum class SchemaVersion(val version: Version) {
     VERSION_15(Version.VERSION_15),
 
     @OrtPluginEnumEntry(alternativeName = "1.6")
-    VERSION_16(Version.VERSION_16)
+    VERSION_16(Version.VERSION_16),
+
+    @OrtPluginEnumEntry(alternativeName = "1.7")
+    VERSION_17(Version.VERSION_17)
 }
 
 data class CycloneDxReporterConfig(
-    /** The CycloneDX schema version to use. Defaults to "1.6". */
+    /** The CycloneDX schema version to use. Defaults to "1.7". */
     @OrtPluginOption(
         defaultValue = DEFAULT_SCHEMA_VERSION_NAME,
         aliases = ["schema.version"]
