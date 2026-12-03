@@ -37,6 +37,10 @@ tapmoc {
 
 tasks.named<KotlinCompile>("compileKotlin") {
     compilerOptions {
+        // Work around https://github.com/GradleUp/tapmoc/issues/122.
+        val (jdkRelease, other) = freeCompilerArgs.get().partition { it.startsWith("-Xjdk-release=") }
+        freeCompilerArgs.set(other + jdkRelease.last())
+
         // See https://docs.gradle.org/current/userguide/compatibility.html#kotlin.
         freeCompilerArgs.add("-Xsuppress-version-warnings")
     }
