@@ -42,6 +42,7 @@ import org.ossreviewtoolkit.utils.spdxexpression.SpdxExpression
 import org.ossreviewtoolkit.utils.spdxexpression.SpdxLicenseReferenceExpression
 
 /** A [Rule] to check a single [Package]. */
+@Suppress("TooManyFunctions")
 open class PackageRule(
     ruleSet: RuleSet,
     name: String,
@@ -156,6 +157,15 @@ open class PackageRule(
                 val concludedLicense = resolvedLicenseInfo.licenseInfo.concludedLicenseInfo.concludedLicense
                 return concludedLicense != null && concludedLicense.toString() != SpdxConstants.NOASSERTION
             }
+        }
+
+    /** A [RuleMatcher] that checks if the [package][pkg] has any detected license. */
+    fun hasDetectedLicense() =
+        object : RuleMatcher {
+            override val description = "hasDetected()"
+
+            override fun matches(): Boolean =
+                resolvedLicenseInfo.effectiveLicense(LicenseView.ONLY_DETECTED)?.isPresent() ?: false
         }
 
     /** A [RuleMatcher] which checks if the [package][pkg] provenance has been resolved. */

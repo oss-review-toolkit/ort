@@ -158,6 +158,20 @@ class PackageRuleTest : WordSpec() {
             }
         }
 
+        "hasDetectedLicense()" should {
+            "return true if the concluded license is a license expression" {
+                val rule = createPackageRule(packageWithOnlyDetectedLicense)
+
+                rule.hasDetectedLicense().matches() shouldBe true
+            }
+
+            "return false if the concluded license is a license expression" {
+                val rule = createPackageRule(packageWithOnlyDeclaredLicense)
+
+                rule.hasDetectedLicense().matches() shouldBe false
+            }
+        }
+
         "hasResolvedProvenance()" should {
             "return true if the package has a resolved provenance" {
                 val rule = createPackageRule(packageWithOnlyDetectedLicense)
