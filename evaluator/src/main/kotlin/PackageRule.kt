@@ -31,9 +31,6 @@ import org.ossreviewtoolkit.model.config.Excludes
 import org.ossreviewtoolkit.model.licenses.LicenseView
 import org.ossreviewtoolkit.model.licenses.ResolvedLicense
 import org.ossreviewtoolkit.model.licenses.ResolvedLicenseInfo
-import org.ossreviewtoolkit.model.vulnerabilities.Cvss2Rating
-import org.ossreviewtoolkit.model.vulnerabilities.Cvss3Rating
-import org.ossreviewtoolkit.model.vulnerabilities.Cvss4Rating
 import org.ossreviewtoolkit.model.vulnerabilities.Vulnerability
 import org.ossreviewtoolkit.model.vulnerabilities.VulnerabilityReference
 import org.ossreviewtoolkit.utils.common.enumSetOf
@@ -118,26 +115,11 @@ open class PackageRule(
 
             /**
              * Map the qualitative severity of the given [reference] to a numeric score according to the ratings
-             * defined for the scoring systems. Return *null* if no severity is defined or the scoring system is not
-             * supported.
+             * defined for the scoring systems. Return *null* if no severity is defined, the severity is no rating of
+             * the scoring system, or the scoring system is not supported.
              */
             private fun scoreFromSeverity(reference: VulnerabilityReference): Float? =
-                reference.scoringSystem?.let { system ->
-                    reference.severity?.let { severity ->
-                        when {
-                            Cvss2Rating.PREFIXES.any { system.startsWith(it) } ->
-                                enumValueOf<Cvss2Rating>(severity).upperBound
-
-                            Cvss3Rating.PREFIXES.any { system.startsWith(it) } ->
-                                enumValueOf<Cvss3Rating>(severity).upperBound
-
-                            Cvss4Rating.PREFIXES.any { system.startsWith(it) } ->
-                                enumValueOf<Cvss4Rating>(severity).upperBound
-
-                            else -> null
-                        }
-                    }
-                }
+                VulnerabilityReference.parseQualitativeRating(reference.scoringSystem, reference.severity)?.upperBound
         }
 
     /** A [RuleMatcher] that checks if the [package][pkg] has any concluded, declared, or detected license. */

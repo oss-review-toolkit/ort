@@ -366,6 +366,32 @@ class PackageRuleTest : WordSpec() {
 
                 matcher.matches() shouldBe true
             }
+
+            "match qualitative severities case-insensitively" {
+                val vulnerability = criticalVulnerability.copy(
+                    references = criticalVulnerability.references.map {
+                        it.copy(scoringSystem = "cvssv3.1_qr", severity = "Critical", score = null)
+                    }
+                )
+
+                val rule = createPackageRule(packageWithVulnerabilities, ortResultWithVulnerabilities(vulnerability))
+                val matcher = rule.hasVulnerability(9.0f, "cvssv3.1_qr")
+
+                matcher.matches() shouldBe true
+            }
+
+            "ignore severities that are no qualitative rating of the scoring system" {
+                val vulnerability = criticalVulnerability.copy(
+                    references = criticalVulnerability.references.map {
+                        it.copy(severity = "Important", score = null)
+                    }
+                )
+
+                val rule = createPackageRule(packageWithVulnerabilities, ortResultWithVulnerabilities(vulnerability))
+                val matcher = rule.hasVulnerability(0.0f, "CVSS3")
+
+                matcher.matches() shouldBe false
+            }
         }
     }
 }
