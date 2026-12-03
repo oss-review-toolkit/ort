@@ -62,7 +62,7 @@ class OsvTest : WordSpec({
             val vulnerability = osvVulnerability(Severity(Severity.Type.UBUNTU, "medium"))
 
             vulnerability.toNormalizedReferences() should containExactly(
-                VulnerabilityReference(URI(URL), "UBUNTU", severity = null, score = null, vector = "medium")
+                VulnerabilityReference(URI(URL), "UBUNTU", severity = "MEDIUM", score = null, vector = null)
             )
         }
     }

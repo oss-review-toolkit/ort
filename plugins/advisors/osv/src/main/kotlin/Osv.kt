@@ -32,6 +32,7 @@ import org.ossreviewtoolkit.clients.osv.Affected
 import org.ossreviewtoolkit.clients.osv.Event
 import org.ossreviewtoolkit.clients.osv.OsvServiceWrapper
 import org.ossreviewtoolkit.clients.osv.Range
+import org.ossreviewtoolkit.clients.osv.Severity
 import org.ossreviewtoolkit.clients.osv.VulnerabilitiesForPackageRequest
 import org.ossreviewtoolkit.clients.osv.Vulnerability
 import org.ossreviewtoolkit.model.AdvisorDetails
@@ -164,11 +165,17 @@ internal fun Vulnerability.toOrtVulnerability(purl: String): org.ossreviewtoolki
         // references on the same level, which means it is not possible to identify whether a reference belongs to a
         // specific severity. To map between these different models, simply use the "cartesian product" to create an
         // ORT reference for each combination of an OSV severity and reference.
-        severity.flatMap { (type, vector) ->
+        severity.flatMap { (type, value) ->
             urls.map { url ->
-                // OSV never provides the numeric base score as it can be calculated from the vector string. The same
-                // applies to the severity, which is derived from the score when normalizing the vulnerability data.
-                VulnerabilityReference(url, scoringSystem = type.name, severity = null, score = null, vector = vector)
+                if (type == Severity.Type.UBUNTU) {
+                    // For the Ubuntu severity type, the value is a priority like "medium" instead of a vector.
+                    VulnerabilityReference(url, type.name, severity = value, score = null, vector = null)
+                } else {
+                    // OSV never provides the numeric base score as it can be calculated from the vector string. The
+                    // same applies to the severity, which is derived from the score when normalizing the vulnerability
+                    // data.
+                    VulnerabilityReference(url, type.name, severity = null, score = null, vector = value)
+                }
             }
         }
     }
