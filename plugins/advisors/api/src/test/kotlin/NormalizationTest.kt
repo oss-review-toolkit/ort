@@ -1,0 +1,70 @@
+/*
+ * Copyright (C) 2026 The ORT Project Copyright Holders <https://github.com/oss-review-toolkit/ort/blob/main/NOTICE>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ * License-Filename: LICENSE
+ */
+
+package org.ossreviewtoolkit.plugins.advisors.api
+
+import io.kotest.core.spec.style.WordSpec
+import io.kotest.matchers.shouldBe
+
+import java.net.URI
+
+import org.ossreviewtoolkit.model.vulnerabilities.Vulnerability
+import org.ossreviewtoolkit.model.vulnerabilities.VulnerabilityReference
+
+class NormalizationTest : WordSpec({
+    "normalizeVulnerabilityData()" should {
+        "map MODERATE to MEDIUM" {
+            reference("CVSS3", "MODERATE").normalize() shouldBe reference("CVSS3", "MEDIUM")
+        }
+
+        "calculate a missing score from the vector" {
+            reference("CVSS_V3", "HIGH", vector = CVSS3_VECTOR_7_5).normalize() shouldBe
+                reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
+        }
+
+        "derive a missing severity from the score" {
+            reference("CVSS_V3", null, 9.8f).normalize() shouldBe reference("CVSS_V3", "CRITICAL", 9.8f)
+        }
+
+        "derive a missing severity from the score calculated from the vector" {
+            reference("CVSS_V3", null, vector = CVSS3_VECTOR_7_5).normalize() shouldBe
+                reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
+        }
+
+        "keep a rating that does not match the score" {
+            reference("CVSS3", "HIGH", 5.0f).normalize() shouldBe reference("CVSS3", "HIGH", 5.0f)
+        }
+
+        "keep the severity if no rating can be derived" {
+            reference("rhas", "Important").normalize() shouldBe reference("rhas", "Important")
+        }
+    }
+})
+
+private const val CVSS3_VECTOR_7_5 = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+
+private fun reference(scoringSystem: String?, severity: String?, score: Float? = null, vector: String? = null) =
+    VulnerabilityReference(URI("https://example.org"), scoringSystem, severity, score, vector)
+
+private fun VulnerabilityReference.normalize(): VulnerabilityReference =
+    listOf(Vulnerability(id = "CVE-0000-0000", references = listOf(this)))
+        .normalizeVulnerabilityData()
+        .single()
+        .references
+        .single()
