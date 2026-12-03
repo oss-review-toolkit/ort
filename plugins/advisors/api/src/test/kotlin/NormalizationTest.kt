@@ -51,6 +51,13 @@ class NormalizationTest : WordSpec({
                 reference("CVSS_V3", "HIGH", 7.5f, CVSS3_VECTOR_7_5)
         }
 
+        "calculate the score from all metrics of the vector" {
+            reference("CVSS_V4", null, vector = CVSS4_VECTOR_8_5).normalize() shouldBe
+                reference("CVSS_V4", "HIGH", 8.5f, CVSS4_VECTOR_8_5)
+            reference("CVSS_V4", null, vector = CVSS4_VECTOR_5_9).normalize() shouldBe
+                reference("CVSS_V4", "MEDIUM", 5.9f, CVSS4_VECTOR_5_9)
+        }
+
         "derive a missing severity from the score" {
             reference("CVSS_V3", null, 9.8f).normalize() shouldBe reference("CVSS_V3", "CRITICAL", 9.8f)
         }
@@ -86,6 +93,11 @@ class NormalizationTest : WordSpec({
 })
 
 private const val CVSS3_VECTOR_7_5 = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+
+private const val CVSS4_VECTOR_8_5 = "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+
+/** The same vector with an exploit maturity of "unreported", which lowers the score. */
+private const val CVSS4_VECTOR_5_9 = "$CVSS4_VECTOR_8_5/E:U"
 
 private fun reference(scoringSystem: String?, severity: String?, score: Float? = null, vector: String? = null) =
     VulnerabilityReference(URI("https://example.org"), scoringSystem, severity, score, vector)
