@@ -46,6 +46,7 @@ internal fun Configuration.isRelevant(): Boolean {
     val canBeResolved = GradleVersion.current() < GradleVersion.version("3.3") || isCanBeResolved
 
     // Check if a configuration is deprecated in favor of alternatives.
+    @Suppress("UselessCallOnNotNull")
     val isDeprecatedConfiguration = GradleVersion.current() >= GradleVersion.version("6.0")
         && this is DeprecatableConfiguration
         // For Gradle 7.x and earlier this can return null.
