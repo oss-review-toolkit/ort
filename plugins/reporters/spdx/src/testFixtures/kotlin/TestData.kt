@@ -384,7 +384,7 @@ val ORT_RESULT = OrtResult(
                     ),
                     vcs = VcsInfo.EMPTY
                 ),
-                // A package with a source artifact scan result wich offers a license version choice.
+                // A package with a source artifact scan result which offers a license version choice.
                 Package(
                     id = Identifier("Maven:pkg8-grp:pkg8:0.0.1"),
                     binaryArtifact = RemoteArtifact.EMPTY,
