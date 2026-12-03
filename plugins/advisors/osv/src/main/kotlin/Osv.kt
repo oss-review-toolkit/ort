@@ -140,7 +140,7 @@ class Osv(
     }
 }
 
-private fun Vulnerability.toOrtVulnerability(purl: String): org.ossreviewtoolkit.model.vulnerabilities.Vulnerability {
+internal fun Vulnerability.toOrtVulnerability(purl: String): org.ossreviewtoolkit.model.vulnerabilities.Vulnerability {
     // The ORT and OSV vulnerability data models are different in that ORT uses a severity for each reference (assuming
     // that different references could use different severities), whereas OSV manages severities and references on the
     // same level, which means it is not possible to identify whether a reference belongs to a specific severity.
