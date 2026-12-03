@@ -59,6 +59,7 @@ dependencies {
 
     testImplementation(projects.utils.testUtils)
 
+    "pluginClasspath"(platform(projects.plugins.packageCurationProviders))
     "pluginClasspath"(platform(projects.plugins.packageManagers))
     "pluginClasspath"(platform(projects.plugins.versionControlSystems))
 }
