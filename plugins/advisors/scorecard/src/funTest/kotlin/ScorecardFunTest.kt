@@ -305,7 +305,7 @@ class ScorecardFunTest : StringSpec({
                     value shouldBe 0.0
                     criticality shouldBe Criticality.CRITICAL
                     reason should match("""\d+ existing vulnerabilities detected""")
-                    // Do not explicitly assert all reported findings as there are currently hundrets of them.
+                    // Do not explicitly assert all reported findings as there are currently hundreds of them.
                     details shouldHave atLeastSize(100)
                     documentation shouldBe "Determines if the project has open, known unfixed vulnerabilities."
                     documentationLink.toString() should match("$checksUrl#${name.lowercase()}")
