@@ -53,7 +53,7 @@ class OsvTest : WordSpec({
             )
 
             vulnerability.toNormalizedReferences() should containExactly(
-                VulnerabilityReference(URI(URL), "CVSS_V3", severity = "HIGH", score = 5.3f, vector = CVSS3_VECTOR),
+                VulnerabilityReference(URI(URL), "CVSS_V3", severity = "MEDIUM", score = 5.3f, vector = CVSS3_VECTOR),
                 VulnerabilityReference(URI(URL), "CVSS_V4", severity = "HIGH", score = 8.7f, vector = CVSS4_VECTOR)
             )
         }

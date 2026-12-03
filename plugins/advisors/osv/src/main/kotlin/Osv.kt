@@ -141,32 +141,35 @@ class Osv(
 }
 
 internal fun Vulnerability.toOrtVulnerability(purl: String): org.ossreviewtoolkit.model.vulnerabilities.Vulnerability {
-    // The ORT and OSV vulnerability data models are different in that ORT uses a severity for each reference (assuming
-    // that different references could use different severities), whereas OSV manages severities and references on the
-    // same level, which means it is not possible to identify whether a reference belongs to a specific severity.
-    // To map between these different model, simply use the "cartesian product" to create an ORT reference for each
-    // combination of an OSV severity and reference.
-    val ortReferences = mutableListOf<VulnerabilityReference>()
+    val urls = references.mapNotNull { reference ->
+        val url = reference.url.trim().let { if (it.startsWith("://")) "https$it" else it }
 
-    severity.map {
-        it.type.name to it.score
-    }.ifEmpty {
-        listOf(null to null)
-    }.forEach { (scoringSystem, vector) ->
-        references.mapNotNullTo(ortReferences) { reference ->
-            val url = reference.url.trim().let { if (it.startsWith("://")) "https$it" else it }
+        url.toUri().onFailure {
+            logger.debug { "Could not parse reference URL for vulnerability '$id': ${it.collectMessages()}." }
+        }.getOrNull()
+    }
 
-            url.toUri().onFailure {
-                logger.debug { "Could not parse reference URL for vulnerability '$id': ${it.collectMessages()}." }
-            }.map {
-                // Use the 'severity' property of the unspecified 'databaseSpecific' object.
-                // See also https://github.com/google/osv.dev/issues/484.
-                val specificSeverity = databaseSpecific?.get("severity")
-                val severityRating = (specificSeverity as? JsonPrimitive)?.contentOrNull
+    val ortReferences = if (severity.isEmpty()) {
+        // Without any OSV severity, use the 'severity' property of the unspecified 'databaseSpecific' object, see
+        // https://github.com/google/osv.dev/issues/484. Do not use it otherwise, as it rates the vulnerability as a
+        // whole instead of a specific vector.
+        val databaseSeverity = (databaseSpecific?.get("severity") as? JsonPrimitive)?.contentOrNull
 
-                // OSV never provides the numeric base score as it can be calculated from the vector string.
-                VulnerabilityReference(it, scoringSystem, severityRating, null, vector)
-            }.getOrNull()
+        urls.map { url ->
+            VulnerabilityReference(url, scoringSystem = null, severity = databaseSeverity, score = null, vector = null)
+        }
+    } else {
+        // The ORT and OSV vulnerability data models are different in that ORT uses a severity for each reference
+        // (assuming that different references could use different severities), whereas OSV manages severities and
+        // references on the same level, which means it is not possible to identify whether a reference belongs to a
+        // specific severity. To map between these different models, simply use the "cartesian product" to create an
+        // ORT reference for each combination of an OSV severity and reference.
+        severity.flatMap { (type, vector) ->
+            urls.map { url ->
+                // OSV never provides the numeric base score as it can be calculated from the vector string. The same
+                // applies to the severity, which is derived from the score when normalizing the vulnerability data.
+                VulnerabilityReference(url, scoringSystem = type.name, severity = null, score = null, vector = vector)
+            }
         }
     }
 
