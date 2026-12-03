@@ -36,6 +36,7 @@ import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.model.Package
 import org.ossreviewtoolkit.model.VcsInfo
 import org.ossreviewtoolkit.model.vulnerabilities.Vulnerability
+import org.ossreviewtoolkit.plugins.advisors.api.normalizeVulnerabilityData
 import org.ossreviewtoolkit.utils.test.identifierToPackage
 import org.ossreviewtoolkit.utils.test.readResourceValue
 
@@ -89,6 +90,8 @@ class OsvFunTest : WordSpec({
             val packages = setOf(
                 // Package with severity:
                 "NPM::find-my-way:3.0.0",
+                // Package with severities for different CVSS versions, which are rated differently:
+                "Gem::request_store:1.3.2",
                 // Package without severity, but with severity inside the databaseSpecific JSON object:
                 "NPM::discord-markdown:2.3.0",
                 // Package without severity:
@@ -98,7 +101,7 @@ class OsvFunTest : WordSpec({
             }
 
             val packageFindings = osv.retrievePackageFindings(packages).entries.associate {
-                it.key.id to it.value.vulnerabilities
+                it.key.id to it.value.vulnerabilities.normalizeVulnerabilityData()
             }
 
             val expectedResult = readResourceValue<Map<Identifier, List<Vulnerability>>>(
