@@ -163,7 +163,7 @@ class VulnerableCodeApiV1Test : WordSpec({
                     VulnerabilityReference(
                         URI("http://people.canonical.com/~ubuntu-security/cve/2020/CVE-2020-15250.html"),
                         scoringSystem = "generic_textual",
-                        severity = "Medium",
+                        severity = "MEDIUM",
                         score = null,
                         vector = null
                     ),
