@@ -39,9 +39,11 @@ fun List<Vulnerability>.normalizeVulnerabilityData(): List<Vulnerability> =
                     VulnerabilityReference.normalizeRatingName(severity)?.let { copy(severity = it) } ?: this
                 }
                 .run {
-                    // Reconstruct the base score from the vector if possible.
+                    // Reconstruct the score from the vector if possible. Use the overall score, as it takes all metrics
+                    // of the vector into account, like the exploit maturity in CVSS version 4. For vectors that only
+                    // contain base metrics, it is the base score.
                     if (score == null && vector != null) {
-                        val score = CvssVector.parseVector(vector)?.baseScore?.toFloat()
+                        val score = CvssVector.parseVector(vector)?.overallScore?.toFloat()
                         copy(score = score)
                     } else {
                         this
