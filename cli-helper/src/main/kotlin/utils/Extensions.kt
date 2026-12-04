@@ -656,7 +656,7 @@ internal fun OrtResult.getScanResultFor(packageConfiguration: PackageConfigurati
 internal fun OrtResult.getRepositoryPaths(): Map<String, Set<String>> {
     val result = mutableMapOf(repository.vcsProcessed.url to mutableSetOf(""))
 
-    repository.nestedRepositories.mapValues { (path, vcsInfo) ->
+    repository.nestedRepositories.forEach { (path, vcsInfo) ->
         result.getOrPut(vcsInfo.url) { mutableSetOf() } += path
     }
 

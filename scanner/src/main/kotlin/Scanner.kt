@@ -304,7 +304,7 @@ class Scanner(
     private suspend fun runPackageScanners(controller: ScanController, context: ScanContext) {
         val packagesByProvenance = controller.getPackagesConsolidatedByProvenance()
 
-        packagesByProvenance.onEachIndexed { index, (provenance, packages) ->
+        packagesByProvenance.entries.forEachIndexed { index, (provenance, packages) ->
             logger.info { "Scanning $provenance (${index + 1} of ${packagesByProvenance.size})..." }
 
             controller.getPackageScanners().forEach scanner@{ scanner ->

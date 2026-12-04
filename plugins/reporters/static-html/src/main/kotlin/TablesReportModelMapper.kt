@@ -71,9 +71,10 @@ private fun OrtResult.getScopesForDependencies(project: Project): Map<Identifier
     val excludes = getExcludes()
 
     dependencyNavigator.scopeNames(project).forEach { scopeName ->
+        val scopeExcludes = excludes.findScopeExcludes(scopeName)
+
         dependencyNavigator.scopeDependencies(project, scopeName).forEach { dependency ->
-            result.getOrPut(dependency) { mutableMapOf() }
-                .getOrPut(scopeName) { excludes.findScopeExcludes(scopeName) }
+            result.getOrPut(dependency) { mutableMapOf() }[scopeName] = scopeExcludes
         }
     }
 

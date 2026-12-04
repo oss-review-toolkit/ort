@@ -93,8 +93,8 @@ class FindingCurationMatcher {
             if (curation != null) {
                 val curatedFinding = apply(finding, curation, relativeFindingsPath)
                 result.getOrPut(curatedFinding) { mutableListOf() } += Pair(finding, curation)
-            } else {
-                result.getOrPut(finding) { mutableListOf() }
+            } else if (finding !in result) {
+                result[finding] = mutableListOf()
             }
         }
 

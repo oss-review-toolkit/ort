@@ -760,7 +760,7 @@ class FossId internal constructor(
             snippetChoices,
             archivePrefix
         ).also { newPendingFiles ->
-            newPendingFiles.map {
+            newPendingFiles.forEach {
                 logger.info {
                     "Marked as identified file '$it' is not in .ort.yml anymore or its configuration has been " +
                         "altered: putting it again as 'pending'."

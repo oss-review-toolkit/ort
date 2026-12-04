@@ -267,7 +267,7 @@ class OpossumReporter(
             if (dependencies.isNotEmpty()) {
                 val rootForDependencies = resolvePath(dependencyPath, "dependencies")
                 addAttributionBreakpoint(rootForDependencies)
-                dependencies.map { addDependency(it, ortResult, rootForDependencies, level + 1) }
+                dependencies.forEach { addDependency(it, ortResult, rootForDependencies, level + 1) }
             }
         }
 
