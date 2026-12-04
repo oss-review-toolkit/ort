@@ -228,7 +228,7 @@ private fun parseKeyValue(i: ListIterator<String>, keyPrefix: String = ""): Map<
             indentation = getIndentation(line)
         } else if (indentation != getIndentation(line)) {
             // Stop if the indentation level changes.
-            i.previous()
+            val _ = i.previous()
             break
         }
 
@@ -268,7 +268,7 @@ private fun parseKeyValue(i: ListIterator<String>, keyPrefix: String = ""): Map<
                     } else {
                         if (indentedLine.isNotBlank() && getIndentation(indentedLine) <= indentation) {
                             // Stop if the indentation level does not increase.
-                            i.previous()
+                            val _ = i.previous()
                             break
                         }
                     }
