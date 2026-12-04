@@ -390,7 +390,7 @@ private fun RuleViolation.format() =
 
         license?.let { license ->
             append(license)
-            licenseSources.takeUnless { it.isEmpty() }?.joinToString(prefix = "(", postfix = ")") { it.toString() }
+            if (licenseSources.isNotEmpty()) licenseSources.joinTo(this, prefix = " (", postfix = ")")
 
             append(" - ")
         }
