@@ -91,7 +91,7 @@ private fun readConfigurationFiles(paths: Collection<File>): List<PackageConfigu
         if (it.isDirectory) FileFormat.findFilesWithKnownExtensions(it) else listOf(it)
     }.filterNot { it.length() == 0L }
 
-    configurationFiles.map { configurationFile ->
+    configurationFiles.forEach { configurationFile ->
         val configuration = runCatching {
             configurationFile.readValue<PackageConfiguration>()
         }.getOrElse {

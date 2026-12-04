@@ -331,7 +331,7 @@ class Git(
                 *configArgs.toTypedArray(), *updateArgs.toTypedArray(),
                 "--depth", "${config.historyDepth}"
             )
-        }.recover {
+        }.onFailure {
             // As Git's dumb HTTP transport does not support shallow capabilities, also try to not limit the depth.
             workingTree.runGit(*configArgs.toTypedArray(), *updateArgs.toTypedArray())
         }

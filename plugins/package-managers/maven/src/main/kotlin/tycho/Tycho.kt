@@ -539,10 +539,9 @@ private fun extractScmProperties(scmInfo: String?): Map<ScmProperties, String> =
             fields.drop(1).mapNotNull { field ->
                 field.split('=').takeIf { it.size == 2 }
             }.forEach { (key, value) ->
-                runCatching {
-                    // Ignore unknown keys.
-                    put(ScmProperties.valueOf(key.uppercase()), value.removeSurrounding("\""))
-                }
+                // Ignore unknown keys.
+                val property = ScmProperties.entries.find { it.name == key.uppercase() } ?: return@forEach
+                put(property, value.removeSurrounding("\""))
             }
         }
     }.orEmpty()

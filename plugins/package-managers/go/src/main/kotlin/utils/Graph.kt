@@ -50,7 +50,7 @@ internal class Graph<T> private constructor(private val nodeMap: MutableMap<T, M
 
     /** Add a node to this dependency graph. */
     fun addNode(node: T) {
-        nodeMap.getOrPut(node) { mutableSetOf() }
+        if (node !in nodeMap) nodeMap[node] = mutableSetOf()
     }
 
     /**
