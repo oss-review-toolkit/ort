@@ -105,7 +105,7 @@ internal fun Component.extractLicenseInfo(): Set<String> =
             LicenseItemType.LICENSE -> licenseItem.license?.id ?: licenseItem.license?.name
             LicenseItemType.EXPRESSION -> licenseItem.expression?.value
             LicenseItemType.EXPRESSION_DETAILED -> licenseItem.expressionDetailed?.expression
-            LicenseItemType.NONE -> null
+            LicenseItemType.NONE, null -> null
         }?.takeUnless { it.isBlank() }
     }
 
