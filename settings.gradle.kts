@@ -116,5 +116,9 @@ kover {
         // Avoid a failure in TychoFunTest due to the Felix OSGi bundle failing to start because its class loader cannot
         // find `com.intellij.rt.coverage.instrumentation.CoverageRuntime`.
         excludedClasses.add("org.apache.felix.scr.*")
+
+        // In Kotlin 2.5.0, PsiTokenUtils reflects over all static fields of KtNodeTypes and breaks on Kover's injected
+        // field.
+        excludedClasses.add("org.jetbrains.kotlin.*")
     }
 }
