@@ -115,17 +115,9 @@ class Osv(
         val requests = packages.associate { pkg -> pkg.id to createRequest(pkg) }
         val results = service.getVulnerabilityIdsForPackages(requests.values)
 
-        return buildMap {
-            // OSV returns vulnerability results for each package in the requested order.
-            requests.keys.zip(results) { pkgId, result ->
-                result.onSuccess {
-                    // Filter out empty results which are returned to match request ordering.
-                    if (it.isNotEmpty()) put(pkgId, Result.success(it))
-                }.onFailure {
-                    put(pkgId, Result.failure(it))
-                }
-            }
-        }
+        // OSV returns vulnerability results for each package in the requested order. Empty results are only returned to
+        // keep that order and can be dropped.
+        return requests.keys.zip(results).toMap().filterValues { it.getOrNull()?.isEmpty() != true }
     }
 
     private fun getVulnerabilitiesForIds(ids: Set<String>): List<Vulnerability> {
