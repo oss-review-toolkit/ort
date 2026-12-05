@@ -67,6 +67,42 @@ class ScanSummaryTest : WordSpec({
 
             deserializedSummary.issues.single().affectedPath shouldBe "some-path/some-file.txt"
         }
+
+        "set the affected path of issues which represent a scan error about a single file" {
+            val summary = createSummaryWithIssue(
+                "ERROR: TypeError while scanning file 'some-path/some-file.pdf' ('NoneType' object is not iterable)."
+            )
+
+            val deserializedSummary = summary.toYaml().fromYaml<ScanSummary>()
+
+            deserializedSummary.issues.single().affectedPath shouldBe "some-path/some-file.pdf"
+        }
+
+        "not include quoted parts of the error details in the affected path" {
+            val summary = createSummaryWithIssue(
+                "ERROR: ValueError while scanning file 'some-path/some-file.txt' (invalid value 'x' (not a number))."
+            )
+
+            val deserializedSummary = summary.toYaml().fromYaml<ScanSummary>()
+
+            deserializedSummary.issues.single().affectedPath shouldBe "some-path/some-file.txt"
+        }
+
+        "set the affected path of issues which represent a memory error" {
+            val summary = createSummaryWithIssue("ERROR: MemoryError while scanning file 'some-path/some-file.bin'.")
+
+            val deserializedSummary = summary.toYaml().fromYaml<ScanSummary>()
+
+            deserializedSummary.issues.single().affectedPath shouldBe "some-path/some-file.bin"
+        }
+
+        "not set the affected path of other issues" {
+            val summary = createSummaryWithIssue("Some message about 'some-path/some-file.txt'.")
+
+            val deserializedSummary = summary.toYaml().fromYaml<ScanSummary>()
+
+            deserializedSummary.issues.single().affectedPath shouldBe null
+        }
     }
 })
 
