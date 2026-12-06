@@ -121,6 +121,8 @@ class Bundler(
 
             runCatching {
                 val code = """
+                    exit 0 if Gem::Specification.find_all_by_name("$BUNDLER_GEM_NAME", "$bundlerVersion").any?
+
                     require 'rubygems/commands/install_command'
                     cmd = Gem::Commands::InstallCommand.new
                     cmd.handle_options ["--no-document", "--user-install", "$BUNDLER_GEM_NAME:$bundlerVersion"]
