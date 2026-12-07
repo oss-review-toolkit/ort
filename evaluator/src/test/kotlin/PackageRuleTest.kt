@@ -341,6 +341,13 @@ class PackageRuleTest : WordSpec() {
                 matcher.matches() shouldBe true
             }
 
+            "match other names of the same scoring system" {
+                val rule = createPackageRule(packageWithVulnerabilities)
+                val matcher = rule.hasVulnerability(9.0f, "CVSS:3.1")
+
+                matcher.matches() shouldBe true
+            }
+
             "return false if no vulnerability is found for the scoringSystem" {
                 val rule = createPackageRule(packageWithVulnerabilities)
                 val matcher = rule.hasVulnerability(10.0f, "fake-scoring-system")
