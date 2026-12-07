@@ -133,7 +133,7 @@ fun ProjectAnalyzerResult.withInvariantIssues() =
 private fun List<Issue>.toInvariantIssues() = sortedBy { it.message }.map { it.copy(timestamp = Instant.EPOCH) }
 
 fun analyze(
-    projectDir: File,
+    analyzerRoot: File,
     allowDynamicVersions: Boolean = false,
     excludedPaths: Collection<String> = emptySet(),
     excludedScopes: Collection<String> = emptySet(),
@@ -160,7 +160,7 @@ fun analyze(
     )
 
     val analyzer = Analyzer(config)
-    val managedFiles = analyzer.findManagedFiles(projectDir, packageManagers, repositoryConfig)
+    val managedFiles = analyzer.findManagedFiles(analyzerRoot, packageManagers, repositoryConfig)
 
     return analyzer.analyze(managedFiles).withResolvedScopes()
 }

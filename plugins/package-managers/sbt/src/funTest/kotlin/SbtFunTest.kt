@@ -44,7 +44,7 @@ class SbtFunTest : StringSpec({
         runGit("clean", "-fd", workingDir = definitionFile.parentFile)
 
         val result = analyze(
-            definitionFile.parentFile,
+            analyzerRoot = definitionFile.parentFile,
             packageManagers = setOf(SbtFactory()),
             packageManagerConfiguration = mapOf(
                 "SBT" to PackageManagerConfiguration(options = mapOf("javaVersion" to "11"))
@@ -63,7 +63,7 @@ class SbtFunTest : StringSpec({
         runGit("clean", "-fd", workingDir = definitionFile.parentFile)
 
         val result = analyze(
-            definitionFile.parentFile,
+            analyzerRoot = definitionFile.parentFile,
             packageManagers = setOf(SbtFactory()),
             packageManagerConfiguration = mapOf(
                 "SBT" to PackageManagerConfiguration(options = mapOf("javaVersion" to "11"))

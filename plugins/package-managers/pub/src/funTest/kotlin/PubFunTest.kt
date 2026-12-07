@@ -85,7 +85,7 @@ class PubFunTest : WordSpec({
             )
 
             val result = analyze(
-                definitionFile.parentFile,
+                analyzerRoot = definitionFile.parentFile,
                 packageManagerConfiguration = mapOf(
                     "GradleInspector" to PackageManagerConfiguration(options = mapOf("javaVersion" to "17"))
                 )
