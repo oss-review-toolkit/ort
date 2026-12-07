@@ -60,23 +60,23 @@ import org.ossreviewtoolkit.utils.ort.runBlocking
 /** The class to run the analysis. The signatures of public functions in this class define the library API. */
 class Analyzer(private val config: AnalyzerConfiguration, private val labels: Map<String, String> = emptyMap()) {
     data class ManagedFileInfo(
-        val absoluteProjectPath: File,
+        val analyzerRoot: File,
         val managedFiles: Map<PackageManager, List<File>>,
         val repositoryConfiguration: RepositoryConfiguration
     )
 
     /**
-     * Find files recognized by any of [packageManagers] inside [absoluteProjectPath]. The [repositoryConfiguration] is
-     * taken into account, e.g. for path excludes and package manager options. Instantiate only those package managers
-     * that have matching files and return the latter as part of [ManagedFileInfo].
+     * Find files recognized by any of [packageManagers] inside [analyzerRoot]. The [repositoryConfiguration] is taken
+     * into account, e.g. for path excludes and package manager options. Instantiate only those package managers that
+     * have matching files and return the latter as part of [ManagedFileInfo].
      */
     @JvmOverloads
     fun findManagedFiles(
-        absoluteProjectPath: File,
+        analyzerRoot: File,
         packageManagers: Collection<PackageManagerFactory>,
         repositoryConfiguration: RepositoryConfiguration = RepositoryConfiguration()
     ): ManagedFileInfo {
-        require(absoluteProjectPath.isAbsolute)
+        require(analyzerRoot.isAbsolute)
 
         logger.debug {
             "Using the following configuration settings:\n${repositoryConfiguration.toYaml()}"
@@ -88,20 +88,20 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
         }
 
         // Associate files by the package manager factory that manages them.
-        val managedFiles = if (distinctPackageManagers.size == 1 && absoluteProjectPath.isFile) {
+        val managedFiles = if (distinctPackageManagers.size == 1 && analyzerRoot.isFile) {
             // If only one package manager is activated and the project path is in fact a file, assume that the file is
             // a definition file for that package manager. This is useful to limit analysis to a single project e.g. for
             // debugging purposes.
-            mapOf(distinctPackageManagers.first() to listOf(absoluteProjectPath))
+            mapOf(distinctPackageManagers.first() to listOf(analyzerRoot))
         } else {
             PackageManager.findManagedFiles(
-                absoluteProjectPath,
+                analyzerRoot,
                 distinctPackageManagers,
                 config.excludes(repositoryConfiguration),
                 config.includes(repositoryConfiguration)
             )
         }.mapNotNull { (manager, files) ->
-            val mappedFiles = manager.mapDefinitionFiles(absoluteProjectPath, files, config)
+            val mappedFiles = manager.mapDefinitionFiles(analyzerRoot, files, config)
             Pair(manager, mappedFiles).takeIf { mappedFiles.isNotEmpty() }
         }.toMap(mutableMapOf())
 
@@ -117,15 +117,15 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
         // Check whether there are unmanaged files (because of deactivated, unsupported, or non-present package
         // managers) which need to get attached to an artificial "unmanaged" project.
         val managedDirs = managedFiles.values.flatten().mapNotNull { it.parentFile }
-        val hasOnlyManagedDirs = absoluteProjectPath in managedDirs || absoluteProjectPath.walk().maxDepth(1)
+        val hasOnlyManagedDirs = analyzerRoot in managedDirs || analyzerRoot.walk().maxDepth(1)
             .all { it.isDirectory && (it in managedDirs || it.name in VCS_DIRECTORIES) }
 
         if (!hasOnlyManagedDirs) {
             distinctPackageManagers.find { it.descriptor.id == "Unmanaged" }
-                ?.also { managedFiles[it] = listOf(absoluteProjectPath) }
+                ?.also { managedFiles[it] = listOf(analyzerRoot) }
         }
 
-        return ManagedFileInfo(absoluteProjectPath, managedFiles, repositoryConfiguration)
+        return ManagedFileInfo(analyzerRoot, managedFiles, repositoryConfiguration)
     }
 
     /**
@@ -142,11 +142,11 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
         // Resolve dependencies per package manager.
         val analyzerResult = analyzeInParallel(info)
 
-        val workingTree = VersionControlSystem.forDirectory(info.absoluteProjectPath)
+        val workingTree = VersionControlSystem.forDirectory(info.analyzerRoot)
         val vcs = workingTree?.getInfo().orEmpty()
         val nestedVcs = workingTree?.getNested()?.filter { (path, _) ->
             // Only include nested VCS if they are part of the analyzed directory.
-            workingTree.getRootPath().resolve(path).startsWith(info.absoluteProjectPath)
+            workingTree.getRootPath().resolve(path).startsWith(info.analyzerRoot)
         }.orEmpty()
         val repository = Repository(vcs = vcs, nestedRepositories = nestedVcs, config = info.repositoryConfiguration)
 
@@ -162,7 +162,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
 
         runBlocking {
             info.managedFiles.map { (manager, definitionFiles) ->
-                async { manager.beforeResolution(info.absoluteProjectPath, definitionFiles, config) }
+                async { manager.beforeResolution(info.analyzerRoot, definitionFiles, config) }
             }.awaitAll()
         }
 
@@ -176,7 +176,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
                 PackageManagerRunner(
                     manager = manager,
                     definitionFiles = files,
-                    analysisRoot = info.absoluteProjectPath,
+                    analysisRoot = info.analyzerRoot,
                     excludes = excludes,
                     includes = includes,
                     analyzerConfig = config,
@@ -196,7 +196,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
 
         runBlocking {
             info.managedFiles.map { (manager, definitionFiles) ->
-                async { manager.afterResolution(info.absoluteProjectPath, definitionFiles) }
+                async { manager.afterResolution(info.analyzerRoot, definitionFiles) }
             }.awaitAll()
         }
 
@@ -215,7 +215,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
 
         info.managedFiles.keys.forEach { packageManager ->
             val dependencies =
-                packageManager.findPackageManagerDependencies(info.absoluteProjectPath, info.managedFiles, config)
+                packageManager.findPackageManagerDependencies(info.analyzerRoot, info.managedFiles, config)
             val mustRunAfterConfig = config.getPackageManagerConfiguration(packageManager.descriptor.id)?.mustRunAfter
 
             // Configured mustRunAfter dependencies override programmatic mustRunAfter dependencies.

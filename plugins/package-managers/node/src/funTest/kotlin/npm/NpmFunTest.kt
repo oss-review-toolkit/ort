@@ -174,7 +174,7 @@ class NpmFunTest : StringSpec({
         )
 
         val result = analyze(
-            definitionFile.parentFile,
+            analyzerRoot = definitionFile.parentFile,
             excludedPaths = setOf("packages/pkg1/**"),
             excludedScopes = setOf("devDependencies"),
             skipExcluded = true,

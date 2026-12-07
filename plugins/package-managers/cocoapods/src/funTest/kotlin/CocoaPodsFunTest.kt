@@ -92,7 +92,7 @@ class CocoaPodsFunTest : WordSpec({
             val expectedResultFile = getAssetFile("projects/synthetic/react-native-expected-output.yml")
 
             val result = analyze(
-                projectDir = npmDefinitionFile.parentFile,
+                analyzerRoot = npmDefinitionFile.parentFile,
                 allowDynamicVersions = true,
                 packageManagers = listOf(NpmFactory(), CocoaPodsFactory()),
                 packageManagerConfiguration = mapOf(

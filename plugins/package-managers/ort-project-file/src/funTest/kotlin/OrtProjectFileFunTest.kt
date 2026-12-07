@@ -205,7 +205,7 @@ class OrtProjectFileFunTest : WordSpec({
 
         "use all of files in structure for package mapping" {
             val definitionFile = getAssetFile("multiproject/ortproject.yml")
-            val result = analyze(projectDir = definitionFile.parentFile).getAnalyzerResult()
+            val result = analyze(definitionFile.parentFile).getAnalyzerResult()
 
             with(result) {
                 projects.map { it.id.name } should containExactlyInAnyOrder(

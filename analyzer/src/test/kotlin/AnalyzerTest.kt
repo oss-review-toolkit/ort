@@ -45,7 +45,7 @@ class AnalyzerTest : WordSpec({
             val manager = DummyPackageManager()
 
             val info = ManagedFileInfo(
-                absoluteProjectPath = analysisRoot,
+                analyzerRoot = analysisRoot,
                 managedFiles = mapOf(manager to listOf(analysisRoot.resolve("Dummy"))),
                 repositoryConfiguration = repoConfig
             )

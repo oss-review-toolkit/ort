@@ -72,29 +72,30 @@ abstract class PackageManager(val projectType: String) : Plugin {
         }
 
         /**
-         * Recursively search the [directory] for files managed by any of the [packageManagers]. The search is performed
-         * depth-first so that root project files are found before any subproject files for a specific manager. Path
-         * excludes defined by the given [excludes] are taken into account; the corresponding directories are skipped.
+         * Recursively search the [analyzerRoot] for files managed by any of the [packageManagers]. The search is
+         * performed depth-first so that root project files are found before any subproject files for a specific
+         * manager. Path excludes defined by the given [excludes] are taken into account; the corresponding directories
+         * are skipped.
          */
         fun findManagedFiles(
-            directory: File,
+            analyzerRoot: File,
             packageManagers: Collection<PackageManager>,
             excludes: Excludes = Excludes.EMPTY,
             includes: Includes = Includes.EMPTY
         ): ManagedProjectFiles {
-            require(directory.isDirectory) {
-                "The provided path is not a directory: ${directory.absolutePath}"
+            require(analyzerRoot.isDirectory) {
+                "The provided path is not a directory: ${analyzerRoot.absolutePath}"
             }
 
             logger.debug { "Searching for managed files using the following excludes: $excludes" }
 
             val result = mutableMapOf<PackageManager, MutableList<File>>()
-            val rootPath = directory.toPath()
+            val rootPath = analyzerRoot.toPath()
             val distinctPackageManagers = packageManagers.distinct()
 
             // Note: Even if the directory is not included and other includes are defined, it has to be walked as
             // subdirectories or files may be included.
-            directory.walk().onEnter { dir ->
+            analyzerRoot.walk().onEnter { dir ->
                 val dirAsPath = dir.toPath()
 
                 when {

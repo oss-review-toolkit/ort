@@ -205,7 +205,7 @@ class BazelFunTest : StringSpec({
         )
 
         val result = analyze(
-            projectDir = projectDir,
+            analyzerRoot = projectDir,
             allowDynamicVersions = true,
             packageManagers = listOf(BazelFactory()),
             packageManagerConfiguration = mapOf(

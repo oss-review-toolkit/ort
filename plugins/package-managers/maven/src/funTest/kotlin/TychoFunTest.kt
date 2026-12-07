@@ -45,7 +45,7 @@ class TychoFunTest : StringSpec({
         val expectedResultFile = getAssetFile("projects/synthetic/tycho-expected-output-scope-excludes.yml")
 
         val result = analyze(
-            definitionFile.parentFile,
+            analyzerRoot = definitionFile.parentFile,
             packageManagers = setOf(TychoFactory()),
             excludedScopes = setOf("test.*"),
             skipExcluded = true
