@@ -97,7 +97,7 @@ env.PATH_MINIMAL = """
 
 {% for path in env.PATH | split(pat=":") %}
     {% if "/mise/installs/" in path %}
-        {% set_global minimal_paths = minimal_paths | concat(with=path) %}
+        {% set_global minimal_paths = [...minimal_paths, path] %}
     {% endif %}
 {% endfor %}
 
