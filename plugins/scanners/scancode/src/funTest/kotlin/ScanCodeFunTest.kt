@@ -40,10 +40,9 @@ class ScanCodeFunTest : AbstractPathScannerWrapperFunTest() {
         LicenseFinding("Apache-2.0", TextLocation("LICENSE", 1, 201), 99.94f)
     )
 
-    // TODO: This demonstrates https://github.com/aboutcode-org/scancode-toolkit/issues/5125.
     override val expectedFileCopyrights = listOf(
         CopyrightFinding(
-            "Copyright (c) 2007",
+            "Copyright (c) 2007 KISA (Korea Information Security Agency)",
             TextLocation("LICENSE", 189)
         )
     )
