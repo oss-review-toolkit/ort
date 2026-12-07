@@ -112,6 +112,8 @@ graalvmNative {
 
 dependencies {
     implementation(enforcedPlatform(libsCatalog.findLibrary("kotlin-bom").get()))
+
+    // This is not "runtimeOnly" as applications import "import ch.qos.logback.classic.Logger" to get the root logger.
     implementation(libsCatalog.findLibrary("logbackClassic").get())
 
     runtimeOnly(libsCatalog.findLibrary("log4j-to-slf4j").get())
