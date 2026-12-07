@@ -37,9 +37,10 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ks3.jdk)
 
-    funTestImplementation(projects.plugins.licenseFactProviders.spdxLicenseFactProvider)
     funTestImplementation(projects.utils.testUtils)
     funTestImplementation(libs.kotest.assertions.json)
+
+    funTestRuntimeOnly(projects.plugins.licenseFactProviders.spdxLicenseFactProvider)
 
     testImplementation(projects.utils.testUtils)
 
