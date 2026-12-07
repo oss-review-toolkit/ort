@@ -190,14 +190,19 @@ private object AuthorListSerializer : JsonTransformingSerializer<List<Author>>(s
 
     private fun JsonElement.toAuthorObject(): List<JsonElement> =
         when (this) {
-            is JsonObject -> when {
-                get("name") == null -> {
-                    val name = get("email")?.let { guessNameFromEmail(it.jsonPrimitive.content) }
-                    val nameEntry = "name" to JsonPrimitive(name)
-                    listOf(JsonObject(this + nameEntry))
-                }
+            is JsonObject -> {
+                val name = (get("name") as? JsonPrimitive)?.takeIf { it.isString }?.content
+                val email = (get("email") as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-                else -> listOf(this)
+                when {
+                    name != null -> listOf(this)
+
+                    // Like for primitive nodes, ignore authors without name and email. Some registries, e.g. GitHub
+                    // Packages, return 'author: {}' for packages without an author.
+                    email == null -> emptyList()
+
+                    else -> listOf(JsonObject(this + ("name" to JsonPrimitive(guessNameFromEmail(email)))))
+                }
             }
 
             is JsonPrimitive -> parseAuthorString(contentOrNull).mapNotNull { info ->
