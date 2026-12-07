@@ -141,6 +141,8 @@ internal class OrtModelBuilder : ToolingModelBuilder {
 
                 // Settings belong to the whole build, so only report their dependencies for the root project.
                 if (project == project.rootProject) {
+                    // There currently is no way to access Gradle settings without using internal API, see
+                    // https://github.com/gradle/gradle/issues/18616.
                     val settings = (project.gradle as GradleInternal).settings
                     add(settings.buildscript.toConfigurationSource("buildscript:settings:"))
                 }
