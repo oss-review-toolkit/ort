@@ -170,7 +170,7 @@ RUN curl -Os https://raw.githubusercontent.com/aboutcode-org/scancode-toolkit/v$
     && if [ "$(arch)" = "aarch64" ]; then \
         pip install -U --constraint requirements.txt scancode-toolkit-mini==$SCANCODE_VERSION licensedcode-data setuptools==$PYTHON_SETUPTOOLS_VERSION; \
     else \
-        pip install -U --constraint requirements.txt scancode-toolkit==$SCANCODE_VERSION setuptools==$PYTHON_SETUPTOOLS_VERSION; \
+        pip install -U --constraint requirements.txt scancode-toolkit==$SCANCODE_VERSION licensedcode-data setuptools==$PYTHON_SETUPTOOLS_VERSION; \
     fi \
     && rm requirements.txt
 
