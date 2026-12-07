@@ -20,8 +20,9 @@
 package org.ossreviewtoolkit.plugins.packagemanagers.node
 
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactlyInAnyOrder
-import io.kotest.matchers.maps.beEmpty
+import io.kotest.matchers.maps.beEmpty as beEmptyMap
 import io.kotest.matchers.nulls.beNull
 import io.kotest.matchers.should
 
@@ -71,6 +72,70 @@ class PackageJsonTest : WordSpec({
             packageJson.authors.map { it.name } should containExactlyInAnyOrder("John Doe")
         }
 
+        "deserialize the author from an object node with name and email" {
+            val json = """
+            {
+              "author": {
+                "name": "Jane Doe",
+                "email": "jane.doe@example.com"
+              }
+            }
+            """.trimIndent()
+
+            val packageJson = parsePackageJson(json)
+
+            packageJson.authors should containExactlyInAnyOrder(
+                Author(name = "Jane Doe", email = "jane.doe@example.com")
+            )
+        }
+
+        "deserialize the author from an object node with email only" {
+            val json = """
+            {
+              "author": {
+                "name": null,
+                "email": "jane.doe@example.com"
+              }
+            }
+            """.trimIndent()
+
+            val packageJson = parsePackageJson(json)
+
+            packageJson.authors should containExactlyInAnyOrder(
+                Author(name = "Jane Doe", email = "jane.doe@example.com")
+            )
+        }
+
+        "ignore authors from object nodes without name and email" {
+            val json = """
+            {
+              "author": [
+                {},
+                {
+                  "url": "https://example.com"
+                },
+                "John Doe"
+              ]
+            }
+            """.trimIndent()
+
+            val packageJson = parsePackageJson(json)
+
+            packageJson.authors should containExactlyInAnyOrder(Author(name = "John Doe"))
+        }
+
+        "deserialize no author from an empty object node" {
+            val json = """
+            {
+              "author": {}
+            }
+            """.trimIndent()
+
+            val packageJson = parsePackageJson(json)
+
+            packageJson.authors should beEmpty()
+        }
+
         "deserialize the authors from an array node" {
             val json = """
             {
@@ -100,7 +165,7 @@ class PackageJsonTest : WordSpec({
 
             val packageJson = parsePackageJson(json)
 
-            packageJson.dependencies should beEmpty()
+            packageJson.dependencies should beEmptyMap()
         }
 
         "deserialize the repository from an empty node" {
