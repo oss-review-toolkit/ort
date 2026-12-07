@@ -27,10 +27,13 @@ import org.ossreviewtoolkit.analyzer.PackageManager
 import org.ossreviewtoolkit.analyzer.PackageManagerFactory
 import org.ossreviewtoolkit.analyzer.PackageManagerResult
 import org.ossreviewtoolkit.analyzer.ProjectResults
+import org.ossreviewtoolkit.model.Issue
 import org.ossreviewtoolkit.model.ProjectAnalyzerResult
+import org.ossreviewtoolkit.model.Severity
 import org.ossreviewtoolkit.model.config.AnalyzerConfiguration
 import org.ossreviewtoolkit.model.config.Excludes
 import org.ossreviewtoolkit.model.config.Includes
+import org.ossreviewtoolkit.model.createAndLogIssue
 import org.ossreviewtoolkit.plugins.api.OrtPlugin
 import org.ossreviewtoolkit.plugins.api.OrtPluginOption
 import org.ossreviewtoolkit.plugins.api.PluginDescriptor
@@ -43,6 +46,8 @@ import org.ossreviewtoolkit.utils.common.collectMessages
 import org.ossreviewtoolkit.utils.common.div
 import org.ossreviewtoolkit.utils.common.safeDeleteRecursively
 import org.ossreviewtoolkit.utils.ort.showStackTrace
+
+import org.semver4j.Semver
 
 private const val PROJECT_TYPE = "PIP"
 
@@ -93,6 +98,10 @@ class Pip internal constructor(
 
     override val globsForDefinitionFiles = listOf("*requirements*.txt", "setup.py")
 
+    private val supportedPythonVersions by lazy {
+        runCatching { PythonInspector.getSupportedPythonVersions() }.getOrDefault(emptyList())
+    }
+
     override fun resolveDependencies(
         analysisRoot: File,
         definitionFile: File,
@@ -101,12 +110,28 @@ class Pip internal constructor(
         analyzerConfig: AnalyzerConfiguration,
         labels: Map<String, String>
     ): List<ProjectAnalyzerResult> {
-        val result = runPythonInspector(definitionFile) { detectPythonVersion(definitionFile.parentFile) }
+        val issues = mutableListOf<Issue>()
+        val definitionFilePath = definitionFile.relativeTo(analysisRoot).invariantSeparatorsPath
+
+        val result = runPythonInspector(definitionFile) {
+            detectPythonVersion(definitionFile.parentFile)?.let { detectedVersion ->
+                capPythonVersion(detectedVersion, supportedPythonVersions).also { pythonVersion ->
+                    if (pythonVersion != detectedVersion) {
+                        issues += createAndLogIssue(
+                            "The Python version '$detectedVersion' detected for '$definitionFilePath' is not " +
+                                "supported by python-inspector, using the highest supported version " +
+                                "'$pythonVersion' instead.",
+                            Severity.WARNING
+                        )
+                    }
+                }
+            }
+        }
 
         val project = result.toOrtProject(projectType, analysisRoot, definitionFile)
         val packages = result.packages.toOrtPackages()
 
-        return listOf(ProjectAnalyzerResult(project, packages))
+        return listOf(ProjectAnalyzerResult(project, packages, issues))
     }
 
     override fun createPackageManagerResult(projectResults: ProjectResults): PackageManagerResult =
@@ -153,4 +178,17 @@ class Pip internal constructor(
         if (!pythonVersionFile.isFile) return null
         return pythonVersionFile.readLines().firstOrNull()?.takeIf { it.firstOrNull()?.isDigit() == true }
     }
+}
+
+/**
+ * Return the highest of the [supportedVersions] if [version] is newer than all of them, as python-inspector rejects
+ * unknown versions. Otherwise, return [version] unchanged. As python-inspector only considers the major and minor
+ * version, a patch version of the highest supported version (like "3.14.2" for "3.14") is not newer.
+ */
+internal fun capPythonVersion(version: String, supportedVersions: List<String>): String {
+    val semver = Semver.coerce(version) ?: return version
+    val highest = supportedVersions.maxByOrNull { Semver.coerce(it) ?: Semver.ZERO } ?: return version
+    val highestSemver = Semver.coerce(highest) ?: return version
+
+    return if (semver >= highestSemver.nextMinor()) highest else version
 }
