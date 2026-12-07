@@ -30,7 +30,5 @@ dependencies {
     implementation(projects.utils.ortUtils)
     implementation(libs.kotlinx.coroutines)
 
-    funTestRuntimeOnly(libs.log4j.to.slf4j)
-
     ksp(projects.plugins.packageCurationProviders.packageCurationProviderApi)
 }
