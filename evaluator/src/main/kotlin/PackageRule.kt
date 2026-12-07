@@ -92,7 +92,8 @@ open class PackageRule(
     /**
      * A [RuleMatcher] that checks whether any vulnerability for the [package][pkg] has a
      * [reference][Vulnerability.references] with a [score][VulnerabilityReference.score] that equals or is
-     * greater than [scoreThreshold] according to the [scoringSystem]. If the reference provides no score but a
+     * greater than [scoreThreshold] according to the [scoringSystem]. Different names for the same CVSS version, like
+     * "CVSS3" and "CVSS:3.1", are treated as the same scoring system. If the reference provides no score but a
      * [severity][VulnerabilityReference.severity], the threshold is mapped to a qualitative rating for comparison.
      */
     fun hasVulnerability(scoreThreshold: Float, scoringSystem: String) =
@@ -104,7 +105,7 @@ open class PackageRule(
                 val matchingSystems = run.getVulnerabilities(pkg.metadata.id).asSequence()
                     .filter { !ruleSet.resolutionProvider.isResolved(it) }
                     .flatMap { it.references }
-                    .filter { it.scoringSystem == scoringSystem }
+                    .filter { VulnerabilityReference.isSameScoringSystem(it.scoringSystem, scoringSystem) }
 
                 val scores = matchingSystems.mapNotNull {
                     it.score ?: scoreFromSeverity(it)
