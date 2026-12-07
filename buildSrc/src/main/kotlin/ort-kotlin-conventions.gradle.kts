@@ -69,6 +69,9 @@ testing {
 
                 implementation(libsCatalog.findLibrary("kotest-assertions-core").get())
                 implementation(libsCatalog.findLibrary("kotest-property").get())
+
+                runtimeOnly(libsCatalog.findLibrary("log4j-to-slf4j").get())
+                runtimeOnly(libsCatalog.findLibrary("logbackClassic").get())
             }
 
             targets.all {
