@@ -131,10 +131,11 @@ class DeclaredLicenseProcessorTest : WordSpec({
         }
     }
 
-    "SpdxDeclaredLicenseMapper.MAPPING" should {
+    "The built-in license mapping" should {
         "not contain any entry which is made redundant by stripUrlSurroundings()" {
-            SpdxDeclaredLicenseMapper.MAPPING.forAll { (license, expression) ->
+            builtInLicenseMapping.forAll { (license, expression) ->
                 val strippedLicense = DeclaredLicenseProcessor.stripUrlSurroundings(license)
+                    .takeUnless { it == license } ?: return@forAll
 
                 withClue("Stripping '$license' to '$strippedLicense' makes the mapping to '$expression' redundant") {
                     SpdxSimpleLicenseMapper.getInstance().map(strippedLicense) should beNull()
