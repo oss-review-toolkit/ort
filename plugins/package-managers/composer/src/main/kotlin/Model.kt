@@ -50,7 +50,8 @@ internal data class PackageInfo(
     val require: Map<String, String> = emptyMap(),
     @SerialName("require-dev")
     val requireDev: Map<String, String> = emptyMap(),
-    val dist: Dist? = null
+    val dist: Dist? = null,
+    val time: String? = null
 ) {
     @Serializable
     data class Author(
