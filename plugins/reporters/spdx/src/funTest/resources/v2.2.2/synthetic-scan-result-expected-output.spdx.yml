@@ -176,6 +176,7 @@ packages:
     packageVerificationCodeValue: "824efb38b3eb89b20aed67ba27b6920747055b8e"
   versionInfo: "0.0.1"
 - SPDXID: "SPDXRef-Package-Maven-pkg11-grp-pkg11-0.0.1"
+  comment: "This package is metadata only."
   copyrightText: "NONE"
   downloadLocation: "NONE"
   externalRefs:
