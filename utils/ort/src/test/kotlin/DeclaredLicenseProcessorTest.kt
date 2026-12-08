@@ -44,7 +44,7 @@ import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
 
 class DeclaredLicenseProcessorTest : StringSpec({
     /** A collection of declared license strings found in open source packages. */
-    val declaredLicenses = SpdxDeclaredLicenseMapper.MAPPING.keys +
+    val builtInLicenseMappingKeys = SpdxDeclaredLicenseMapper.MAPPING.keys +
         SpdxSimpleLicenseMapper.AMBIGUOUS_SIMPLE_MAPPING.keys +
         SpdxSimpleLicenseMapper.SIMPLE_MAPPING.keys +
         SpdxSimpleLicenseMapper.DEPRECATED_MAPPING.keys
@@ -63,7 +63,7 @@ class DeclaredLicenseProcessorTest : StringSpec({
     }
 
     "Licenses are not mapped to deprecated SPDX licenses" {
-        declaredLicenses.forAll { declaredLicense ->
+        builtInLicenseMappingKeys.forAll { declaredLicense ->
             val processedLicense = DeclaredLicenseProcessor.process(declaredLicense)
 
             processedLicense shouldNotBeNull {
