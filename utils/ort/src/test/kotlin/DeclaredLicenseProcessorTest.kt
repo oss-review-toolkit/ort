@@ -123,7 +123,7 @@ class DeclaredLicenseProcessorTest : StringSpec({
         processedLicenses.unmapped should beEmpty()
     }
 
-    "The custom license mapping discards licenses which are mapped to 'NONE' when applied " {
+    "The custom license mapping discards licenses which are mapped to 'NONE' when applied" {
         val declaredLicenses = setOf("Copyright (c) the authors.", "Apache-2.0", "MIT")
         val customLicenseMapping = mapOf("Copyright (c) the authors." to SpdxConstants.NONE.toSpdx())
 
