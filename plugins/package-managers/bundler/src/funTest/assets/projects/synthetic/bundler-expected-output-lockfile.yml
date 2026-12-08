@@ -85,6 +85,7 @@ packages:
     hash:
       value: "954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383"
       algorithm: "SHA-256"
+  published_at: "2025-03-19T18:49:27.350Z"
   vcs:
     type: "Git"
     url: "https://github.com/whitequark/ast.git"
@@ -126,6 +127,7 @@ packages:
     hash:
       value: "9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962"
       algorithm: "SHA-256"
+  published_at: "2025-05-12T02:32:47.037Z"
   vcs:
     type: "Git"
     url: "https://github.com/halostatue/diff-lcs.git"
@@ -158,6 +160,7 @@ packages:
     hash:
       value: "0750dc0e956358d9a3a0912a8186c266ef19f8de0b178c61996ed1a6998156e4"
       algorithm: "SHA-256"
+  published_at: "2022-02-23T09:08:12.844Z"
   vcs:
     type: "Git"
     url: "https://github.com/elastic/elasticsearch-rails.git"
@@ -188,6 +191,7 @@ packages:
     hash:
       value: "218a18553e4801d579ca7e0f5bc72bafd776d7397238a1fb4e74db5b0a812c59"
       algorithm: "SHA-256"
+  published_at: "2026-05-04T04:57:12.421Z"
   vcs:
     type: "Git"
     url: "https://github.com/ruby/json.git"
@@ -218,6 +222,7 @@ packages:
     hash:
       value: "fd1e39a51a28bf3eec959379985a72e296e9f9acfce46f6a79d31ca8760803cc"
       algorithm: "SHA-256"
+  published_at: "2025-05-12T11:20:22.751Z"
   vcs:
     type: "Git"
     url: "https://github.com/mtsmfm/language_server-protocol-ruby.git"
@@ -248,6 +253,7 @@ packages:
     hash:
       value: "2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87"
       algorithm: "SHA-256"
+  published_at: "2023-07-07T14:12:03.381Z"
   vcs:
     type: "Git"
     url: "https://github.com/standardrb/lint_roller.git"
@@ -283,6 +289,7 @@ packages:
     hash:
       value: "0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289"
       algorithm: "SHA-256"
+  published_at: "2025-05-12T16:16:11.314Z"
   vcs:
     type: "Git"
     url: "https://github.com/flavorjones/mini_portile.git"
@@ -328,6 +335,7 @@ packages:
     hash:
       value: "d5cc0731008aa3b3a87b361203ea3d19b2069628cb55e46ac7d84a0445e69cc1"
       algorithm: "SHA-256"
+  published_at: "2025-09-15T01:53:57.224Z"
   vcs:
     type: "Git"
     url: "https://github.com/sparklemotion/nokogiri.git"
@@ -358,6 +366,7 @@ packages:
     hash:
       value: "33e6de1484baf2524792d178b0913fc8eb94c628d6cfe45599ad4458c638c970"
       algorithm: "SHA-256"
+  published_at: "2026-04-02T01:51:25.611Z"
   vcs:
     type: "Git"
     url: "https://github.com/grosser/parallel.git"
@@ -388,6 +397,7 @@ packages:
     hash:
       value: "d17ace7aabe3e72c3cc94043714be27cc6f852f104d81aa284c2281aecc65d54"
       algorithm: "SHA-256"
+  published_at: "2026-03-27T02:20:44.387Z"
   vcs:
     type: "Git"
     url: "https://github.com/whitequark/parser.git"
@@ -418,6 +428,7 @@ packages:
     hash:
       value: "7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85"
       algorithm: "SHA-256"
+  published_at: "2026-01-27T20:31:15.828Z"
   vcs:
     type: "Git"
     url: "https://github.com/ruby/prism.git"
@@ -452,6 +463,7 @@ packages:
     hash:
       value: "4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f"
       algorithm: "SHA-256"
+  published_at: "2024-07-30T07:12:16.757Z"
   vcs:
     type: "Git"
     url: "https://github.com/ruby/racc.git"
@@ -485,6 +497,7 @@ packages:
     hash:
       value: "a8fe9d7e07064770b8ec123663fded8a59ef7e2b6db5cda7173d45a5718ab69c"
       algorithm: "SHA-256"
+  published_at: "2026-04-01T06:34:19.725Z"
   vcs:
     type: "Git"
     url: "https://github.com/rack/rack.git"
@@ -516,6 +529,7 @@ packages:
     hash:
       value: "039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a"
       algorithm: "SHA-256"
+  published_at: "2022-01-11T09:11:07.407Z"
   vcs:
     type: "Git"
     url: "http://github.com/sickill/rainbow.git"
@@ -547,6 +561,7 @@ packages:
     hash:
       value: "35a916a1d63190ab5c9009457136ae5f3c0c7512d60291d0d1378ba18ce08ebb"
       algorithm: "SHA-256"
+  published_at: "2026-04-04T09:54:14.282Z"
   vcs:
     type: "Git"
     url: "https://github.com/ammar/regexp_parser.git"
@@ -579,6 +594,7 @@ packages:
     hash:
       value: "206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587"
       algorithm: "SHA-256"
+  published_at: "2025-10-21T09:50:39.502Z"
   vcs:
     type: "Git"
     url: "https://github.com/rspec/rspec.git"
@@ -612,6 +628,7 @@ packages:
     hash:
       value: "a8823c6411667b60a8bca135364351dda34cd55e44ff94c4be4633b37d828b2d"
       algorithm: "SHA-256"
+  published_at: "2025-10-19T12:41:03.629Z"
   vcs:
     type: "Git"
     url: "https://github.com/rspec/rspec.git"
@@ -645,6 +662,7 @@ packages:
     hash:
       value: "33a4d3a1d95060aea4c94e9f237030a8f9eae5615e9bd85718fe3a09e4b58836"
       algorithm: "SHA-256"
+  published_at: "2025-05-27T12:04:40.851Z"
   vcs:
     type: "Git"
     url: "https://github.com/rspec/rspec.git"
@@ -677,6 +695,7 @@ packages:
     hash:
       value: "086ad3d3d17533f4237643de0b5c42f04b66348c28bf6b9c2d3f4a3b01af1d47"
       algorithm: "SHA-256"
+  published_at: "2026-02-27T18:04:08.645Z"
   vcs:
     type: "Git"
     url: "https://github.com/rspec/rspec.git"
@@ -712,6 +731,7 @@ packages:
     hash:
       value: "0640e5570872aafefd79867901deeeeb40b0c9875a36b983d85f54fb7381c47c"
       algorithm: "SHA-256"
+  published_at: "2026-01-28T22:30:11.889Z"
   vcs:
     type: "Git"
     url: "https://github.com/rspec/rspec.git"
@@ -745,6 +765,7 @@ packages:
     hash:
       value: "bb2e97f635eda42c448f2588f4a6ff78f221b8bdfdf65b1e9b07fbd57521b45d"
       algorithm: "SHA-256"
+  published_at: "2026-05-14T05:26:09.359Z"
   vcs:
     type: "Git"
     url: "https://github.com/rubocop/rubocop.git"
@@ -777,6 +798,7 @@ packages:
     hash:
       value: "4412f3ee70f6fe4546cc489548e0f6fcf76cafcfa80fa03af67098ffed755035"
       algorithm: "SHA-256"
+  published_at: "2026-03-11T04:16:20.537Z"
   vcs:
     type: "Git"
     url: "https://github.com/rubocop/rubocop-ast.git"
@@ -810,6 +832,7 @@ packages:
     hash:
       value: "80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33"
       algorithm: "SHA-256"
+  published_at: "2023-03-04T06:44:46.418Z"
   vcs:
     type: "Git"
     url: "https://github.com/jfelchner/ruby-progressbar.git"
@@ -842,6 +865,7 @@ packages:
     hash:
       value: "0cdd96b5681a5949cdbc2c55e7b420facae74c4aaf9a9815eee1087cb1853c42"
       algorithm: "SHA-256"
+  published_at: "2025-09-09T15:13:19.615Z"
   vcs:
     type: "Git"
     url: "https://github.com/janlelis/unicode-display_width.git"
@@ -874,6 +898,7 @@ packages:
     hash:
       value: "519e69150f75652e40bf736106cfbc8f0f73aa3fb6a65afe62fefa7f80b0f80f"
       algorithm: "SHA-256"
+  published_at: "2025-12-17T23:07:01.386Z"
   vcs:
     type: "Git"
     url: "https://github.com/janlelis/unicode-emoji.git"

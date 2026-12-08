@@ -123,6 +123,9 @@ internal data class VersionDetails(
     /** The URI of this Gem’s source code. */
     val sourceCodeUri: String? = null,
 
+    /** The ISO 8601 timestamp when this version was published. */
+    val versionCreatedAt: String? = null,
+
     /** A map of dependencies per scope. */
     val dependencies: Map<Scope, List<Dependency>> = emptyMap()
 ) {

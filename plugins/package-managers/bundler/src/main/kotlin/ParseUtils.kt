@@ -80,6 +80,7 @@ internal fun GemInfo.toPackage() =
         homepageUrl = homepageUrl,
         binaryArtifact = RemoteArtifact.EMPTY,
         sourceArtifact = artifact,
+        publishedAt = publishedAt,
         vcs = vcs,
         vcsProcessed = PackageManager.processPackageVcs(vcs, homepageUrl)
     )

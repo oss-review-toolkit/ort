@@ -57,6 +57,7 @@ packages:
     hash:
       value: "ed7b1f80713ac968dd93fe2b96fc3df6e448b73bd02dd77d5fc89ba92a1ed6d9"
       algorithm: "SHA-256"
+  published_at: "2024-12-02T20:17:30.141Z"
   vcs:
     type: "Git"
     url: "https://github.com/sparklemotion/nokogiri.git"
@@ -91,6 +92,7 @@ packages:
     hash:
       value: "4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f"
       algorithm: "SHA-256"
+  published_at: "2024-07-30T07:12:16.757Z"
   vcs:
     type: "Git"
     url: "https://github.com/ruby/racc.git"
