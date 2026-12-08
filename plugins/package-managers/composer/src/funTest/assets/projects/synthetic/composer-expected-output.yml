@@ -109,6 +109,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-10T18:47:58Z"
   vcs:
     type: "Git"
     url: "https://github.com/doctrine/instantiator.git"
@@ -140,6 +141,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-12-14T13:15:25Z"
   vcs:
     type: "Git"
     url: "https://github.com/Seldaek/monolog.git"
@@ -168,6 +170,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-13T09:40:50Z"
   vcs:
     type: "Git"
     url: "https://github.com/myclabs/DeepCopy.git"
@@ -201,6 +204,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-06-27T14:33:11Z"
   vcs:
     type: "Git"
     url: "https://github.com/phar-io/manifest.git"
@@ -233,6 +237,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-12-13T23:18:30Z"
   vcs:
     type: "Git"
     url: "https://github.com/phar-io/version.git"
@@ -264,6 +269,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-06-27T09:03:43Z"
   vcs:
     type: "Git"
     url: "https://github.com/phpDocumentor/ReflectionCommon.git"
@@ -296,6 +302,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-09-03T19:13:55Z"
   vcs:
     type: "Git"
     url: "https://github.com/phpDocumentor/ReflectionDocBlock.git"
@@ -327,6 +334,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-09-17T18:55:26Z"
   vcs:
     type: "Git"
     url: "https://github.com/phpDocumentor/TypeResolver.git"
@@ -358,6 +366,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-12-19T10:15:11Z"
   vcs:
     type: "Git"
     url: "https://github.com/phpspec/prophecy.git"
@@ -389,6 +398,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-12-02T13:39:03Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/php-code-coverage.git"
@@ -420,6 +430,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T08:25:21Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/php-file-iterator.git"
@@ -450,6 +461,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2015-06-21T13:50:34Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/php-text-template.git"
@@ -480,6 +492,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T08:20:02Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/php-timer.git"
@@ -510,6 +523,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T08:38:46Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/php-token-stream.git"
@@ -540,6 +554,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-01-17T07:37:30Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/phpunit.git"
@@ -570,6 +585,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-03-23T09:12:05Z"
   vcs:
     type: "Git"
     url: "https://github.com/php-fig/log.git"
@@ -600,6 +616,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T08:15:22Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/code-unit-reverse-lookup.git"
@@ -633,6 +650,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T08:04:30Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/comparator.git"
@@ -664,6 +682,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:59:04Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/diff.git"
@@ -694,6 +713,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:53:42Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/environment.git"
@@ -728,6 +748,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:47:53Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/exporter.git"
@@ -758,6 +779,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:43:24Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/global-state.git"
@@ -789,6 +811,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:40:27Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/object-enumerator.git"
@@ -820,6 +843,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:37:18Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/object-reflector.git"
@@ -852,6 +876,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:34:24Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/recursion-context.git"
@@ -882,6 +907,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:30:19Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/resource-operations.git"
@@ -913,6 +939,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-11-30T07:25:11Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/type.git"
@@ -944,6 +971,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2016-10-03T07:35:21Z"
   vcs:
     type: "Git"
     url: "https://github.com/sebastianbergmann/version.git"
@@ -975,6 +1003,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-01-07T16:49:33Z"
   vcs:
     type: "Git"
     url: "https://github.com/symfony/polyfill-ctype.git"
@@ -1006,6 +1035,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-07-12T23:59:07Z"
   vcs:
     type: "Git"
     url: "https://github.com/theseer/tokenizer.git"
@@ -1036,6 +1066,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2020-07-08T17:02:28Z"
   vcs:
     type: "Git"
     url: "https://github.com/webmozart/assert.git"

@@ -21,6 +21,7 @@ package org.ossreviewtoolkit.plugins.packagemanagers.composer
 
 import java.io.File
 import java.io.IOException
+import java.time.OffsetDateTime
 
 import org.apache.logging.log4j.kotlin.logger
 
@@ -343,6 +344,8 @@ private fun PackageInfo.toPackage(): Package {
                 hash = Hash.create(it.shasum.orEmpty())
             )
         }.orEmpty(),
+        // Composer writes the release time to the lockfile in RFC 3339 format.
+        publishedAt = time?.let { OffsetDateTime.parse(it).toInstant() },
         vcs = vcsFromPackage,
         vcsProcessed = processPackageVcs(vcsFromPackage, homepageUrl)
     )
