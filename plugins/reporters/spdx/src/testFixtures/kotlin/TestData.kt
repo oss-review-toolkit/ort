@@ -420,7 +420,6 @@ val ORT_RESULT = OrtResult(
                     ),
                     vcs = VcsInfo.EMPTY
                 ),
-
                 // A package without a declared license, but with license findings in file matching the license file
                 // patterns, which targets testing the inclusion of the main license in the output. This covers
                 // the standard use case in the Go ecosystem where packages do not have a declared license.
