@@ -186,6 +186,9 @@
         </license>
       </licenses>
       <purl>pkg:npm/%40ort/declared-license-only-with-choice@1.0</purl>
+      <pedigree>
+        <notes>This component is metadata only.</notes>
+      </pedigree>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/oss-review-toolkit/ort</url>
@@ -194,6 +197,7 @@
       <properties>
         <property name="ort:effectiveLicense">MIT</property>
         <property name="ort:dependencyType">direct</property>
+        <property name="ort:metadataOnly">true</property>
       </properties>
     </component>
     <component type="library" bom-ref="NPM:@ort:detected-license-only-with-choice:1.0">

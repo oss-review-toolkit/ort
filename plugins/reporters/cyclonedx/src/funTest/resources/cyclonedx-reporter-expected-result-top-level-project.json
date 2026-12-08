@@ -346,6 +346,9 @@
         }
       ],
       "purl" : "pkg:npm/%40ort/declared-license-only-with-choice@1.0",
+      "pedigree" : {
+        "notes" : "This component is metadata only."
+      },
       "externalReferences" : [
         {
           "type" : "website",
@@ -360,6 +363,10 @@
         {
           "name" : "ort:dependencyType",
           "value" : "direct"
+        },
+        {
+          "name" : "ort:metadataOnly",
+          "value" : "true"
         }
       ]
     },
