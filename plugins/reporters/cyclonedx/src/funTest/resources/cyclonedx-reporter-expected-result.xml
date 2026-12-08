@@ -168,6 +168,7 @@
       <properties>
         <property name="ort:effectiveLicense">BSD-3-Clause AND MIT</property>
         <property name="ort:dependencyType">direct</property>
+        <property name="ort:modified">true</property>
       </properties>
     </component>
     <component type="library" bom-ref="NPM:@ort:declared-license-only-with-choice:1.0">

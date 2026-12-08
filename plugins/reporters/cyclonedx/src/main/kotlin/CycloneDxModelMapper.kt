@@ -374,6 +374,10 @@ internal class CycloneDxModelMapper(
             }
 
             addProperty(dependencyType.toProperty())
+
+            if (pkg.isModified) {
+                addProperty(Property("$ORT_NAME:modified", "true"))
+            }
         }
 
         component.addExternalReference(ExternalReference.Type.WEBSITE, pkg.homepageUrl)
