@@ -76,8 +76,8 @@ class PackageJsonTest : WordSpec({
             val json = """
             {
               "author": {
-                "name": "Jane Doe",
-                "email": "jane.doe@example.com"
+                "name": "Some Name",
+                "email": "some.other.name@example.com"
               }
             }
             """.trimIndent()
@@ -85,7 +85,7 @@ class PackageJsonTest : WordSpec({
             val packageJson = parsePackageJson(json)
 
             packageJson.authors should containExactlyInAnyOrder(
-                Author(name = "Jane Doe", email = "jane.doe@example.com")
+                Author(name = "Some Name", email = "some.other.name@example.com")
             )
         }
 
