@@ -162,6 +162,22 @@
     },
     "versionInfo" : "0.0.1"
   }, {
+    "SPDXID" : "SPDXRef-Package-Maven-pkg11-grp-pkg11-0.0.1",
+    "copyrightText" : "NONE",
+    "downloadLocation" : "NONE",
+    "externalRefs" : [ {
+      "referenceCategory" : "PACKAGE_MANAGER",
+      "referenceType" : "purl",
+      "referenceLocator" : "pkg:maven/pkg11-grp/pkg11@0.0.1"
+    } ],
+    "filesAnalyzed" : false,
+    "homepage" : "NONE",
+    "licenseComments" : "effectiveLicense: NONE",
+    "licenseConcluded" : "NOASSERTION",
+    "licenseDeclared" : "NONE",
+    "name" : "pkg11",
+    "versionInfo" : "0.0.1"
+  }, {
     "SPDXID" : "SPDXRef-Package-Maven-pkg2-grp-pkg2-0.0.1",
     "copyrightText" : "NONE",
     "downloadLocation" : "NONE",
@@ -529,6 +545,14 @@
     "spdxElementId" : "SPDXRef-Project-Maven-proj1-grp-proj1-0.0.1",
     "relationshipType" : "DYNAMIC_LINK",
     "relatedSpdxElement" : "SPDXRef-Package-Maven-pkg10-grp-pkg10-0.0.1"
+  }, {
+    "spdxElementId" : "SPDXRef-Project-Maven-proj1-grp-proj1-0.0.1",
+    "relationshipType" : "DEPENDS_ON",
+    "relatedSpdxElement" : "SPDXRef-Package-Maven-pkg11-grp-pkg11-0.0.1"
+  }, {
+    "spdxElementId" : "SPDXRef-Project-Maven-proj1-grp-proj1-0.0.1",
+    "relationshipType" : "DYNAMIC_LINK",
+    "relatedSpdxElement" : "SPDXRef-Package-Maven-pkg11-grp-pkg11-0.0.1"
   }, {
     "spdxElementId" : "SPDXRef-Project-Maven-proj1-grp-proj1-0.0.1",
     "relationshipType" : "DEPENDS_ON",

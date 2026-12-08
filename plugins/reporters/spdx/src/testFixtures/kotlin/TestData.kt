@@ -242,6 +242,10 @@ val ORT_RESULT = OrtResult(
                                 PackageReference(
                                     id = Identifier("Maven:pkg10-grp:pkg10:0.0.1"),
                                     linkage = PackageLinkage.DYNAMIC
+                                ),
+                                PackageReference(
+                                    id = Identifier("Maven:pkg11-grp:pkg11:0.0.1"),
+                                    linkage = PackageLinkage.DYNAMIC
                                 )
                             )
                         ),
@@ -419,6 +423,17 @@ val ORT_RESULT = OrtResult(
                         hash = Hash.create("0000000000000000000000000000000000000000")
                     ),
                     vcs = VcsInfo.EMPTY
+                ),
+                // A metadata-only package.
+                Package(
+                    id = Identifier("Maven:pkg11-grp:pkg11:0.0.1"),
+                    binaryArtifact = RemoteArtifact.EMPTY,
+                    declaredLicenses = emptySet(),
+                    description = "",
+                    homepageUrl = "",
+                    sourceArtifact = RemoteArtifact.EMPTY,
+                    vcs = VcsInfo.EMPTY,
+                    isMetadataOnly = true
                 ),
                 // A package without a declared license, but with license findings in file matching the license file
                 // patterns, which targets testing the inclusion of the main license in the output. This covers
