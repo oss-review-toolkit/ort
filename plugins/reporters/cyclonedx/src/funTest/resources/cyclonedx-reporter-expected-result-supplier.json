@@ -299,6 +299,10 @@
         {
           "name" : "ort:dependencyType",
           "value" : "direct"
+        },
+        {
+          "name" : "ort:modified",
+          "value" : "true"
         }
       ]
     },
