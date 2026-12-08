@@ -1,7 +1,7 @@
 [versions]
 buildConfigPlugin = "6.1.2"
 detektPlugin = "2.0.0-alpha.7"
-dokkaPlugin = "2.3.0"
+dokkaPlugin = "2.3.1"
 downloadPlugin = "5.7.0"
 gitSemverPlugin = "0.20.0"
 graalVmNativeImagePlugin = "1.1.20"
