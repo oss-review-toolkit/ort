@@ -317,7 +317,7 @@ val ORT_RESULT = OrtResult(
                         path = "project-path"
                     )
                 ),
-                // A package with minimal attributes set.
+                // A modified package.
                 Package(
                     id = Identifier("Maven:pkg2-grp:pkg2:0.0.1"),
                     binaryArtifact = RemoteArtifact.EMPTY,
