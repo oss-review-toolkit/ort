@@ -20,6 +20,8 @@
 package org.ossreviewtoolkit.plugins.packagemanagers.python.utils
 
 import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 import org.ossreviewtoolkit.analyzer.PackageManager
 import org.ossreviewtoolkit.analyzer.ProjectResults
@@ -187,6 +189,8 @@ internal fun List<PythonInspector.Package>.toOrtPackages(): Set<Package> =
             homepageUrl = pkg.homepageUrl.orEmpty(),
             binaryArtifact = getArtifact(".whl"),
             sourceArtifact = getArtifact(".tar.gz", ".zip"),
+            // The release date is the "upload_time" from PyPI, which is in UTC but has no offset.
+            publishedAt = pkg.releaseDate?.let { LocalDateTime.parse(it).toInstant(ZoneOffset.UTC) },
             vcs = VcsInfo.EMPTY.copy(url = pkg.vcsUrl.orEmpty()),
             vcsProcessed = PackageManager.processPackageVcs(
                 VcsInfo(VcsType.UNKNOWN, pkg.vcsUrl.orEmpty(), revision = ""),

@@ -53,6 +53,7 @@ packages:
     hash:
       value: "c6332cf456314b85cc3b6ea2c45a6fa417cb1fddb361f6d2ed8f4f69e843c6d1"
       algorithm: "SHA-256"
+  published_at: "2024-10-08T02:38:58Z"
   vcs:
     type: ""
     url: ""
@@ -85,6 +86,7 @@ packages:
     hash:
       value: "00c7c1aaa88358b9c765b6d3000c6eec0ba42abca5351b095321aef446081da3"
       algorithm: "SHA-256"
+  published_at: "2018-02-15T19:01:27Z"
   vcs:
     type: ""
     url: ""
@@ -117,6 +119,7 @@ packages:
     hash:
       value: "c203ec8783bf771a155b207279b9bccb8dea02d8f0c9e5f8ead507bc3246ecc1"
       algorithm: "SHA-256"
+  published_at: "2020-04-05T22:21:22Z"
   vcs:
     type: ""
     url: ""
@@ -151,6 +154,7 @@ packages:
     hash:
       value: "78149dd49d385efec3b3adfbd61c87afaf1281c30d3fcaf1b323b34f603fb155"
       algorithm: "SHA-256"
+  published_at: "2020-04-18T01:33:59Z"
   vcs:
     type: ""
     url: ""
@@ -184,6 +188,7 @@ packages:
     hash:
       value: "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"
       algorithm: "SHA-256"
+  published_at: "2024-12-04T17:35:26Z"
   vcs:
     type: ""
     url: ""

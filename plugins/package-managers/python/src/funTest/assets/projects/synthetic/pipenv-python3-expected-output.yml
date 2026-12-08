@@ -47,6 +47,7 @@ packages:
     hash:
       value: "1a41831eace203fd1939edf899e07d7abd12ce9bafc3d9a5a63a24a8d1d12bd5"
       algorithm: "SHA-256"
+  published_at: "2019-08-01T09:04:30Z"
   vcs:
     type: ""
     url: ""
@@ -80,6 +81,7 @@ packages:
     hash:
       value: "b02c06db6cf09c12dd25137e563b31700d3b80fcc4ad23abb7a315f2789819be"
       algorithm: "SHA-256"
+  published_at: "2019-10-07T03:18:16Z"
   vcs:
     type: ""
     url: ""

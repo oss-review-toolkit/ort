@@ -240,6 +240,7 @@ internal object PythonInspector : CommandLineTool {
         val md5: String?,
         val sha256: String?,
         val sha512: String?,
+        val releaseDate: String?,
         val codeViewUrl: String?,
         val vcsUrl: String?,
         val copyright: String?,

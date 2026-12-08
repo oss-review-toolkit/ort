@@ -30,6 +30,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 import java.io.File
+import java.time.Instant
 
 import org.ossreviewtoolkit.model.Project
 import org.ossreviewtoolkit.model.ProjectAnalyzerResult
@@ -98,6 +99,12 @@ class PythonInspectorExtensionsTest : WordSpec({
             pkg.declaredLicenses should beEmpty()
             pkg.declaredLicensesProcessed.spdxExpression should beNull()
         }
+
+        "set the publish date from the release date in UTC" {
+            val pkg = createPackage(null, null).copy(releaseDate = "2022-04-28T17:47:38").toOrtPackage()
+
+            pkg.publishedAt shouldBe Instant.parse("2022-04-28T17:47:38Z")
+        }
     }
 
     "ProjectResults.deduplicate()" should {
@@ -154,6 +161,7 @@ private fun createPackage(licenseExpression: String?, declaredLicense: PythonIns
         md5 = null,
         sha256 = null,
         sha512 = null,
+        releaseDate = null,
         codeViewUrl = null,
         vcsUrl = null,
         copyright = null,
