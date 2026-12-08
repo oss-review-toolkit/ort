@@ -367,10 +367,8 @@ internal class CycloneDxModelMapper(
 
             purl = pkg.purl + purlQualifier
 
-            if (pkg.isModified) {
-                pedigree = Pedigree().apply {
-                    notes = "This component's sources have been modified compared to its upstream original."
-                }
+            pkg.createPedigreeNotes()?.let { pedigreeNotes ->
+                pedigree = Pedigree().apply { notes = pedigreeNotes }
             }
 
             addProperty(dependencyType.toProperty())
@@ -385,6 +383,13 @@ internal class CycloneDxModelMapper(
         addComponent(component)
     }
 }
+
+private fun Package.createPedigreeNotes(): String? =
+    if (isModified) {
+        "This component's sources have been modified compared to its upstream original."
+    } else {
+        null
+    }
 
 /**
  * Try to obtain a single top-level project in [projects]. The top-level project is identified based on the
