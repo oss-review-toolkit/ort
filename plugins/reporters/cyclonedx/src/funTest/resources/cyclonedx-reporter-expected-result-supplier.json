@@ -283,7 +283,7 @@
       "copyright" : "Copyright 1",
       "purl" : "pkg:npm/%40ort/declared-license@1.0?classifier=sources",
       "pedigree" : {
-        "notes" : "This package's sources have been modified compared to its upstream original."
+        "notes" : "This component's sources have been modified compared to its upstream original."
       },
       "externalReferences" : [
         {

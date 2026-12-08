@@ -369,7 +369,7 @@ internal class CycloneDxModelMapper(
 
             if (pkg.isModified) {
                 pedigree = Pedigree().apply {
-                    notes = "This package's sources have been modified compared to its upstream original."
+                    notes = "This component's sources have been modified compared to its upstream original."
                 }
             }
 
