@@ -52,20 +52,7 @@ class DeclaredLicenseProcessorTest : WordSpec({
         putAll(SpdxSimpleLicenseMapper.SIMPLE_MAPPING)
     }
 
-    "process()" should {
-        "de-duplicate identical licenses" {
-            val declaredLicenses = setOf("Apache2", "Apache-2")
-
-            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
-
-            processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
-            processedLicenses.mapped should containExactlyEntries(
-                "Apache2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression,
-                "Apache-2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression
-            )
-            processedLicenses.unmapped should beEmpty()
-        }
-
+    "process(String)" should {
         "return non-deprecated license expressions for all built-in license mapping keys" {
             builtInLicenseMapping.keys.forAll { declaredLicense ->
                 val processedLicense = DeclaredLicenseProcessor.process(declaredLicense)
@@ -84,6 +71,21 @@ class DeclaredLicenseProcessorTest : WordSpec({
             )
 
             processedLicense shouldBe SpdxLicenseIdExpression("Apache-2.0")
+        }
+    }
+
+    "process(Set<String>)" should {
+        "de-duplicate identical licenses" {
+            val declaredLicenses = setOf("Apache2", "Apache-2")
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
+
+            processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
+            processedLicenses.mapped should containExactlyEntries(
+                "Apache2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression,
+                "Apache-2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression
+            )
+            processedLicenses.unmapped should beEmpty()
         }
 
         "return an SPDX expression with the valid, but not the invalid license" {
