@@ -43,11 +43,13 @@ import org.ossreviewtoolkit.utils.spdxexpression.toExpression
 import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
 
 class DeclaredLicenseProcessorTest : WordSpec({
-    /** A collection of declared license strings found in open source packages. */
-    val builtInLicenseMappingKeys = SpdxDeclaredLicenseMapper.MAPPING.keys +
-        SpdxSimpleLicenseMapper.AMBIGUOUS_SIMPLE_MAPPING.keys +
-        SpdxSimpleLicenseMapper.SIMPLE_MAPPING.keys +
-        SpdxSimpleLicenseMapper.DEPRECATED_MAPPING.keys
+    /** A map of declared license strings found in open source packages to SPDX expressions. */
+    val builtInLicenseMapping = buildMap {
+        putAll(SpdxDeclaredLicenseMapper.MAPPING)
+        putAll(SpdxSimpleLicenseMapper.AMBIGUOUS_SIMPLE_MAPPING)
+        putAll(SpdxSimpleLicenseMapper.SIMPLE_MAPPING)
+        putAll(SpdxSimpleLicenseMapper.DEPRECATED_MAPPING)
+    }
 
     "process()" should {
         "de-duplicate identical licenses" {
@@ -64,7 +66,7 @@ class DeclaredLicenseProcessorTest : WordSpec({
         }
 
         "return non-deprecated license expressions for all built-in license mapping keys" {
-            builtInLicenseMappingKeys.forAll { declaredLicense ->
+            builtInLicenseMapping.keys.forAll { declaredLicense ->
                 val processedLicense = DeclaredLicenseProcessor.process(declaredLicense)
 
                 processedLicense shouldNotBeNull {
