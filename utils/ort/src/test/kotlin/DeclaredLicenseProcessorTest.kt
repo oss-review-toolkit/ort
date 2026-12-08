@@ -21,7 +21,7 @@ package org.ossreviewtoolkit.utils.ort
 
 import io.kotest.assertions.throwables.shouldNotThrow
 import io.kotest.assertions.withClue
-import io.kotest.core.spec.style.StringSpec
+import io.kotest.core.spec.style.WordSpec
 import io.kotest.inspectors.forAll
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactly
@@ -42,97 +42,101 @@ import org.ossreviewtoolkit.utils.spdxexpression.SpdxSimpleLicenseMapper
 import org.ossreviewtoolkit.utils.spdxexpression.toExpression
 import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
 
-class DeclaredLicenseProcessorTest : StringSpec({
+class DeclaredLicenseProcessorTest : WordSpec({
     /** A collection of declared license strings found in open source packages. */
     val builtInLicenseMappingKeys = SpdxDeclaredLicenseMapper.MAPPING.keys +
         SpdxSimpleLicenseMapper.AMBIGUOUS_SIMPLE_MAPPING.keys +
         SpdxSimpleLicenseMapper.SIMPLE_MAPPING.keys +
         SpdxSimpleLicenseMapper.DEPRECATED_MAPPING.keys
 
-    "Mapped licenses are de-duplicated" {
-        val declaredLicenses = setOf("Apache2", "Apache-2")
+    "process()" should {
+        "de-duplicate identical licenses" {
+            val declaredLicenses = setOf("Apache2", "Apache-2")
 
-        val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
 
-        processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
-        processedLicenses.mapped should containExactlyEntries(
-            "Apache2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression,
-            "Apache-2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression
-        )
-        processedLicenses.unmapped should beEmpty()
-    }
+            processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
+            processedLicenses.mapped should containExactlyEntries(
+                "Apache2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression,
+                "Apache-2" to SpdxLicense.APACHE_2_0.toExpression() as SpdxExpression
+            )
+            processedLicenses.unmapped should beEmpty()
+        }
 
-    "Licenses are not mapped to deprecated SPDX licenses" {
-        builtInLicenseMappingKeys.forAll { declaredLicense ->
-            val processedLicense = DeclaredLicenseProcessor.process(declaredLicense)
+        "return non-deprecated license expressions for all built-in license mapping keys" {
+            builtInLicenseMappingKeys.forAll { declaredLicense ->
+                val processedLicense = DeclaredLicenseProcessor.process(declaredLicense)
 
-            processedLicense shouldNotBeNull {
-                shouldNotThrow<SpdxException> {
-                    validate(SpdxExpression.Strictness.ALLOW_CURRENT)
+                processedLicense shouldNotBeNull {
+                    shouldNotThrow<SpdxException> {
+                        validate(SpdxExpression.Strictness.ALLOW_CURRENT)
+                    }
                 }
             }
         }
-    }
 
-    "Prefixes and suffixes are removed from the license" {
-        val processedLicense = DeclaredLicenseProcessor.process(
-            "https://choosealicense.com/licenses/apache-2.0.txt"
-        )
+        "remove prefixes and suffixes" {
+            val processedLicense = DeclaredLicenseProcessor.process(
+                "https://choosealicense.com/licenses/apache-2.0.txt"
+            )
 
-        processedLicense shouldBe SpdxLicenseIdExpression("Apache-2.0")
-    }
+            processedLicense shouldBe SpdxLicenseIdExpression("Apache-2.0")
+        }
 
-    "Stripping URL surroundings should not make any mapping redundant" {
-        SpdxDeclaredLicenseMapper.MAPPING.forAll { (license, expression) ->
-            val strippedLicense = DeclaredLicenseProcessor.stripUrlSurroundings(license)
+        "return an SPDX expression with the valid, but not the invalid license" {
+            val declaredLicenses = setOf("Apache-2.0", "invalid")
 
-            withClue("Stripping '$license' to '$strippedLicense' makes the mapping to '$expression' redundant") {
-                SpdxSimpleLicenseMapper.getInstance().map(strippedLicense) should beNull()
-            }
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
+
+            processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
+            processedLicenses.mapped should beEmptyMap()
+            processedLicenses.unmapped should containExactly("invalid")
+        }
+
+        "return the same expression for a compound AND expression" {
+            val declaredLicenses = setOf("Apache-2.0 AND LicenseRef-Proprietary")
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
+
+            processedLicenses.spdxExpression shouldBe SpdxExpression.parse("Apache-2.0 AND LicenseRef-Proprietary")
+            processedLicenses.mapped should beEmptyMap()
+            processedLicenses.unmapped should beEmpty()
+        }
+
+        "apply the custom license mapping" {
+            val declaredLicenses = setOf("Apache-2.0", "https://domain/path/license.html")
+            val customLicenseMapping = mapOf("https://domain/path/license.html" to "MIT".toSpdx())
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, customLicenseMapping)
+
+            processedLicenses.spdxExpression shouldBe "Apache-2.0 AND MIT".toSpdx()
+            processedLicenses.mapped should containExactlyEntries("https://domain/path/license.html" to "MIT".toSpdx())
+            processedLicenses.unmapped should beEmpty()
+        }
+
+        "discard licenses which are mapped to 'NONE' by the custom license mapping" {
+            val declaredLicenses = setOf("Copyright (c) the authors.", "Apache-2.0", "MIT")
+            val customLicenseMapping = mapOf("Copyright (c) the authors." to SpdxConstants.NONE.toSpdx())
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, customLicenseMapping)
+
+            processedLicenses.spdxExpression shouldBe "Apache-2.0 AND MIT".toSpdx()
+            processedLicenses.mapped should containExactlyEntries(
+                "Copyright (c) the authors." to SpdxConstants.NONE.toSpdx()
+            )
+            processedLicenses.unmapped should beEmpty()
         }
     }
 
-    "The SPDX expression only contains valid licenses" {
-        val declaredLicenses = setOf("Apache-2.0", "invalid")
+    "SpdxDeclaredLicenseMapper.MAPPING" should {
+        "not contain any entry which is made redundant by stripUrlSurroundings()" {
+            SpdxDeclaredLicenseMapper.MAPPING.forAll { (license, expression) ->
+                val strippedLicense = DeclaredLicenseProcessor.stripUrlSurroundings(license)
 
-        val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
-
-        processedLicenses.spdxExpression shouldBe SpdxLicenseIdExpression("Apache-2.0")
-        processedLicenses.mapped should beEmptyMap()
-        processedLicenses.unmapped should containExactly("invalid")
-    }
-
-    "Processing a compound SPDX expression should result in the same expression" {
-        val declaredLicenses = setOf("Apache-2.0 AND LicenseRef-Proprietary")
-
-        val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses)
-
-        processedLicenses.spdxExpression shouldBe SpdxExpression.parse("Apache-2.0 AND LicenseRef-Proprietary")
-        processedLicenses.mapped should beEmptyMap()
-        processedLicenses.unmapped should beEmpty()
-    }
-
-    "The custom license mapping is applied" {
-        val declaredLicenses = setOf("Apache-2.0", "https://domain/path/license.html")
-        val customLicenseMapping = mapOf("https://domain/path/license.html" to "MIT".toSpdx())
-
-        val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, customLicenseMapping)
-
-        processedLicenses.spdxExpression shouldBe "Apache-2.0 AND MIT".toSpdx()
-        processedLicenses.mapped should containExactlyEntries("https://domain/path/license.html" to "MIT".toSpdx())
-        processedLicenses.unmapped should beEmpty()
-    }
-
-    "The custom license mapping discards licenses which are mapped to 'NONE' when applied" {
-        val declaredLicenses = setOf("Copyright (c) the authors.", "Apache-2.0", "MIT")
-        val customLicenseMapping = mapOf("Copyright (c) the authors." to SpdxConstants.NONE.toSpdx())
-
-        val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, customLicenseMapping)
-
-        processedLicenses.spdxExpression shouldBe "Apache-2.0 AND MIT".toSpdx()
-        processedLicenses.mapped should containExactlyEntries(
-            "Copyright (c) the authors." to SpdxConstants.NONE.toSpdx()
-        )
-        processedLicenses.unmapped should beEmpty()
+                withClue("Stripping '$license' to '$strippedLicense' makes the mapping to '$expression' redundant") {
+                    SpdxSimpleLicenseMapper.getInstance().map(strippedLicense) should beNull()
+                }
+            }
+        }
     }
 })
