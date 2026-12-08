@@ -376,6 +376,10 @@ internal class CycloneDxModelMapper(
             if (pkg.isModified) {
                 addProperty(Property("$ORT_NAME:modified", "true"))
             }
+
+            if (pkg.isMetadataOnly) {
+                addProperty(Property("$ORT_NAME:metadataOnly", "true"))
+            }
         }
 
         component.addExternalReference(ExternalReference.Type.WEBSITE, pkg.homepageUrl)
@@ -385,11 +389,15 @@ internal class CycloneDxModelMapper(
 }
 
 private fun Package.createPedigreeNotes(): String? =
-    if (isModified) {
-        "This component's sources have been modified compared to its upstream original."
-    } else {
-        null
-    }
+    buildList {
+        if (isMetadataOnly) {
+            add("This component is metadata only.")
+        }
+
+        if (isModified) {
+            add("This component's sources have been modified compared to its upstream original.")
+        }
+    }.joinToString(" ").takeUnless { it.isBlank() }
 
 /**
  * Try to obtain a single top-level project in [projects]. The top-level project is identified based on the

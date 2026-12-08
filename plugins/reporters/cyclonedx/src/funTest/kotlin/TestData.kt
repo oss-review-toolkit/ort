@@ -285,7 +285,8 @@ val ORT_RESULT = OrtResult(
                     homepageUrl = "https://github.com/oss-review-toolkit/ort",
                     binaryArtifact = RemoteArtifact.EMPTY,
                     sourceArtifact = RemoteArtifact.EMPTY,
-                    vcs = VcsInfo.EMPTY
+                    vcs = VcsInfo.EMPTY,
+                    isMetadataOnly = true
                 ),
                 Package(
                     id = Identifier("NPM:@ort:detected-license-only-with-choice:1.0"),
