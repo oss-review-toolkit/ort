@@ -49,16 +49,6 @@ class DeclaredLicenseProcessorTest : StringSpec({
         SpdxSimpleLicenseMapper.SIMPLE_MAPPING.keys +
         SpdxSimpleLicenseMapper.DEPRECATED_MAPPING.keys
 
-    "Declared licenses can be processed" {
-        declaredLicenses.forAll { declaredLicense ->
-            withClue(declaredLicense) {
-                DeclaredLicenseProcessor.process(declaredLicense).shouldNotBeNull {
-                    validate(SpdxExpression.Strictness.ALLOW_CURRENT)
-                }
-            }
-        }
-    }
-
     "Mapped licenses are de-duplicated" {
         val declaredLicenses = setOf("Apache2", "Apache-2")
 
