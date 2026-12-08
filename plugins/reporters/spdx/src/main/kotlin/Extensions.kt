@@ -160,6 +160,7 @@ internal fun Package.toSpdxPackage(
             SpdxPackageType.SOURCE_PACKAGE -> listOfNotNull(sourceArtifact.hash.toSpdxChecksum())
             else -> emptyList()
         },
+        comment = "This package is metadata only.".takeIf { isMetadataOnly }.orEmpty(),
         copyrightText = licenseInfoResolver.getSpdxCopyrightText(id),
         description = description,
         downloadLocation = when (type) {
