@@ -26,6 +26,7 @@ import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
 
 import java.io.File
+import java.time.Instant
 
 import org.ossreviewtoolkit.model.Hash
 import org.ossreviewtoolkit.model.HashAlgorithm
@@ -79,7 +80,8 @@ class BundlerTest : WordSpec({
                 artifact = RemoteArtifact(
                     "https://rubygems.org/gems/rspec-3.7.0.gem",
                     Hash("0174cfbed780e42aa181227af623e2ae37511f20a2fdfec48b54f6cf4d7a6404", HashAlgorithm.SHA256)
-                )
+                ),
+                publishedAt = Instant.parse("2017-10-17T15:12:32.872Z")
             )
         }
     }

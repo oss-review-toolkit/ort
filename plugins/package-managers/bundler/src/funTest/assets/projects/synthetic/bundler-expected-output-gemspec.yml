@@ -71,6 +71,7 @@ packages:
     hash:
       value: "5e9b62fe1239091ea9b2893cd00ffe1bcbdd9371f4e1d35fac595c98c5856cbb"
       algorithm: "SHA-256"
+  published_at: "2019-08-31T03:37:32.536Z"
   vcs:
     type: "Git"
     url: "http://github.com/sporkmonger/addressable.git"
@@ -111,6 +112,7 @@ packages:
     hash:
       value: "ea7bf591567e391ef262a7c29edaf87c6205204afb5bb39dfa8f08f2e51282a3"
       algorithm: "SHA-256"
+  published_at: "2017-01-18T23:44:17.423Z"
   vcs:
     type: "Git"
     url: "https://github.com/halostatue/diff-lcs.git"
@@ -143,6 +145,7 @@ packages:
     hash:
       value: "c27a8fd7614f1abe9889d8b797246a8e0e5aa6e9d7f1e34ba05a445bf5844f8d"
       algorithm: "SHA-256"
+  published_at: "2019-12-31T23:26:44.218Z"
   vcs:
     type: "Git"
     url: "https://github.com/lostisland/faraday.git"
@@ -174,6 +177,7 @@ packages:
     hash:
       value: "2c899043f87f4287e30a57c0e71e1e0339f846622ccf263d75837a3aee0eef07"
       algorithm: "SHA-256"
+  published_at: "2019-05-24T08:58:21.303Z"
   vcs:
     type: "Git"
     url: "https://github.com/jwt/ruby-jwt.git"
@@ -209,6 +213,7 @@ packages:
     hash:
       value: "d971296c0eacea289d31e4a7ab7ac5eda97262c62bbc8c110de4f5e36425c577"
       algorithm: "SHA-256"
+  published_at: "2019-10-15T03:39:47.771Z"
   vcs:
     type: "Git"
     url: "https://github.com/intridea/multi_json.git"
@@ -242,6 +247,7 @@ packages:
     hash:
       value: "d2dd7aa957650e0d99e0513cd388401b069f09528441b87d884609c8e94ffcfd"
       algorithm: "SHA-256"
+  published_at: "2019-05-13T11:34:42.984Z"
   vcs:
     type: "Git"
     url: "https://github.com/socketry/multipart-post.git"
@@ -273,6 +279,7 @@ packages:
     hash:
       value: "efbc976b8f8cd7e2f9387b41ad4dc5447bcc7e862cf3afd909f13b0048a3dc6f"
       algorithm: "SHA-256"
+  published_at: "2020-05-09T10:50:51.222Z"
   vcs:
     type: "Git"
     url: "https://github.com/weppos/publicsuffix-ruby.git"
@@ -306,6 +313,7 @@ packages:
     hash:
       value: "2638e7eb6689a5725c7e16f30cc4aa4e31694dc3ca30d790952526781bd0bb44"
       algorithm: "SHA-256"
+  published_at: "2020-06-15T22:25:14.574Z"
   vcs:
     type: "Git"
     url: "https://github.com/rack/rack.git"
@@ -338,6 +346,7 @@ packages:
     hash:
       value: "0174cfbed780e42aa181227af623e2ae37511f20a2fdfec48b54f6cf4d7a6404"
       algorithm: "SHA-256"
+  published_at: "2017-10-17T15:12:32.872Z"
   vcs:
     type: "Git"
     url: "http://github.com/rspec/rspec.git"
@@ -371,6 +380,7 @@ packages:
     hash:
       value: "526e0b2d22feae638eb99bd746bbb25b18a4869a8f6ce4e8a87dabd1ab5f727f"
       algorithm: "SHA-256"
+  published_at: "2018-01-03T06:02:17.493Z"
   vcs:
     type: "Git"
     url: "http://github.com/rspec/rspec-core.git"
@@ -404,6 +414,7 @@ packages:
     hash:
       value: "7e571848a5cbdb1661187d04e5c1f29287ec80fcb5a395f9994836892a3780bb"
       algorithm: "SHA-256"
+  published_at: "2017-10-17T15:13:51.722Z"
   vcs:
     type: "Git"
     url: "http://github.com/rspec/rspec-expectations.git"
@@ -436,6 +447,7 @@ packages:
     hash:
       value: "23f7f0039e17f2841edfb51d678ac9e06c056903a7908db967f5618887f2022c"
       algorithm: "SHA-256"
+  published_at: "2017-10-17T15:14:20.610Z"
   vcs:
     type: "Git"
     url: "http://github.com/rspec/rspec-mocks.git"
@@ -471,6 +483,7 @@ packages:
     hash:
       value: "4152975a068756076f10c97317e9d2baf10028f3d25c0cb902945569560783da"
       algorithm: "SHA-256"
+  published_at: "2018-01-30T05:26:05.507Z"
   vcs:
     type: ""
     url: "https://rspec.info"
@@ -502,6 +515,7 @@ packages:
     hash:
       value: "7b2efb61e689a22b4fc721ba5e9f4fc45b1702dcca38e11e52bfe5883b0d484b"
       algorithm: "SHA-256"
+  published_at: "2017-10-13T17:39:06.131Z"
   vcs:
     type: "Git"
     url: "https://github.com/googleapis/signet.git"

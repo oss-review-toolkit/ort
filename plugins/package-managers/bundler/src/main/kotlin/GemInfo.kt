@@ -19,6 +19,8 @@
 
 package org.ossreviewtoolkit.plugins.packagemanagers.bundler
 
+import java.time.Instant
+
 import org.ossreviewtoolkit.downloader.VcsHost
 import org.ossreviewtoolkit.model.Hash
 import org.ossreviewtoolkit.model.RemoteArtifact
@@ -35,7 +37,8 @@ internal data class GemInfo(
     val description: String,
     val runtimeDependencies: Set<String>,
     val vcs: VcsInfo,
-    val artifact: RemoteArtifact
+    val artifact: RemoteArtifact,
+    val publishedAt: Instant? = null
 ) {
     companion object {
         fun createFromMetadata(spec: GemSpec): GemInfo {
@@ -88,7 +91,8 @@ internal data class GemInfo(
                 details.info.orEmpty(),
                 runtimeDependencies,
                 vcs,
-                artifact
+                artifact,
+                details.versionCreatedAt?.let { Instant.parse(it) }
             )
         }
 
@@ -111,7 +115,8 @@ internal data class GemInfo(
             description.ifEmpty { other.description },
             runtimeDependencies.ifEmpty { other.runtimeDependencies },
             vcs.takeUnless { it == VcsInfo.EMPTY } ?: other.vcs,
-            artifact.takeUnless { it == RemoteArtifact.EMPTY } ?: other.artifact
+            artifact.takeUnless { it == RemoteArtifact.EMPTY } ?: other.artifact,
+            publishedAt ?: other.publishedAt
         )
     }
 }
