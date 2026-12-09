@@ -62,10 +62,6 @@ abstract class PackageManager(val projectType: String) : Plugin {
             ".gradle",
             ".yarn",
             "node_modules",
-            // Ignore resources in a standard Maven / Gradle project layout.
-            "META-INF/maven",
-            "src/main/resources",
-            "src/test/resources",
             // Ignore virtual environments in Python.
             "lib/python2.*/dist-packages",
             "lib/python3.*/site-packages"
