@@ -226,7 +226,7 @@ private fun advisorResult(
     )
 
 class FreeMarkerTemplateProcessorTest : WordSpec({
-    "mergeLicenses" should {
+    "mergeLicenses()" should {
         "merge the expressions from packages by license sources" {
             val projects = testProjects()
             val resolver = mockk<LicenseInfoResolver>()
@@ -370,7 +370,7 @@ class FreeMarkerTemplateProcessorTest : WordSpec({
         }
     }
 
-    "hasAdvisorIssues" should {
+    "hasAdvisorIssues()" should {
         "return false if there is no advisor result" {
             val input = ReporterInput(ORT_RESULT)
             val helper = FreemarkerTemplateProcessor.TemplateHelper(input)
@@ -406,7 +406,7 @@ class FreeMarkerTemplateProcessorTest : WordSpec({
         }
     }
 
-    "advisorResultsWithIssues" should {
+    "advisorResultsWithIssues()" should {
         "return the correct results" {
             val issue = Issue(source = ADVISOR_DETAILS.name, message = "An error occurred")
             val advisorResult = advisorResult(issues = listOf(issue))
@@ -441,7 +441,7 @@ class FreeMarkerTemplateProcessorTest : WordSpec({
         }
     }
 
-    "advisorResultsWithVulnerabilities" should {
+    "advisorResultsWithVulnerabilities()" should {
         "return the correct results" {
             val resultWithVulnerabilities1 = advisorResult(vulnerabilities = listOf(mockk()))
             val resultWithVulnerabilities2 = advisorResult(
@@ -477,7 +477,7 @@ class FreeMarkerTemplateProcessorTest : WordSpec({
         }
     }
 
-    "getPackage" should {
+    "getPackage()" should {
         "return the correct package for the given ID" {
             val id = Identifier.EMPTY.copy(name = "test-package", version = "1.0.1")
             val pkg = Package.EMPTY.copy(
