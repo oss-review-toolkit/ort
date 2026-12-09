@@ -57,6 +57,28 @@ class PackageModelTest : WordSpec({
             }
         }
     }
+
+    "metadataOnly" should {
+        "return the expected value" {
+            val id = Identifier("Maven::some-pkg:0.0.1")
+
+            listOf(false, true).forAll { isMetadataOnly ->
+                val model = FreemarkerTemplateProcessor.PackageModel(
+                    id = id,
+                    input = ReporterInput(
+                        ortResult = createOrtResult(
+                            pkg = Package.EMPTY.copy(
+                                id = id,
+                                isMetadataOnly = isMetadataOnly
+                            )
+                        )
+                    )
+                )
+
+                model.metadataOnly shouldBe isMetadataOnly
+            }
+        }
+    }
 })
 
 private fun createOrtResult(pkg: Package, isExcluded: Boolean = false): OrtResult {
