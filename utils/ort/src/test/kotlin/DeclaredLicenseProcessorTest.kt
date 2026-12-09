@@ -44,11 +44,12 @@ import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
 
 class DeclaredLicenseProcessorTest : WordSpec({
     /** A map of declared license strings found in open source packages to SPDX expressions. */
-    val builtInLicenseMapping = buildMap {
+    val builtInLicenseMapping = buildMap<String, SpdxExpression> {
+        putAll(SpdxDeclaredLicenseMapper.AMBIGUOUS_MAPPING)
         putAll(SpdxDeclaredLicenseMapper.MAPPING)
         putAll(SpdxSimpleLicenseMapper.AMBIGUOUS_SIMPLE_MAPPING)
-        putAll(SpdxSimpleLicenseMapper.SIMPLE_MAPPING)
         putAll(SpdxSimpleLicenseMapper.DEPRECATED_MAPPING)
+        putAll(SpdxSimpleLicenseMapper.SIMPLE_MAPPING)
     }
 
     "process()" should {
