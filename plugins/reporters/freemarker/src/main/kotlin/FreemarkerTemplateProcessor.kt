@@ -169,6 +169,9 @@ class FreemarkerTemplateProcessor(
         /** True [PackageModel] represents a [Package] which is metadata only. */
         val metadataOnly: Boolean by lazy { input.ortResult.getPackage(id)?.metadata?.isMetadataOnly ?: false }
 
+        /** True [PackageModel] represents a [Package] which has been modified. */
+        val modified: Boolean by lazy { input.ortResult.getPackage(id)?.metadata?.isModified ?: false }
+
         /** The labels for the package. */
         @Suppress("unused") // This function is used in the templates.
         val labels: Map<String, String> by lazy { input.ortResult.getPackage(id)?.metadata?.labels.orEmpty() }

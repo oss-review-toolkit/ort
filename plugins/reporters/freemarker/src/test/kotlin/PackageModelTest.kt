@@ -79,6 +79,28 @@ class PackageModelTest : WordSpec({
             }
         }
     }
+
+    "modified" should {
+        "return the expected value" {
+            val id = Identifier("Maven::some-pkg:0.0.1")
+
+            listOf(false, true).forAll { isModified ->
+                val model = FreemarkerTemplateProcessor.PackageModel(
+                    id = id,
+                    input = ReporterInput(
+                        ortResult = createOrtResult(
+                            pkg = Package.EMPTY.copy(
+                                id = id,
+                                isModified = isModified
+                            )
+                        )
+                    )
+                )
+
+                model.modified shouldBe isModified
+            }
+        }
+    }
 })
 
 private fun createOrtResult(pkg: Package, isExcluded: Boolean = false): OrtResult {
