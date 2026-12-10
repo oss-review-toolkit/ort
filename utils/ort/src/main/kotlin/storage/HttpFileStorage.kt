@@ -21,6 +21,7 @@ package org.ossreviewtoolkit.utils.ort.storage
 
 import java.io.IOException
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 
@@ -88,7 +89,17 @@ class HttpFileStorage(
             .url(urlForPath(path))
             .build()
 
-        return httpClient.await(request).isSuccessful
+        return httpClient.await(request).use { response ->
+            when {
+                response.isSuccessful -> true
+
+                response.code == HttpURLConnection.HTTP_NOT_FOUND -> false
+
+                else -> throw IOException(
+                    "Could not check existence of ${request.url}: ${response.code} - ${response.message}"
+                )
+            }
+        }
     }
 
     override suspend fun read(path: String): InputStream {

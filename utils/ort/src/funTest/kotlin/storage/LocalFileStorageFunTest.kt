@@ -35,6 +35,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 
+import org.ossreviewtoolkit.utils.common.Os
 import org.ossreviewtoolkit.utils.common.div
 import org.ossreviewtoolkit.utils.common.safeMkdirs
 
@@ -82,6 +83,27 @@ class LocalFileStorageFunTest : WordSpec({
         "return false if the file does not exist" {
             storage { storage, _ ->
                 storage.exists("file-does-not-exist") shouldBe false
+            }
+        }
+
+        "fail if the existence cannot be determined".config(
+            // Permissions are not enforced for root, and Windows ignores the executable flag on directories.
+            enabled = !Os.isWindows && System.getProperty("user.name") != "root"
+        ) {
+            storage { storage, directory ->
+                val dir = directory.resolve("dir").safeMkdirs().apply {
+                    resolve("file").writeText("content")
+                    setExecutable(false)
+                }
+
+                try {
+                    shouldThrow<IOException> {
+                        storage.exists("dir/file")
+                    }
+                } finally {
+                    // Allow Kotest to delete the temporary directory.
+                    dir.setExecutable(true)
+                }
             }
         }
     }

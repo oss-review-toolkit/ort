@@ -22,7 +22,9 @@ package org.ossreviewtoolkit.utils.ort.storage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URI
 
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,7 @@ import org.ossreviewtoolkit.utils.common.collectMessages
 
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
+import software.amazon.awssdk.core.exception.SdkException
 import software.amazon.awssdk.core.sync.RequestBody
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.S3Client
@@ -106,13 +109,20 @@ class S3FileStorage(
                 .bucket(bucketName)
                 .build()
 
-            runCatching { s3Client.headObject(request) }.onFailure { exception ->
-                if (exception !is NoSuchKeyException) {
-                    logger.warn {
-                        "Unable to read '$path' from S3 bucket '$bucketName': ${exception.collectMessages()}"
-                    }
-                }
-            }.isSuccess
+            val errorMessage = "Unable to check existence of '$path' in S3 bucket '$bucketName'."
+
+            try {
+                s3Client.headObject(request)
+            } catch (e: S3Exception) {
+                // Check the status code as HEAD responses have no body to map a missing key to a NoSuchKeyException.
+                if (e.statusCode() == HttpURLConnection.HTTP_NOT_FOUND) return@withContext false
+
+                throw IOException(errorMessage, e)
+            } catch (e: SdkException) {
+                throw IOException(errorMessage, e)
+            }
+
+            true
         }
 
     override suspend fun read(path: String): InputStream =

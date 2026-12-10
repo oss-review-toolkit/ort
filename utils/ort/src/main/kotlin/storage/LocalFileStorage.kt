@@ -23,6 +23,9 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.BasicFileAttributes
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -55,7 +58,16 @@ open class LocalFileStorage(
     protected open fun wrapOutputStream(outputStream: OutputStream): OutputStream = outputStream
 
     override suspend fun exists(path: String) =
-        withContext(Dispatchers.IO) { directory.resolve(transformPath(path)).exists() }
+        withContext(Dispatchers.IO) {
+            // Unlike File.exists(), this throws on I/O errors like missing permissions instead of returning false.
+            try {
+                val file = directory / transformPath(path)
+                Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
+                true
+            } catch (_: NoSuchFileException) {
+                false
+            }
+        }
 
     override suspend fun read(path: String): InputStream =
         withContext(Dispatchers.IO) {
