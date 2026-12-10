@@ -93,7 +93,7 @@ class PackageCurationDataTest : WordSpec({
         )
     )
 
-    "Merging" should {
+    "merge()" should {
         "replace all unset data" {
             PackageCurationData().merge(other) shouldBe other
         }
