@@ -38,6 +38,7 @@ import org.ossreviewtoolkit.utils.spdxexpression.SpdxDeclaredLicenseMapper
 import org.ossreviewtoolkit.utils.spdxexpression.SpdxException
 import org.ossreviewtoolkit.utils.spdxexpression.SpdxExpression
 import org.ossreviewtoolkit.utils.spdxexpression.SpdxLicenseIdExpression
+import org.ossreviewtoolkit.utils.spdxexpression.SpdxOperator
 import org.ossreviewtoolkit.utils.spdxexpression.SpdxSimpleLicenseMapper
 import org.ossreviewtoolkit.utils.spdxexpression.toExpression
 import org.ossreviewtoolkit.utils.spdxexpression.toSpdx
@@ -75,6 +76,22 @@ class DeclaredLicenseProcessorTest : WordSpec({
     }
 
     "process(Set<String>)" should {
+        "combine the declared licenses with the AND operator" {
+            val declaredLicenses = setOf("Apache-2.0 OR MIT", "GPL-2.0-or-later")
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, operator = SpdxOperator.AND)
+
+            processedLicenses.spdxExpression shouldBe "(Apache-2.0 OR MIT) AND GPL-2.0-or-later".toSpdx()
+        }
+
+        "combine the declared licenses with the OR operator" {
+            val declaredLicenses = setOf("Apache-2.0 AND MIT", "GPL-2.0-or-later")
+
+            val processedLicenses = DeclaredLicenseProcessor.process(declaredLicenses, operator = SpdxOperator.OR)
+
+            processedLicenses.spdxExpression shouldBe "(Apache-2.0 AND MIT) OR GPL-2.0-or-later".toSpdx()
+        }
+
         "de-duplicate identical licenses" {
             val declaredLicenses = setOf("Apache2", "Apache-2")
 
