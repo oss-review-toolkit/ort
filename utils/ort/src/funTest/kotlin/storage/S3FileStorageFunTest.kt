@@ -31,6 +31,7 @@ import io.kotest.core.test.TestCase
 import io.kotest.engine.test.TestResult
 import io.kotest.matchers.shouldBe
 
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -48,10 +49,10 @@ class S3FileStorageFunTest : WordSpec() {
         override fun handle(exchange: HttpExchange) {
             when (exchange.requestMethod) {
                 "HEAD" -> {
-                    val status = if (requests.containsKey(exchange.requestURI.toString())) {
-                        HttpURLConnection.HTTP_OK
-                    } else {
-                        HttpURLConnection.HTTP_NOT_FOUND
+                    val status = when {
+                        exchange.requestURI.path.endsWith("/forbidden") -> HttpURLConnection.HTTP_FORBIDDEN
+                        requests.containsKey(exchange.requestURI.toString()) -> HttpURLConnection.HTTP_OK
+                        else -> HttpURLConnection.HTTP_NOT_FOUND
                     }
 
                     exchange.sendResponseHeaders(status, -1)
@@ -118,6 +119,12 @@ class S3FileStorageFunTest : WordSpec() {
         "Querying for a file" should {
             "succeed if the file does not exist" {
                 storage.exists("target/file") shouldBe false
+            }
+
+            "fail if the existence cannot be determined" {
+                shouldThrow<IOException> {
+                    storage.exists("forbidden")
+                }
             }
         }
 

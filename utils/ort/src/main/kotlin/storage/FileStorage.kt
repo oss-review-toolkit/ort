@@ -23,7 +23,10 @@ import java.io.InputStream
 
 /** A storage for files, like a local directory or a remote server. */
 interface FileStorage {
-    /** Return whether the given [path] exists or not. */
+    /**
+     * Return whether the given [path] exists or not. Throw an [IOException][java.io.IOException] if the existence
+     * cannot be determined, e.g. due to missing permissions or an unavailable storage.
+     */
     suspend fun exists(path: String): Boolean
 
     /**

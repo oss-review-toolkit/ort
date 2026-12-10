@@ -44,6 +44,16 @@ class HttpFileStorageFunTest : WordSpec() {
 
         override fun handle(exchange: HttpExchange) {
             when (exchange.requestMethod) {
+                "HEAD" -> {
+                    val status = when {
+                        exchange.requestURI.path == "/forbidden" -> HttpURLConnection.HTTP_FORBIDDEN
+                        requests.containsKey(exchange.requestURI.toString()) -> HttpURLConnection.HTTP_OK
+                        else -> HttpURLConnection.HTTP_NOT_FOUND
+                    }
+
+                    exchange.sendResponseHeaders(status, -1)
+                }
+
                 "PUT" -> {
                     requests[exchange.requestURI.toString()] = exchange.requestBody.reader().use { it.readText() }
                     exchange.sendResponseHeaders(HttpURLConnection.HTTP_CREATED, -1)
@@ -81,6 +91,24 @@ class HttpFileStorageFunTest : WordSpec() {
     }
 
     init {
+        "Querying for a file" should {
+            "return true if the file exists" {
+                handler.requests["/file-exists"] = "file-exists"
+
+                storage.exists("file-exists") shouldBe true
+            }
+
+            "return false if the file does not exist" {
+                storage.exists("file-does-not-exist") shouldBe false
+            }
+
+            "fail if the existence cannot be determined" {
+                shouldThrow<IOException> {
+                    storage.exists("forbidden")
+                }
+            }
+        }
+
         "Reading a file" should {
             "succeed if the file exists" {
                 handler.requests["/file-exists"] = "file-exists"
