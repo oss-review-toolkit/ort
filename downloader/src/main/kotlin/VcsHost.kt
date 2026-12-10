@@ -31,7 +31,10 @@ import org.ossreviewtoolkit.utils.common.toUri
 import org.ossreviewtoolkit.utils.common.withoutPrefix
 import org.ossreviewtoolkit.utils.ort.normalizeVcsUrl
 
-/** An enum to handle VCS-host-specific information. */
+/**
+ * An enum to handle VCS-host-specific information. All functions work offline, i.e. URLs are only parsed and
+ * constructed as strings, without making any network requests.
+ */
 @Suppress("TooManyFunctions")
 enum class VcsHost(
     /** The hostname of VCS host. */
