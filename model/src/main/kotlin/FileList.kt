@@ -19,6 +19,7 @@
 
 package org.ossreviewtoolkit.model
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
 
 import org.ossreviewtoolkit.model.utils.FileListEntrySortedSetConverter
@@ -41,11 +42,19 @@ data class FileList(
         val path: String,
 
         /** The SHA-1 checksum of the file, consisting of 40 lowercase hexadecimal digits. */
-        val sha1: String
+        val sha1: String,
+
+        /**
+         * The [SHA-1-GIT][HashAlgorithm.SHA1GIT] checksum of the file, consisting of 40 lowercase hexadecimal digits,
+         * or null if it was not calculated, like for file lists created by older ORT versions.
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        val sha1git: String? = null
     ) {
         init {
             require(path.isNotBlank()) { "The path must not be blank." }
             require(sha1.isNotBlank()) { "The SHA-1 must not be blank." }
+            require(sha1git?.isNotBlank() != false) { "The SHA-1-GIT must not be blank." }
         }
     }
 
@@ -58,7 +67,9 @@ data class FileList(
     }
 
     /**
-     * Merge this [FileList] with the given [other] [FileList]. Entries with the same path are merged into one.
+     * Merge this [FileList] with the given [other] [FileList]. Entries with the same path are merged into one, keeping
+     * a [SHA-1-GIT][Entry.sha1git] that is only present in one of them, like for file lists created by older ORT
+     * versions.
      *
      * Both [FileList]s must have the same [provenance], and entries with the same path must not have conflicting
      * checksums, otherwise an [IllegalArgumentException] is thrown.
@@ -70,12 +81,13 @@ data class FileList(
 
         val mergedFiles = (files + other.files).groupBy { it.path }.mapTo(mutableSetOf()) { (path, entries) ->
             val sha1 = entries.mapTo(mutableSetOf()) { it.sha1 }.singleOrNull()
+            val sha1git = entries.mapNotNullTo(mutableSetOf()) { it.sha1git }
 
-            require(sha1 != null) {
+            require(sha1 != null && sha1git.size <= 1) {
                 "Cannot merge FileLists with conflicting checksums for path '$path': ${entries.joinToString()}."
             }
 
-            Entry(path, sha1)
+            Entry(path, sha1, sha1git.singleOrNull())
         }
 
         return FileList(provenance, mergedFiles)

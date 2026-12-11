@@ -208,8 +208,8 @@ class Scanner(
         val files = controller.getAllFileLists().mapTo(mutableSetOf()) { (provenance, fileList) ->
             FileList(
                 provenance = provenance.alignRevisions() as KnownProvenance,
-                files = fileList.files.mapTo(mutableSetOf()) { (path, sha1) ->
-                    FileList.Entry(path, sha1)
+                files = fileList.files.mapTo(mutableSetOf()) { (path, sha1, sha1git) ->
+                    FileList.Entry(path, sha1, sha1git)
                 }
             )
         }.mapNotNullTo(mutableSetOf()) { fileList ->
