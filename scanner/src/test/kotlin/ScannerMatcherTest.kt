@@ -108,6 +108,12 @@ class ScannerMatcherTest : WordSpec({
 
             matcher.matches(testDetails) shouldBe false
         }
+
+        "accept any scanner configuration if no configuration is set" {
+            val matcher = matchingCriteria.copy(configuration = null)
+
+            matcher.matches(testDetails.copy(configuration = "${testDetails.configuration}_other")) shouldBe true
+        }
     }
 })
 
