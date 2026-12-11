@@ -44,6 +44,12 @@ function buildSections(pkg: WebAppPackage, dateFormat: DateFormat): Section[] {
     if (pkg.purl) {
         identity.push({ label: "Package URL", content: <span className="font-mono">{pkg.purl}</span> });
     }
+    if (pkg.cpe) {
+        identity.push({ label: "CPE", content: <span className="font-mono">{pkg.cpe}</span> });
+    }
+    if (pkg.IsModified !== undefined) {
+        identity.push({ label: "Modified", content: pkg.IsModified ? "Yes" : "No" });
+    }
     if (pkg.isProject && pkg.definitionFilePath) {
         identity.push({
             content: <span className="font-mono">{pkg.definitionFilePath}</span>,

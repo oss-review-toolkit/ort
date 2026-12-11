@@ -408,6 +408,7 @@ export interface EvaluatedModelPackage {
     readonly binaryArtifact?: EvaluatedModelRemoteArtifact;
     readonly concluded_license?: string;
     readonly concludedLicense?: string;
+    readonly cpe?: string;
     readonly curations?: number[];
     readonly declared_licenses?: number[];
     readonly declared_licenses_processed?: EvaluatedModelDeclaredLicensesProcessed;
