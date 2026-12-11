@@ -49,7 +49,7 @@ class CompatibilityDependencyNavigator internal constructor(
                 return DependencyTreeNavigator
             }
 
-            val (treeProjects, graphProjects) = ortResult.getProjects().partition(Project::usesTree)
+            val [treeProjects, graphProjects] = ortResult.getProjects().partition(Project::usesTree)
 
             return when {
                 graphProjects.isNotEmpty() && treeProjects.isNotEmpty() ->

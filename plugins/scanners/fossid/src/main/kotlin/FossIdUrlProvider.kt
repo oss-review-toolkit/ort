@@ -116,7 +116,7 @@ class FossIdUrlProvider private constructor(
          * expressions as keys to match for URLs and the corresponding replacement strings as values.
          */
         private fun Collection<String>.toRegexMapping(): Map<Regex, String> {
-            val (mappings, invalid) = map { it to it.split(MAPPING_SEPARATOR) }.partition { it.second.size == 2 }
+            val [mappings, invalid] = map { it to it.split(MAPPING_SEPARATOR) }.partition { it.second.size == 2 }
 
             if (invalid.isNotEmpty()) {
                 logger.warn { "Found the following invalid URL mappings: ${invalid.map { it.first }}." }

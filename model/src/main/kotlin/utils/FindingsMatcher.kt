@@ -216,7 +216,7 @@ fun associateLicensesWithExceptions(
     findings: Collection<LicenseFinding>,
     toleranceLines: Int = FindingsMatcher.DEFAULT_TOLERANCE_LINES
 ): Set<LicenseFinding> {
-    val (exceptions, licenses) = findings.partition {
+    val [exceptions, licenses] = findings.partition {
         val isSpdxLicenseException by lazy { SpdxLicenseException.forId(it.license.toString()) != null }
         val isLicenseRefException by lazy { it.license is SpdxLicenseReferenceExpression && it.license.isException() }
 
@@ -297,7 +297,7 @@ fun associateLicensesWithExceptions(license: SpdxExpression): SpdxExpression {
         return SpdxCompoundExpression(SpdxOperator.OR, license.children.map { associateLicensesWithExceptions(it) })
     }
 
-    val (standAloneExceptions, licenses) = license.children.partition {
+    val [standAloneExceptions, licenses] = license.children.partition {
         it is SpdxSimpleExpression && SpdxLicenseException.forId(it.toString()) != null
     }
 

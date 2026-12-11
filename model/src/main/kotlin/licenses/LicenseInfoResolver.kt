@@ -178,7 +178,7 @@ class LicenseInfoResolver(
         copyrightGarbageFindings: MutableMap<Provenance, Set<CopyrightFinding>>
     ): DetectedLicenseInfo {
         val filteredFindings = findings.map { finding ->
-            val (copyrightGarbage, copyrightFindings) = finding.copyrights.partition { copyrightFinding ->
+            val [copyrightGarbage, copyrightFindings] = finding.copyrights.partition { copyrightFinding ->
                 copyrightFinding.statement in copyrightGarbage
             }
 

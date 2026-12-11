@@ -411,8 +411,8 @@ class Bazel(
 
         // Fortunately, two partitions can be done in a row since it can safely be assumed that a package cannot have
         // both a local path override and an archive override.
-        val (packageIdsWithPathOverride, idsFiltered) = ids.partition { it.name in localPathOverrides }
-        val (packageIdsWithArchiveOverride, otherPackageIds) = idsFiltered.partition { it.name in archiveOverrides }
+        val [packageIdsWithPathOverride, idsFiltered] = ids.partition { it.name in localPathOverrides }
+        val [packageIdsWithArchiveOverride, otherPackageIds] = idsFiltered.partition { it.name in archiveOverrides }
 
         val result = mutableSetOf<Package>()
 
@@ -523,7 +523,7 @@ class Bazel(
         val depDirectivesWithOverrides = depDirectives.toMutableMap()
 
         val mainModule = process.stdout.parseBazelModule()
-        val (mainDeps, devDeps) = mainModule.dependencies.map { module ->
+        val [mainDeps, devDeps] = mainModule.dependencies.map { module ->
             val name = module.name ?: module.key.substringBefore("@", "")
             val version = module.version ?: module.key.substringAfter("@", "")
 
