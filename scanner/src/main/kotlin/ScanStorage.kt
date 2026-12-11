@@ -96,14 +96,15 @@ interface ProvenanceBasedScanStorageWriter : ScanStorageWriter {
     suspend fun write(scanResult: ScanResult): Boolean
 
     /**
-     * Delete all [ScanResult]s stored for the given [provenance], regardless of the scanner that created them. Return
-     * true if any results were deleted, or false if no results were stored for the [provenance].
+     * Delete the [ScanResult]s stored for the given [provenance]. If a [scannerMatcher] is provided, only delete the
+     * results of scanners matching it, otherwise delete the results of all scanners. Return true if any results were
+     * deleted, or false if no (matching) results were stored for the [provenance].
      *
      * A [ScanStorageException] is thrown if:
      * * An error occurs while deleting from the storage.
      * * The [provenance] is a [RepositoryProvenance] with a non-empty VCS path.
      */
-    suspend fun delete(provenance: KnownProvenance): Boolean
+    suspend fun delete(provenance: KnownProvenance, scannerMatcher: ScannerMatcher? = null): Boolean
 }
 
 /**

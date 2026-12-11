@@ -145,8 +145,44 @@ abstract class AbstractProvenanceBasedScanStorageFunTest(vararg listeners: TestL
                 storage.read(otherScanResult.provenance as KnownProvenance) should containExactly(otherScanResult)
             }
 
+            "remove only the results of matching scanners" {
+                val scanResult1 = createScanResult(scannerDetails = createScannerDetails(configuration = "config1"))
+                val scanResult2 = createScanResult(scannerDetails = createScannerDetails(configuration = "config2"))
+                val scanResult3 = createScanResult(scannerDetails = createScannerDetails(name = "other"))
+                val provenance = scanResult1.provenance as KnownProvenance
+                val matcher = ScannerMatcher.create(scanResult1.scanner).copy(configuration = null)
+
+                storage.write(scanResult1)
+                storage.write(scanResult2)
+                storage.write(scanResult3)
+
+                storage.delete(provenance, matcher) shouldBe true
+                storage.read(provenance) should containExactly(scanResult3)
+            }
+
+            "remove all results for a provenance if all scanners match" {
+                val scanResult = createScanResult()
+                val provenance = scanResult.provenance as KnownProvenance
+
+                storage.write(scanResult)
+
+                storage.delete(provenance, ScannerMatcher.create(scanResult.scanner)) shouldBe true
+                storage.read(provenance) shouldBe emptyList()
+            }
+
             "return false if no results are stored for the provenance" {
                 storage.delete(createScanResult().provenance as KnownProvenance) shouldBe false
+            }
+
+            "return false if no stored results match the scanner" {
+                val scanResult = createScanResult()
+                val provenance = scanResult.provenance as KnownProvenance
+                val matcher = ScannerMatcher.create(createScannerDetails(name = "other"))
+
+                storage.write(scanResult)
+
+                storage.delete(provenance, matcher) shouldBe false
+                storage.read(provenance) should containExactly(scanResult)
             }
 
             "fail if the provenance contains a VCS path" {

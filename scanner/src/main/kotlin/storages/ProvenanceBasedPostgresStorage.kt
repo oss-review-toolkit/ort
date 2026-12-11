@@ -25,16 +25,18 @@ import javax.sql.DataSource
 
 import org.apache.logging.log4j.kotlin.logger
 
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils.withDataBaseLock
-import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertIgnoreAndGetId
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 
 import org.ossreviewtoolkit.model.ArtifactProvenance
@@ -84,24 +86,7 @@ class ProvenanceBasedPostgresStorage(
 
         try {
             return database.suspendTransaction {
-                val query = table.selectAll()
-
-                when (provenance) {
-                    is ArtifactProvenance -> {
-                        query.andWhere {
-                            table.artifactUrl eq provenance.sourceArtifact.url and
-                                (table.artifactHash eq provenance.sourceArtifact.hash.value)
-                        }
-                    }
-
-                    is RepositoryProvenance -> {
-                        query.andWhere {
-                            table.vcsType eq provenance.vcsInfo.type.toString() and
-                                (table.vcsUrl eq provenance.vcsInfo.url) and
-                                (table.vcsRevision eq provenance.resolvedRevision)
-                        }
-                    }
-                }
+                val query = table.selectAll().where { table.matches(provenance) }
 
                 // Use the provided provenance for the result instead of building it from the stored values, because in
                 // the case of a RepositoryRevision only the resolved revision matters, therefore the VcsInfo.revision
@@ -181,24 +166,29 @@ class ProvenanceBasedPostgresStorage(
         return rowId != null
     }
 
-    override suspend fun delete(provenance: KnownProvenance): Boolean {
+    override suspend fun delete(provenance: KnownProvenance, scannerMatcher: ScannerMatcher?): Boolean {
         requireEmptyVcsPath(provenance)
 
         val deletedRows = try {
             database.suspendTransaction {
-                table.deleteWhere {
-                    when (provenance) {
-                        is ArtifactProvenance -> {
-                            table.artifactUrl eq provenance.sourceArtifact.url and
-                                (table.artifactHash eq provenance.sourceArtifact.hash.value)
-                        }
+                if (scannerMatcher == null) {
+                    table.deleteWhere { table.matches(provenance) }
+                } else {
+                    // The scanner matcher cannot be expressed in SQL, so filter the rows to delete by their IDs.
+                    val ids = table
+                        .select(table.id, table.scannerName, table.scannerVersion, table.scannerConfiguration)
+                        .where { table.matches(provenance) }
+                        .filter {
+                            val details = ScannerDetails(
+                                name = it[table.scannerName],
+                                version = it[table.scannerVersion],
+                                configuration = it[table.scannerConfiguration]
+                            )
 
-                        is RepositoryProvenance -> {
-                            table.vcsType eq provenance.vcsInfo.type.toString() and
-                                (table.vcsUrl eq provenance.vcsInfo.url) and
-                                (table.vcsRevision eq provenance.resolvedRevision)
-                        }
-                    }
+                            scannerMatcher.matches(details)
+                        }.map { it[table.id] }
+
+                    if (ids.isEmpty()) 0 else table.deleteWhere { table.id inList ids }
                 }
             }
         } catch (e: SQLException) {
@@ -233,4 +223,18 @@ private class ProvenanceScanResults(tableName: String) : IntIdTable(tableName) {
         index(isUnique = false, artifactUrl, artifactHash)
         index(isUnique = false, vcsType, vcsUrl, vcsRevision)
     }
+
+    /** Return the condition to select the rows stored for the given [provenance]. */
+    fun matches(provenance: KnownProvenance): Op<Boolean> =
+        when (provenance) {
+            is ArtifactProvenance -> {
+                artifactUrl eq provenance.sourceArtifact.url and (artifactHash eq provenance.sourceArtifact.hash.value)
+            }
+
+            is RepositoryProvenance -> {
+                vcsType eq provenance.vcsInfo.type.toString() and
+                    (vcsUrl eq provenance.vcsInfo.url) and
+                    (vcsRevision eq provenance.resolvedRevision)
+            }
+        }
 }
