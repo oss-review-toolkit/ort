@@ -1,6 +1,6 @@
 [versions]
 buildConfigPlugin = "6.1.2"
-detektPlugin = "2.0.0-alpha.7"
+detektPlugin = "2.0.0-alpha.8"
 dokkaPlugin = "2.3.1"
 downloadPlugin = "5.7.0"
 gitSemverPlugin = "0.20.0"

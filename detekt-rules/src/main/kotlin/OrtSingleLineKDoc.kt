@@ -122,7 +122,7 @@ class OrtSingleLineKDoc(
         val isSuppressedByAnnotation = annotated.flatMap { it.annotationEntries }
             .filter { it.typeReference?.text in SUPPRESSION_ANNOTATIONS }
             .flatMap { it.valueArguments }
-            .mapNotNull { it.getArgumentExpression()?.text }
+            .map { it.getArgumentExpression()?.text.orEmpty() }
             .map { it.replace(DETEKT_SUPPRESSION_PREFIX_REGEX, "").replace("\"", "") }
             .any { it in acceptedSuppressionIds }
         if (isSuppressedByAnnotation) return true
