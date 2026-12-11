@@ -142,7 +142,7 @@ class TychoTest : WordSpec({
                 emptyMap()
             )
 
-            val (rootResults, subResults) = results.partition { it.project.id.name == "root" }
+            val [rootResults, subResults] = results.partition { it.project.id.name == "root" }
 
             with(rootResults.single().issues.single()) {
                 severity shouldBe Severity.HINT

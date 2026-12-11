@@ -504,7 +504,7 @@ class Scanner(
 
     private fun Collection<Package>.filterNotConcluded(): Collection<Package> =
         takeUnless { scannerConfig.skipConcluded }
-            ?: partition { it.concludedLicense != null && it.authors.isNotEmpty() }.let { (skip, keep) ->
+            ?: partition { it.concludedLicense != null && it.authors.isNotEmpty() }.let { [skip, keep] ->
                 if (skip.isNotEmpty()) {
                     logger.debug {
                         "Not scanning the following package(s) with concluded licenses: $skip"
@@ -515,7 +515,7 @@ class Scanner(
             }
 
     private fun Collection<Package>.filterNotEmptySourceCodeOrigins(): List<Package> =
-        partition { it.sourceCodeOrigins?.isEmpty() == true }.let { (skip, keep) ->
+        partition { it.sourceCodeOrigins?.isEmpty() == true }.let { [skip, keep] ->
             if (skip.isNotEmpty()) {
                 logger.debug {
                     "Not scanning the following package(s) with empty source code origins: $skip"
@@ -526,7 +526,7 @@ class Scanner(
         }
 
     private fun Collection<Package>.filterNotMetadataOnly(): List<Package> =
-        partition { it.isMetadataOnly }.let { (skip, keep) ->
+        partition { it.isMetadataOnly }.let { [skip, keep] ->
             if (skip.isNotEmpty()) {
                 logger.debug {
                     "Not scanning the following package(s) which are metadata only: $skip"

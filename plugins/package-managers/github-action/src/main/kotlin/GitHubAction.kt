@@ -76,7 +76,7 @@ class GitHubAction(
         analyzerConfig: AnalyzerConfiguration
     ): List<File> {
         // Only keep workflows that are actually visible to GitHub.
-        val (visible, invisible) = definitionFiles.partition {
+        val [visible, invisible] = definitionFiles.partition {
             it.toRelativeString(analysisRoot).startsWith("$GITHUB_WORKFLOWS_DIR/")
         }
 

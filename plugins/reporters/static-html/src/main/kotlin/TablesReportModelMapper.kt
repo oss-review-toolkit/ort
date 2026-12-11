@@ -161,7 +161,7 @@ private fun getProjectTable(input: ReporterInput, project: Project): ProjectTabl
             )
         }
 
-        val (openIssues, excludedOrResolvedIssue) = issues.partition {
+        val [openIssues, excludedOrResolvedIssue] = issues.partition {
             !(it.isResolved || it.isExcluded)
         }
 
