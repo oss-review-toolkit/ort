@@ -41,11 +41,15 @@ data class FileList(
         val path: String,
 
         /** The SHA-1 checksum of the file, consisting of 40 lowercase hexadecimal digits. */
-        val sha1: String
+        val sha1: String,
+
+        /** The SHA-1-GIT / SWHID checksum of the file, consisting of 40 lowercase hexadecimal digits. */
+        val sha1git: String
     ) {
         init {
             require(path.isNotBlank()) { "The path must not be blank." }
             require(sha1.isNotBlank()) { "The SHA-1 must not be blank." }
+            require(sha1git.isNotBlank()) { "The SHA-1-GIT must not be blank." }
         }
     }
 
@@ -70,12 +74,13 @@ data class FileList(
 
         val mergedFiles = (files + other.files).groupBy { it.path }.mapTo(mutableSetOf()) { (path, entries) ->
             val sha1 = entries.mapTo(mutableSetOf()) { it.sha1 }.singleOrNull()
+            val sha1git = entries.mapTo(mutableSetOf()) { it.sha1git }.singleOrNull()
 
-            require(sha1 != null) {
+            require(sha1 != null && sha1git != null) {
                 "Cannot merge FileLists with conflicting checksums for path '$path': ${entries.joinToString()}."
             }
 
-            Entry(path, sha1)
+            Entry(path, sha1, sha1git)
         }
 
         return FileList(provenance, mergedFiles)

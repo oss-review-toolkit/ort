@@ -29,9 +29,9 @@ class FileListTest : WordSpec({
         "sort the files" {
             val fileList = FileList(
                 files = setOf(
-                    FileList.FileEntry("src/test.kt", "sha1"),
-                    FileList.FileEntry("src/main.kt", "sha1"),
-                    FileList.FileEntry("README.md", "sha1")
+                    FileList.FileEntry("src/test.kt", "sha1", "sha1git"),
+                    FileList.FileEntry("src/main.kt", "sha1", "sha1git"),
+                    FileList.FileEntry("README.md", "sha1", "sha1git")
                 ),
                 ignorePatterns = emptySet()
             )
@@ -42,10 +42,13 @@ class FileListTest : WordSpec({
                 files:
                 - path: "README.md"
                   sha1: "sha1"
+                  sha1git: "sha1git"
                 - path: "src/main.kt"
                   sha1: "sha1"
+                  sha1git: "sha1git"
                 - path: "src/test.kt"
                   sha1: "sha1"
+                  sha1git: "sha1git"
             """.trimIndent()
         }
 

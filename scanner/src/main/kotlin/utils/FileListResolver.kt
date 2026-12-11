@@ -19,10 +19,13 @@
 
 package org.ossreviewtoolkit.scanner.utils
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException
 import com.fasterxml.jackson.module.kotlin.readValue
 
 import java.io.ByteArrayInputStream
 import java.io.File
+
+import org.apache.logging.log4j.kotlin.logger
 
 import org.ossreviewtoolkit.model.HashAlgorithm
 import org.ossreviewtoolkit.model.KnownProvenance
@@ -80,7 +83,17 @@ private suspend fun ProvenanceFileStorage.putFileList(provenance: KnownProvenanc
 private suspend fun ProvenanceFileStorage.getFileList(provenance: KnownProvenance): FileList? {
     if (!hasData(provenance)) return null
     val data = getData(provenance) ?: return null
-    return data.use { yamlMapper.readValue<FileList>(it) }
+
+    return data.use {
+        try {
+            yamlMapper.readValue<FileList>(it)
+        } catch (e: MismatchedInputException) {
+            // Treat file lists stored in an outdated format, e.g. lacking SHA-1-GIT checksums, as not available.
+            logger.info { "Ignoring outdated file list for '$provenance': ${e.originalMessage}" }
+
+            null
+        }
+    }
 }
 
 private val IGNORED_DIRECTORY_MATCHER by lazy {
@@ -93,7 +106,11 @@ private fun createFileList(dir: File): FileList {
     }.filter {
         it.isFile && !it.isSymbolicLink
     }.mapTo(mutableSetOf()) {
-        FileEntry(path = it.relativeTo(dir).invariantSeparatorsPath, sha1 = HashAlgorithm.SHA1.calculate(it))
+        FileEntry(
+            path = it.relativeTo(dir).invariantSeparatorsPath,
+            sha1 = HashAlgorithm.SHA1.calculate(it),
+            sha1git = HashAlgorithm.SHA1GIT.calculate(it)
+        )
     }
 
     return FileList(ignorePatterns = IGNORED_DIRECTORY_MATCHER.patterns.toSet(), files = files)

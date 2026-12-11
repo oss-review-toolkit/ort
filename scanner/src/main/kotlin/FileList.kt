@@ -43,7 +43,8 @@ data class FileList(
 ) {
     data class FileEntry(
         val path: String,
-        val sha1: String
+        val sha1: String,
+        val sha1git: String
     )
 
     init {

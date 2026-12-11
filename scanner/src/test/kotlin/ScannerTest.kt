@@ -1171,11 +1171,13 @@ class ScannerTest : WordSpec({
                         files = setOf(
                             FileList.Entry(
                                 path = "file1.txt",
-                                sha1 = "1111111111111111111111111111111111111111"
+                                sha1 = "1111111111111111111111111111111111111111",
+                                sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             ),
                             FileList.Entry(
                                 path = "file2.txt",
-                                sha1 = "2222222222222222222222222222222222222222"
+                                sha1 = "2222222222222222222222222222222222222222",
+                                sha1git = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                             )
                         )
                     )

@@ -336,16 +336,22 @@ scanner:
     files:
     - path: "LICENSE-junit.txt"
       sha1: "1dc94a80dbba8262f732e0b0d7235149861a1b57"
+      sha1git: "b5b2b1d5459a9c9cd91ac1d36c64fc8ee9e0be8e"
     - path: "epl-v10.html"
       sha1: "49f3f46520878abad864392fddf0da834c041bf8"
+      sha1git: "51232064a6e5e527fd02fdbf88c7c107da7a2b44"
     - path: "pom.xml"
       sha1: "442292b8a7efeabbe4cc176709b833b1792140ec"
+      sha1git: "af1f028b60eecc48b671ac59443ae29997316004"
     - path: "src/site/fml/faq.fml"
       sha1: "220d7662a1fd7597e320e6e61589127349f9e5b0"
+      sha1git: "875135a9de2b06f9299336b5c1495314fceb0c9a"
     - path: "src/site/resources/css/hopscotch-0.1.2.min.css"
       sha1: "ac230b8be930f5ee9b30a59562eda4cd27452b7e"
+      sha1git: "c61396279b1216a38fba28faab368923a8dc3967"
     - path: "src/site/resources/scripts/hopscotch-0.1.2.min.js"
       sha1: "8d68f8ccf1ae22b306e7cc0890df978e6c8a9abb"
+      sha1git: "8a488ac51140f444a6763a63c299df27b831fd81"
   - provenance:
       vcs_info:
         type: "Git"
@@ -356,8 +362,10 @@ scanner:
     files:
     - path: "LICENSE.md"
       sha1: "4a8486805915245bbbe2e3c8c1a9d680c6843a82"
+      sha1git: "f0c4298632f957385e61afc91647f6faeb78e804"
     - path: "pom.xml"
       sha1: "442292b8a7efeabbe4cc176709b833b1792140ec"
+      sha1git: "af1f028b60eecc48b671ac59443ae29997316004"
 advisor:
   start_time: "2021-04-29T14:54:16.562951Z"
   end_time: "2021-04-29T14:54:18.969210Z"

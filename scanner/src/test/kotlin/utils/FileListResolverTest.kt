@@ -72,8 +72,51 @@ class FileListResolverTest : WordSpec({
             )
 
             fileList.files should containExactlyInAnyOrder(
-                FileList.FileEntry("LICENSE", "356a192b7913b04c54574d18c28d46e6395428ab"),
-                FileList.FileEntry("src/cli/main.cpp", "da4b9237bacccdf19c0760cab7aec4a8359010b0")
+                FileList.FileEntry(
+                    path = "LICENSE",
+                    sha1 = "356a192b7913b04c54574d18c28d46e6395428ab",
+                    sha1git = "56a6051ca2b02b04ef92d5150c9ef600403cb1de"
+                ),
+                FileList.FileEntry(
+                    path = "src/cli/main.cpp",
+                    sha1 = "da4b9237bacccdf19c0760cab7aec4a8359010b0",
+                    sha1git = "d8263ee9860594d2806b0dfd1bfd17528b0ba2a4"
+                )
+            )
+        }
+
+        "re-create a stored file list without SHA-1-GIT checksums" {
+            val storage = FileProvenanceFileStorage(storage = LocalFileStorage(tempdir()), filename = "bytes")
+            val provenance = ArtifactProvenance(sourceArtifact = RemoteArtifact.EMPTY)
+            val oldFileList = """
+                ignore_patterns: []
+                files:
+                - path: "LICENSE"
+                  sha1: "356a192b7913b04c54574d18c28d46e6395428ab"
+            """.trimIndent().toByteArray()
+
+            storage.putData(provenance, oldFileList.inputStream(), oldFileList.size.toLong())
+
+            val resolver = FileListResolver(
+                storage = storage,
+                provenanceDownloader = { createTempDirWithFiles(".git/index", "LICENSE") }
+            )
+
+            val cachedResolver = FileListResolver(
+                storage = storage,
+                provenanceDownloader = { error("The upgraded file list should be reused without downloading.") }
+            )
+
+            val fileList = resolver.resolve(provenance)
+
+            cachedResolver.resolve(provenance).files should containExactlyInAnyOrder(fileList.files)
+
+            fileList.files should containExactlyInAnyOrder(
+                FileList.FileEntry(
+                    path = "LICENSE",
+                    sha1 = "356a192b7913b04c54574d18c28d46e6395428ab",
+                    sha1git = "56a6051ca2b02b04ef92d5150c9ef600403cb1de"
+                )
             )
         }
 
@@ -131,8 +174,16 @@ class FileListResolverTest : WordSpec({
                 )
 
                 files should containExactlyInAnyOrder(
-                    FileList.FileEntry("LICENSE", "356a192b7913b04c54574d18c28d46e6395428ab"),
-                    FileList.FileEntry("src/cli/main.cpp", "da4b9237bacccdf19c0760cab7aec4a8359010b0")
+                    FileList.FileEntry(
+                        path = "LICENSE",
+                        sha1 = "356a192b7913b04c54574d18c28d46e6395428ab",
+                        sha1git = "56a6051ca2b02b04ef92d5150c9ef600403cb1de"
+                    ),
+                    FileList.FileEntry(
+                        path = "src/cli/main.cpp",
+                        sha1 = "da4b9237bacccdf19c0760cab7aec4a8359010b0",
+                        sha1git = "d8263ee9860594d2806b0dfd1bfd17528b0ba2a4"
+                    )
                 )
             }
         }

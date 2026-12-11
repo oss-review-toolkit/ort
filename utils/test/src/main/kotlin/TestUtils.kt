@@ -176,7 +176,11 @@ fun scannerRunOf(vararg pkgScanResults: Pair<Identifier, List<ScanResult>>): Sca
         FileList(
             provenance = provenance,
             files = paths.mapTo(mutableSetOf()) {
-                FileList.Entry(path = it, sha1 = HashAlgorithm.SHA1.calculate(it.encodeToByteArray()))
+                FileList.Entry(
+                    path = it,
+                    sha1 = HashAlgorithm.SHA1.calculate(it.encodeToByteArray()),
+                    sha1git = HashAlgorithm.SHA1GIT.calculate(it.encodeToByteArray())
+                )
             }
         )
     }

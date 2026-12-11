@@ -711,12 +711,16 @@ scanner:
     files:
     - path: "project/file.java"
       sha1: "6cc74f4207b821c70b74b14abe774dcda5d2a9b2"
+      sha1git: "e9a3084c209bbf44d6e6c1dc5e4b389f40373700"
     - path: "project/file.kt"
       sha1: "63db5ac00c29f8ee2085e1a24686171bb8a206b8"
+      sha1git: "6c03f9b0e347bee67e92e1cbe3c1008ff5a8a93f"
     - path: "project/file1.java"
       sha1: "bb833fb533893ed2d12ce9e96a7f8285a542159e"
+      sha1git: "766570a47d949599088a3ea80829c2795c3edec9"
     - path: "project/file2.java"
       sha1: "bc38db3681c82d12994a9e1e8e90c58d2fb35e76"
+      sha1git: "a1cca97791119a9c1993ad6a5518e83e85f42a0f"
   - provenance:
       vcs_info:
         type: "Git"
@@ -727,8 +731,10 @@ scanner:
     files:
     - path: "analyzer/src/funTest/assets/projects/synthetic/gradle/lib/build.gradle"
       sha1: "8fd2d8bd263e5990aebb7994502b6a435ae255a2"
+      sha1git: "b05165a16deeb24e289fa7d5dd1fb6302b7ae820"
     - path: "analyzer/src/funTest/assets/projects/synthetic/gradle/lib/src/code.cpp"
       sha1: "dffa81d449bc8acef4ea7be963171834057cefe3"
+      sha1git: "8995ec3f1875510e4a515b061d9dbaae2d7ef047"
   - provenance:
       source_artifact:
         url: "https://repo.maven.apache.org/maven2/com/h2database/h2/1.4.200/h2-1.4.200-sources.jar"
