@@ -127,6 +127,35 @@ class ProvenanceBasedFileStorage(private val backend: FileStorage) : ProvenanceB
 
         return false
     }
+
+    override suspend fun delete(provenance: KnownProvenance): Boolean {
+        requireEmptyVcsPath(provenance)
+
+        val path = storagePath(provenance)
+
+        runCatching {
+            // Check existence first, as backends' delete() results do not distinguish missing files from failures.
+            if (!backend.exists(path)) return false
+
+            if (!backend.delete(path)) {
+                throw ScanStorageException("Could not delete scan results for '$provenance' at path '$path'.")
+            }
+        }.onFailure {
+            when (it) {
+                is CancellationException -> throw it
+
+                is IllegalArgumentException, is IOException -> {
+                    it.showStackTrace()
+
+                    throw ScanStorageException(it)
+                }
+
+                else -> throw it
+            }
+        }
+
+        return true
+    }
 }
 
 private fun storagePath(provenance: KnownProvenance) =

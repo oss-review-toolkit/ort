@@ -58,6 +58,16 @@ class S3FileStorageFunTest : WordSpec() {
                     exchange.sendResponseHeaders(status, -1)
                 }
 
+                "DELETE" -> {
+                    val status = if (exchange.requestURI.path.endsWith("/forbidden")) {
+                        HttpURLConnection.HTTP_FORBIDDEN
+                    } else {
+                        HttpURLConnection.HTTP_NO_CONTENT
+                    }
+
+                    exchange.sendResponseHeaders(status, -1)
+                }
+
                 "PUT" -> {
                     val key = exchange.requestURI.toString().removePrefix("/$bucket/")
                     requests[key] = exchange.requestBody.reader().use { it.readText() }.split('\n')[1].trimEnd()
@@ -124,6 +134,18 @@ class S3FileStorageFunTest : WordSpec() {
             "fail if the existence cannot be determined" {
                 shouldThrow<IOException> {
                     storage.exists("forbidden")
+                }
+            }
+        }
+
+        "Deleting a file" should {
+            "succeed if the deletion is permitted" {
+                storage.delete("target/file") shouldBe true
+            }
+
+            "fail if the deletion is not permitted" {
+                shouldThrow<IOException> {
+                    storage.delete("forbidden")
                 }
             }
         }

@@ -205,6 +205,8 @@ class ScannerTest : WordSpec({
                     storedScanResults.add(scanResult)
                     return true
                 }
+
+                override suspend fun delete(provenance: KnownProvenance) = false
             }
 
             val scanner = createScanner(
@@ -292,6 +294,8 @@ class ScannerTest : WordSpec({
                     storedScanResults.add(scanResult.provenance to scanResult.scanner)
                     return true
                 }
+
+                override suspend fun delete(provenance: KnownProvenance) = false
             }
 
             val scanner = createScanner(

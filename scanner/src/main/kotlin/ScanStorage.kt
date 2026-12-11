@@ -94,6 +94,16 @@ interface ProvenanceBasedScanStorageWriter : ScanStorageWriter {
      * * The provenance of the [scanResult] is a [RepositoryProvenance] with a non-empty VCS path.
      */
     suspend fun write(scanResult: ScanResult): Boolean
+
+    /**
+     * Delete all [ScanResult]s stored for the given [provenance], regardless of the scanner that created them. Return
+     * true if any results were deleted, or false if no results were stored for the [provenance].
+     *
+     * A [ScanStorageException] is thrown if:
+     * * An error occurs while deleting from the storage.
+     * * The [provenance] is a [RepositoryProvenance] with a non-empty VCS path.
+     */
+    suspend fun delete(provenance: KnownProvenance): Boolean
 }
 
 /**

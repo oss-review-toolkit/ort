@@ -177,7 +177,10 @@ class S3FileStorage(
                 .bucket(bucketName)
                 .build()
 
-            val response = s3Client.deleteObject(request)
-            response.sdkHttpResponse().isSuccessful
+            try {
+                s3Client.deleteObject(request).sdkHttpResponse().isSuccessful
+            } catch (e: SdkException) {
+                throw IOException("Unable to delete '$path' from S3 bucket '$bucketName'.", e)
+            }
         }
 }
