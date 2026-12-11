@@ -53,7 +53,7 @@ internal class LicenseChoicesFilter {
  */
 @Suppress("EqualsOrHashCode", "EqualsWithHashCodeExist")
 internal class PackageLinkageValueFilter {
-    override fun equals(other: Any?) = other == PackageLinkage.DYNAMIC
+    override fun equals(other: Any?) = other === PackageLinkage.DYNAMIC
 }
 
 @Suppress("EqualsOrHashCode", "EqualsWithHashCodeExist") // The class is not supposed to be used with hashing.
