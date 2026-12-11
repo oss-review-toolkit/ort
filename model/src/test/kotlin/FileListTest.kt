@@ -29,15 +29,27 @@ import org.ossreviewtoolkit.model.FileList.Entry
 class FileListTest : WordSpec({
     "plus()" should {
         "merge entries for the same path with equal checksums" {
-            val fileList = FileList(PROVENANCE, setOf(Entry("a", SHA1_A), Entry("b", SHA1_B)))
-            val other = FileList(PROVENANCE, setOf(Entry("a", SHA1_A)))
+            val fileList = FileList(PROVENANCE, setOf(Entry("a", SHA1_A, SHA1GIT_A), Entry("b", SHA1_B, SHA1GIT_B)))
+            val other = FileList(PROVENANCE, setOf(Entry("a", SHA1_A, SHA1GIT_A)))
 
-            (fileList + other).files should containExactlyInAnyOrder(Entry("a", SHA1_A), Entry("b", SHA1_B))
+            (fileList + other).files should containExactlyInAnyOrder(
+                Entry("a", SHA1_A, SHA1GIT_A),
+                Entry("b", SHA1_B, SHA1GIT_B)
+            )
         }
 
         "fail for conflicting SHA-1 checksums" {
-            val fileList = FileList(PROVENANCE, setOf(Entry("a", SHA1_A)))
-            val other = FileList(PROVENANCE, setOf(Entry("a", SHA1_B)))
+            val fileList = FileList(PROVENANCE, setOf(Entry("a", SHA1_A, SHA1GIT_A)))
+            val other = FileList(PROVENANCE, setOf(Entry("a", SHA1_B, SHA1GIT_A)))
+
+            shouldThrow<IllegalArgumentException> {
+                fileList + other
+            }
+        }
+
+        "fail for conflicting SHA-1-GIT checksums" {
+            val fileList = FileList(PROVENANCE, setOf(Entry("a", SHA1_A, SHA1GIT_A)))
+            val other = FileList(PROVENANCE, setOf(Entry("a", SHA1_A, SHA1GIT_B)))
 
             shouldThrow<IllegalArgumentException> {
                 fileList + other
@@ -50,3 +62,5 @@ private val PROVENANCE = ArtifactProvenance(RemoteArtifact.EMPTY)
 
 private const val SHA1_A = "1111111111111111111111111111111111111111"
 private const val SHA1_B = "2222222222222222222222222222222222222222"
+private const val SHA1GIT_A = "3333333333333333333333333333333333333333"
+private const val SHA1GIT_B = "4444444444444444444444444444444444444444"

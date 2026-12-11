@@ -252,10 +252,13 @@ scanner:
     files:
     - path: "LICENSE"
       sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+      sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
     - path: "README"
       sha1: "ae8044f7fce7ee914a853c30c3085895e9be8b9c"
+      sha1git: "d1c97d509be8a3ed4ae8bc64e67019e4e49a6329"
     - path: "pkg-s1/pkg-s1.txt"
       sha1: "e5fb17f8f4f4ef0748bb5ba137fd0e091dd5a1f6"
+      sha1git: "c329ef6d12d2a701a57fedeab0437884fe0d8de2"
   - provenance:
       vcs_info:
         type: "Git"
@@ -266,8 +269,10 @@ scanner:
     files:
     - path: "pkg1/pkg1.txt"
       sha1: "22eb73bd30d47540a4e05781f0f6e07640857cae"
+      sha1git: "d2a45fad298e186142ee670cc6f378242ee789af"
     - path: "pkg3/pkg3.txt"
       sha1: "859d66be2d153968cdaa8ec7265270c241eea024"
+      sha1git: "11e6cdeffeb2c8ad7cb29a5fd6062390608ca13d"
 advisor: null
 evaluator: null
 resolved_configuration: {}

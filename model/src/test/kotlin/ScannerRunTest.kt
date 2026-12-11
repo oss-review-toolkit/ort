@@ -164,7 +164,8 @@ class ScannerRunTest : WordSpec({
                             files = setOf(
                                 Entry(
                                     path = "vcs/path/file1.txt",
-                                    sha1 = "1111111111111111111111111111111111111111"
+                                    sha1 = "1111111111111111111111111111111111111111",
+                                    sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                                 )
                             )
                         ),
@@ -173,7 +174,8 @@ class ScannerRunTest : WordSpec({
                             files = setOf(
                                 Entry(
                                     path = "some/dir/file2.txt",
-                                    sha1 = "2222222222222222222222222222222222222222"
+                                    sha1 = "2222222222222222222222222222222222222222",
+                                    sha1git = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                                 )
                             )
                         )
@@ -218,15 +220,18 @@ class ScannerRunTest : WordSpec({
                         files = setOf(
                             Entry(
                                 path = "vcs/path/file1.txt",
-                                sha1 = "1111111111111111111111111111111111111111"
+                                sha1 = "1111111111111111111111111111111111111111",
+                                sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                             ),
                             Entry(
                                 path = "other/path/file2.txt",
-                                sha1 = "2222222222222222222222222222222222222222"
+                                sha1 = "2222222222222222222222222222222222222222",
+                                sha1git = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                             ),
                             Entry(
                                 path = "file3.txt",
-                                sha1 = "3333333333333333333333333333333333333333"
+                                sha1 = "3333333333333333333333333333333333333333",
+                                sha1git = "cccccccccccccccccccccccccccccccccccccccc"
                             )
                         )
                     ),
@@ -238,7 +243,8 @@ class ScannerRunTest : WordSpec({
                         files = setOf(
                             Entry(
                                 path = "some/dir/file4.txt",
-                                sha1 = "4444444444444444444444444444444444444444"
+                                sha1 = "4444444444444444444444444444444444444444",
+                                sha1git = "dddddddddddddddddddddddddddddddddddddddd"
                             )
                         )
                     )
@@ -247,8 +253,16 @@ class ScannerRunTest : WordSpec({
 
             run.getFileList(id) shouldNotBeNull {
                 files should containExactlyInAnyOrder(
-                    Entry("vcs/path/file1.txt", "1111111111111111111111111111111111111111"),
-                    Entry("vcs/path/sub/repository/some/dir/file4.txt", "4444444444444444444444444444444444444444")
+                    Entry(
+                        path = "vcs/path/file1.txt",
+                        sha1 = "1111111111111111111111111111111111111111",
+                        sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    ),
+                    Entry(
+                        path = "vcs/path/sub/repository/some/dir/file4.txt",
+                        sha1 = "4444444444444444444444444444444444444444",
+                        sha1git = "dddddddddddddddddddddddddddddddddddddddd"
+                    )
                 )
             }
         }
@@ -477,7 +491,8 @@ class ScannerRunTest : WordSpec({
                 files = setOf(
                     Entry(
                         path = "vcs/path/file1.txt",
-                        sha1 = "1111111111111111111111111111111111111111"
+                        sha1 = "1111111111111111111111111111111111111111",
+                        sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                     )
                 )
             )
@@ -486,7 +501,8 @@ class ScannerRunTest : WordSpec({
                 files = setOf(
                     Entry(
                         path = "some/dir/file2.txt",
-                        sha1 = "2222222222222222222222222222222222222222"
+                        sha1 = "2222222222222222222222222222222222222222",
+                        sha1git = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                     )
                 )
             )
@@ -495,7 +511,8 @@ class ScannerRunTest : WordSpec({
                 files = setOf(
                     Entry(
                         path = "some/dir/file3.txt",
-                        sha1 = "3333333333333333333333333333333333333333"
+                        sha1 = "3333333333333333333333333333333333333333",
+                        sha1git = "cccccccccccccccccccccccccccccccccccccccc"
                     )
                 )
             )
@@ -515,14 +532,26 @@ class ScannerRunTest : WordSpec({
                 FileList(
                     provenance = provenance1,
                     files = setOf(
-                        Entry("vcs/path/file1.txt", "1111111111111111111111111111111111111111"),
-                        Entry("some/dir/file3.txt", "3333333333333333333333333333333333333333")
+                        Entry(
+                            path = "vcs/path/file1.txt",
+                            sha1 = "1111111111111111111111111111111111111111",
+                            sha1git = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        ),
+                        Entry(
+                            path = "some/dir/file3.txt",
+                            sha1 = "3333333333333333333333333333333333333333",
+                            sha1git = "cccccccccccccccccccccccccccccccccccccccc"
+                        )
                     )
                 ),
                 FileList(
                     provenance = provenance2,
                     files = setOf(
-                        Entry("some/dir/file2.txt", "2222222222222222222222222222222222222222")
+                        Entry(
+                            path = "some/dir/file2.txt",
+                            sha1 = "2222222222222222222222222222222222222222",
+                            sha1git = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                        )
                     )
                 )
             )
