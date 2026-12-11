@@ -58,17 +58,26 @@ data class FileList(
     }
 
     /**
-     * Merge this [FileList] with the given [other] [FileList].
+     * Merge this [FileList] with the given [other] [FileList]. Entries with the same path are merged into one.
      *
-     * Both [FileList]s must have the same [provenance], otherwise an [IllegalArgumentException] is thrown.
+     * Both [FileList]s must have the same [provenance], and entries with the same path must not have conflicting
+     * checksums, otherwise an [IllegalArgumentException] is thrown.
      */
-    operator fun plus(other: FileList) =
-        FileList(
-            provenance = provenance.also {
-                require(it == other.provenance) {
-                    "Cannot merge FileLists with different provenance: $it != ${other.provenance}."
-                }
-            },
-            files = files + other.files
-        )
+    operator fun plus(other: FileList): FileList {
+        require(provenance == other.provenance) {
+            "Cannot merge FileLists with different provenance: $provenance != ${other.provenance}."
+        }
+
+        val mergedFiles = (files + other.files).groupBy { it.path }.mapTo(mutableSetOf()) { (path, entries) ->
+            val sha1 = entries.mapTo(mutableSetOf()) { it.sha1 }.singleOrNull()
+
+            require(sha1 != null) {
+                "Cannot merge FileLists with conflicting checksums for path '$path': ${entries.joinToString()}."
+            }
+
+            Entry(path, sha1)
+        }
+
+        return FileList(provenance, mergedFiles)
+    }
 }

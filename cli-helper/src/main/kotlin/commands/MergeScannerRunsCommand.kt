@@ -154,17 +154,9 @@ private fun mergeFileListsWithSameProvenance(fileLists: Collection<FileList>): F
     // long as there are no conflicting file lists, to tolerate differing sets of corresponding VCS paths in the two
     // input files. This can happen in case packages have been skipped differently, in the scans contained in the input
     // files.
-    val provenance = fileLists.map { it.provenance }.distinct().single()
-
-    val filesByPath = fileLists.flatMap { it.files }.groupBy { it.path }.mapValues { it.value.distinct() }
-    val pathForConflicts = filesByPath.filter { it.value.size > 1 }.keys
-
-    return if (pathForConflicts.isNotEmpty()) {
+    return try {
+        fileLists.reduce(FileList::plus)
+    } catch (_: IllegalArgumentException) {
         null
-    } else {
-        FileList(
-            provenance = provenance,
-            files = filesByPath.values.mapTo(mutableSetOf()) { it.single() }
-        )
     }
 }
