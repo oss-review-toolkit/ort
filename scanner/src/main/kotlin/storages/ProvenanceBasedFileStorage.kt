@@ -128,7 +128,7 @@ class ProvenanceBasedFileStorage(private val backend: FileStorage) : ProvenanceB
         return false
     }
 
-    override suspend fun delete(provenance: KnownProvenance): Boolean {
+    override suspend fun delete(provenance: KnownProvenance, scannerMatcher: ScannerMatcher?): Boolean {
         requireEmptyVcsPath(provenance)
 
         val path = storagePath(provenance)
@@ -137,8 +137,24 @@ class ProvenanceBasedFileStorage(private val backend: FileStorage) : ProvenanceB
             // Check existence first, as backends' delete() results do not distinguish missing files from failures.
             if (!backend.exists(path)) return false
 
-            if (!backend.delete(path)) {
-                throw ScanStorageException("Could not delete scan results for '$provenance' at path '$path'.")
+            val remainingScanResults = if (scannerMatcher != null) {
+                // Do not use read() here, as it does not propagate errors.
+                val scanResults = backend.read(path).use { yamlMapper.readValue<List<ScanResult>>(it) }
+
+                scanResults.filterNot { scannerMatcher.matches(it.scanner) }.also {
+                    if (it.size == scanResults.size) return false
+                }
+            } else {
+                emptyList()
+            }
+
+            if (remainingScanResults.isEmpty()) {
+                if (!backend.delete(path)) {
+                    throw ScanStorageException("Could not delete scan results for '$provenance' at path '$path'.")
+                }
+            } else {
+                // Like write(), this read-modify-write is not atomic and may race with concurrent writes.
+                backend.write(path, ByteArrayInputStream(yamlMapper.writeValueAsBytes(remainingScanResults)))
             }
         }.onFailure {
             when (it) {
