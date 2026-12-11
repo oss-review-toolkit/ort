@@ -19,6 +19,7 @@
 
 package org.ossreviewtoolkit.scanner
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import com.fasterxml.jackson.databind.util.StdConverter
 
@@ -43,7 +44,11 @@ data class FileList(
 ) {
     data class FileEntry(
         val path: String,
-        val sha1: String
+        val sha1: String,
+
+        /** The SHA-1-GIT checksum, or null for file lists stored by older ORT versions. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        val sha1git: String? = null
     )
 
     init {

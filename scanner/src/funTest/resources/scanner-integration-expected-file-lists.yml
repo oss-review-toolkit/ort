@@ -10,30 +10,43 @@ Dummy::pkg0:1.0.0:
   files:
   - path: ".gitmodules"
     sha1: "d7f070ddbe0b6dd8a173714d565a1240dd96eacd"
+    sha1git: "a514adcfc8ca80b2bd11fee8a20bedf3a4bd0223"
   - path: "LICENSE"
     sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+    sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
   - path: "README"
     sha1: "82cfc115138054ce5b5e6839f38687c9d7186710"
+    sha1git: "d047488e96e66ea74bcb6c73394b20cfdcb1efe3"
   - path: "pkg1/pkg1.txt"
     sha1: "22eb73bd30d47540a4e05781f0f6e07640857cae"
+    sha1git: "d2a45fad298e186142ee670cc6f378242ee789af"
   - path: "pkg2/pkg2.txt"
     sha1: "cc8f97cebe1dc0ed889a31f504bcf491d5241aaa"
+    sha1git: "5e5f350033b5a7822291d980529b2fbbe531c217"
   - path: "pkg3/pkg3.txt"
     sha1: "859d66be2d153968cdaa8ec7265270c241eea024"
+    sha1git: "11e6cdeffeb2c8ad7cb29a5fd6062390608ca13d"
   - path: "pkg3/subrepo/LICENSE"
     sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+    sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
   - path: "pkg3/subrepo/README"
     sha1: "ae8044f7fce7ee914a853c30c3085895e9be8b9c"
+    sha1git: "d1c97d509be8a3ed4ae8bc64e67019e4e49a6329"
   - path: "pkg3/subrepo/pkg-s1/pkg-s1.txt"
     sha1: "e5fb17f8f4f4ef0748bb5ba137fd0e091dd5a1f6"
+    sha1git: "c329ef6d12d2a701a57fedeab0437884fe0d8de2"
   - path: "pkg4/pkg4.txt"
     sha1: "3cba29011be2b9d59f6204d6fa0a386b1b2dbd90"
+    sha1git: "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
   - path: "pkg4/subrepo/LICENSE"
     sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+    sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
   - path: "pkg4/subrepo/README"
     sha1: "ae8044f7fce7ee914a853c30c3085895e9be8b9c"
+    sha1git: "d1c97d509be8a3ed4ae8bc64e67019e4e49a6329"
   - path: "pkg4/subrepo/pkg-s2/pkg-s2.txt"
     sha1: "37996d13eceb6b29db43a381ce8df375b5eee8e9"
+    sha1git: "cc2ca936fe2a35ed99b25471b67564b5c96bfb0c"
 Dummy::pkg1:1.0.0:
   provenance:
     vcs_info:
@@ -45,6 +58,7 @@ Dummy::pkg1:1.0.0:
   files:
   - path: "pkg1/pkg1.txt"
     sha1: "22eb73bd30d47540a4e05781f0f6e07640857cae"
+    sha1git: "d2a45fad298e186142ee670cc6f378242ee789af"
 Dummy::pkg2:1.0.0:
   provenance:
     vcs_info:
@@ -56,6 +70,7 @@ Dummy::pkg2:1.0.0:
   files:
   - path: "pkg2/pkg2.txt"
     sha1: "cc8f97cebe1dc0ed889a31f504bcf491d5241aaa"
+    sha1git: "5e5f350033b5a7822291d980529b2fbbe531c217"
 Dummy::pkg3:1.0.0:
   provenance:
     vcs_info:
@@ -67,12 +82,16 @@ Dummy::pkg3:1.0.0:
   files:
   - path: "pkg3/pkg3.txt"
     sha1: "859d66be2d153968cdaa8ec7265270c241eea024"
+    sha1git: "11e6cdeffeb2c8ad7cb29a5fd6062390608ca13d"
   - path: "pkg3/subrepo/LICENSE"
     sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+    sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
   - path: "pkg3/subrepo/README"
     sha1: "ae8044f7fce7ee914a853c30c3085895e9be8b9c"
+    sha1git: "d1c97d509be8a3ed4ae8bc64e67019e4e49a6329"
   - path: "pkg3/subrepo/pkg-s1/pkg-s1.txt"
     sha1: "e5fb17f8f4f4ef0748bb5ba137fd0e091dd5a1f6"
+    sha1git: "c329ef6d12d2a701a57fedeab0437884fe0d8de2"
 Dummy::pkg4:1.0.0:
   provenance:
     vcs_info:
@@ -84,9 +103,13 @@ Dummy::pkg4:1.0.0:
   files:
   - path: "pkg4/pkg4.txt"
     sha1: "3cba29011be2b9d59f6204d6fa0a386b1b2dbd90"
+    sha1git: "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
   - path: "pkg4/subrepo/LICENSE"
     sha1: "7df059597099bb7dcf25d2a9aedfaf4465f72d8d"
+    sha1git: "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
   - path: "pkg4/subrepo/README"
     sha1: "ae8044f7fce7ee914a853c30c3085895e9be8b9c"
+    sha1git: "d1c97d509be8a3ed4ae8bc64e67019e4e49a6329"
   - path: "pkg4/subrepo/pkg-s2/pkg-s2.txt"
     sha1: "37996d13eceb6b29db43a381ce8df375b5eee8e9"
+    sha1git: "cc2ca936fe2a35ed99b25471b67564b5c96bfb0c"

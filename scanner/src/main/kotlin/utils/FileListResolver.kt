@@ -46,11 +46,16 @@ class FileListResolver(
     private val provenanceDownloader: ProvenanceDownloader
 ) {
     /**
-     * Get the [FileList] associated with the provided [provenance]. If it is not available in the [storage], download
-     * the provenance and create the [FileList] from it.
+     * Get the [FileList] associated with the provided [provenance]. If it is not available in the [storage], or was
+     * stored by an older ORT version without SHA-1-GIT checksums, download the provenance and create the [FileList]
+     * from it.
      */
     suspend fun resolve(provenance: KnownProvenance): FileList {
-        storage.getFileList(provenance)?.let { return it }
+        storage.getFileList(provenance)?.takeIf { fileList ->
+            fileList.files.all { it.sha1git != null }
+        }?.let {
+            return it
+        }
 
         val dir = provenanceDownloader.download(provenance)
 
@@ -93,7 +98,11 @@ private fun createFileList(dir: File): FileList {
     }.filter {
         it.isFile && !it.isSymbolicLink
     }.mapTo(mutableSetOf()) {
-        FileEntry(path = it.relativeTo(dir).invariantSeparatorsPath, sha1 = HashAlgorithm.SHA1.calculate(it))
+        FileEntry(
+            path = it.relativeTo(dir).invariantSeparatorsPath,
+            sha1 = HashAlgorithm.SHA1.calculate(it),
+            sha1git = HashAlgorithm.SHA1GIT.calculate(it)
+        )
     }
 
     return FileList(ignorePatterns = IGNORED_DIRECTORY_MATCHER.patterns.toSet(), files = files)
