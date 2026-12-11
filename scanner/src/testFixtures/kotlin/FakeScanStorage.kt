@@ -49,4 +49,6 @@ class FakePackageBasedStorageWriter : PackageBasedScanStorageWriter {
 
 class FakeProvenanceBasedStorageWriter : ProvenanceBasedScanStorageWriter {
     override suspend fun write(scanResult: ScanResult) = true
+
+    override suspend fun delete(provenance: KnownProvenance) = false
 }

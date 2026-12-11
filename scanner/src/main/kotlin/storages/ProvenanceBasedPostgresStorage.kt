@@ -33,6 +33,7 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils.withDataBaseLock
 import org.jetbrains.exposed.v1.jdbc.andWhere
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertIgnoreAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 
@@ -122,8 +123,6 @@ class ProvenanceBasedPostgresStorage(
         } catch (e: SQLException) {
             e.showStackTrace()
 
-            logger.error { "Could not read scan results: ${e.collectMessages()}" }
-
             throw ScanStorageException(e)
         }
     }
@@ -180,6 +179,37 @@ class ProvenanceBasedPostgresStorage(
         }
 
         return rowId != null
+    }
+
+    override suspend fun delete(provenance: KnownProvenance): Boolean {
+        requireEmptyVcsPath(provenance)
+
+        val deletedRows = try {
+            database.suspendTransaction {
+                table.deleteWhere {
+                    when (provenance) {
+                        is ArtifactProvenance -> {
+                            table.artifactUrl eq provenance.sourceArtifact.url and
+                                (table.artifactHash eq provenance.sourceArtifact.hash.value)
+                        }
+
+                        is RepositoryProvenance -> {
+                            table.vcsType eq provenance.vcsInfo.type.toString() and
+                                (table.vcsUrl eq provenance.vcsInfo.url) and
+                                (table.vcsRevision eq provenance.resolvedRevision)
+                        }
+                    }
+                }
+            }
+        } catch (e: SQLException) {
+            e.showStackTrace()
+
+            logger.error { "Could not delete scan results: ${e.collectMessages()}" }
+
+            throw ScanStorageException(e)
+        }
+
+        return deletedRows > 0
     }
 }
 

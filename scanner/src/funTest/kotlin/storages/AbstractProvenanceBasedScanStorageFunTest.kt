@@ -109,6 +109,53 @@ abstract class AbstractProvenanceBasedScanStorageFunTest(vararg listeners: TestL
             }
         }
 
+        "Deleting scan results" should {
+            "remove repository results using the resolved revision" {
+                val provenance = createRepositoryProvenance()
+                val otherProvenance = createRepositoryProvenance(resolvedRevision = "another-resolved-revision")
+                val scanResult1 = createScanResult(provenance = provenance)
+                val scanResult2 = createScanResult(
+                    provenance = provenance,
+                    scannerDetails = createScannerDetails(name = "other")
+                )
+                val otherScanResult = createScanResult(provenance = otherProvenance)
+                val requestedProvenance = provenance.copy(vcsInfo = provenance.vcsInfo.copy(revision = "another"))
+
+                storage.write(scanResult1)
+                storage.write(scanResult2)
+                storage.write(otherScanResult)
+
+                storage.delete(requestedProvenance) shouldBe true
+                storage.read(provenance) shouldBe emptyList()
+                storage.read(otherProvenance) should containExactly(otherScanResult)
+            }
+
+            "remove all results for a provenance" {
+                val scanResult1 = createScanResult()
+                val scanResult2 = createScanResult(scannerDetails = createScannerDetails(name = "other"))
+                val otherScanResult = createScanResult(provenance = createRepositoryProvenance())
+                val provenance = scanResult1.provenance as KnownProvenance
+
+                storage.write(scanResult1)
+                storage.write(scanResult2)
+                storage.write(otherScanResult)
+
+                storage.delete(provenance) shouldBe true
+                storage.read(provenance) shouldBe emptyList()
+                storage.read(otherScanResult.provenance as KnownProvenance) should containExactly(otherScanResult)
+            }
+
+            "return false if no results are stored for the provenance" {
+                storage.delete(createScanResult().provenance as KnownProvenance) shouldBe false
+            }
+
+            "fail if the provenance contains a VCS path" {
+                val provenance = createRepositoryProvenance(vcsInfo = VcsInfo.valid().copy(path = "path"))
+
+                shouldThrow<ScanStorageException> { storage.delete(provenance) }
+            }
+        }
+
         "Reading a scan result" should {
             "find all scan results for a provenance" {
                 val scanResult1 = createScanResult()
