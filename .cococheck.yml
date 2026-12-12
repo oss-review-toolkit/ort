@@ -1,0 +1,18 @@
+# CoCoCheck configuration.
+# See: https://cococheck.dev/configuration/
+---
+rules:
+  body_line_length:
+    max_length: 75
+  description_case:
+    case: sentence
+    severity: warning
+  header_length:
+    max_length: 75
+  required_footers:
+    tokens: [Signed-off-by]
+    ignore_authors:
+      # Renovate commits are created without a `Signed-off-by` footer.
+      - '^renovate\[bot\] '
+  scope_case:
+    enabled: false

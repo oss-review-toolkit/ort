@@ -71,15 +71,17 @@ These tools are run as part of the CI pipeline, but it is recommended to run the
 The most important tools are listed below.
 For the full list, see [the GitHub workflow](https://github.com/oss-review-toolkit/ort/blob/main/.github/workflows/static-analysis.yml).
 
-### Commitlint
+### CoCoCheck
 
-[Commitlint](https://commitlint.js.org) is used to ensure that commit messages follow the [Conventional Commits](https://www.conventionalcommits.org) specification.
-It can be executed locally using [`npx`](https://www.npmjs.com/package/npx).
+[CoCoCheck](https://cococheck.dev) is used to ensure that commit messages follow the [Conventional Commits](https://www.conventionalcommits.org) specification.
+It is a single binary that can be [installed](https://cococheck.dev/installation/) and executed locally.
 For example, to check the last two commits, run:
 
 ```shell
-npx commitlint --from=HEAD~2
+cococheck HEAD~2..
 ```
+
+To check each commit message before the commit is created, CoCoCheck can also be set up as a [`commit-msg` hook](https://cococheck.dev/hooks/).
 
 ### Detekt
 

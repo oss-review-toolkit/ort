@@ -12,7 +12,7 @@ env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.logging.stacktrace=all
 
 jobs:
-  commit-lint:
+  cococheck:
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout Repository
@@ -20,9 +20,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check Commit Messages
-        uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
-        with:
-          configFile: .commitlintrc.yml
+        uses: coco-tools/cococheck-action@fa47bca7efb337962d22df256ad8555744118b6b # v1.1.1
   code-base-checks:
     runs-on: ubuntu-26.04
     steps:
