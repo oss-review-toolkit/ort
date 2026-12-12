@@ -10,8 +10,8 @@ scripts/docker_*.sh
 integrations/jenkins/Jenkinsfile
 
 # Ignore miscellaneous top-level configuration files that do not have an impact on ORT's build.
+.cococheck.yml
 .codecov.yml
-.commitlintrc.yml
 .editorconfig
 .mailmap
 .markdownlint-cli2.yaml

@@ -2,7 +2,7 @@
 
 As outlined in the [contributing guidelines], each commit in a pull request should adhere to the following rules:
 
-* The title should follow the [Conventional Commits] specification with the [commitlint configuration].
+* The title should follow the [Conventional Commits] specification with the [CoCoCheck configuration].
 * The description part of the title should start with an uppercase character.
 * The title should not exceed 75 characters in length.
 * Body lines should not exceed 75 characters and must be hard-wrapped with line-end characters.
@@ -18,4 +18,4 @@ As outlined in the [contributing guidelines], each commit in a pull request shou
 
 [contributing guidelines]: https://github.com/oss-review-toolkit/.github/blob/main/CONTRIBUTING.md
 [Conventional Commits]: https://www.conventionalcommits.org/
-[commitlint configuration]: https://github.com/oss-review-toolkit/ort/blob/main/.commitlintrc.yml
+[CoCoCheck configuration]: https://github.com/oss-review-toolkit/ort/blob/main/.cococheck.yml
