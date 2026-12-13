@@ -31,6 +31,8 @@ import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldMatch
 
+import java.time.Instant
+
 import org.ossreviewtoolkit.analyzer.analyze
 import org.ossreviewtoolkit.analyzer.getAnalyzerResult
 import org.ossreviewtoolkit.analyzer.resolveSingleProject
@@ -200,6 +202,14 @@ class SpdxDocumentFileFunTest : WordSpec({
                     packages.map { it.id } should containExactlyInAnyOrder(idZlib, idMyLib, idCurl, idOpenSsl)
                 }
             }
+        }
+
+        "set the publish date of a package from its release date" {
+            val definitionFile = projectDir / "release-date" / "project-xyz.spdx.yml"
+
+            val result = SpdxDocumentFileFactory.create().resolveSingleProject(definitionFile)
+
+            result.packages.shouldBeSingle().publishedAt shouldBe Instant.parse("2017-01-15T00:00:00Z")
         }
 
         "retrieve nested DEPENDS_ON dependencies" {
