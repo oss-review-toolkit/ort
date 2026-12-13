@@ -43,7 +43,7 @@ internal data class HexPackageInfo(
     val owners: List<Owner> = emptyList()
 ) {
     @Serializable
-    data class Release(val version: String)
+    data class Release(val version: String, val insertedAt: String? = null)
 
     @Serializable
     data class Meta(

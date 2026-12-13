@@ -100,6 +100,7 @@ packages:
     hash:
       value: "e108ab9b822e0a64a0cc64eb95e4b5c5cb95f9e1e7b3ec8f2b4f68b3a7d4d9c5"
       algorithm: "SHA-256"
+  published_at: "2024-05-23T18:49:00.138624Z"
   vcs:
     type: "Git"
     url: "https://github.com/gleam-lang/json.git"
@@ -134,6 +135,7 @@ packages:
     hash:
       value: "1fb8454d2991e9b4c0c804544d8a9ad0f6f335a207d3b7a581e123b6e0d7a519"
       algorithm: "SHA-256"
+  published_at: "2023-12-17T18:46:27.028147Z"
   vcs:
     type: "Git"
     url: "https://github.com/gleam-lang/stdlib.git"

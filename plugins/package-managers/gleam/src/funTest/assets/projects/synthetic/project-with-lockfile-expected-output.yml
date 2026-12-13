@@ -115,6 +115,7 @@ packages:
     hash:
       value: "1fb8454d2991e9b4c0c804544d8a9ad0f6f335a207d3b7a581e123b6e0d7a519"
       algorithm: "SHA-256"
+  published_at: "2023-12-17T18:46:27.028147Z"
   vcs:
     type: "Git"
     url: "https://github.com/gleam-lang/stdlib.git"
@@ -149,6 +150,7 @@ packages:
     hash:
       value: "f7a7228925d3ee7d0813c922e062bfd6d7e9310f0bee585d3a42f3307e3cfd13"
       algorithm: "SHA-256"
+  published_at: "2024-06-20T12:02:28.439580Z"
   vcs:
     type: "Git"
     url: "https://github.com/lpil/gleeunit.git"
