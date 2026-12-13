@@ -134,6 +134,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2016-10-29T20:57:26Z"
   vcs:
     type: "Git"
     url: "https://github.com/atomtree/go-spew"
@@ -160,6 +161,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-09-21T18:52:55Z"
   vcs:
     type: "Git"
     url: "https://github.com/fatih/color"
@@ -186,6 +188,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2018-08-27T20:42:32Z"
   vcs:
     type: "Git"
     url: "https://github.com/google/uuid"
@@ -212,6 +215,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2022-06-02T20:00:35Z"
   vcs:
     type: "Git"
     url: "https://github.com/hashicorp/go-secure-stdlib"
@@ -238,6 +242,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-07-15T00:06:16Z"
   vcs:
     type: "Git"
     url: "https://github.com/hashicorp/go-secure-stdlib"
@@ -264,6 +269,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2019-03-08T13:53:01Z"
   vcs:
     type: "Git"
     url: "https://github.com/hashicorp/go-sockaddr"
@@ -290,6 +296,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-11-23T14:52:42Z"
   vcs:
     type: "Git"
     url: "https://github.com/mattn/go-colorable"
@@ -316,6 +323,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-08-29T14:41:14Z"
   vcs:
     type: "Git"
     url: "https://github.com/mattn/go-isatty"
@@ -342,6 +350,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-01-12T04:20:08Z"
   vcs:
     type: "Git"
     url: "https://github.com/mitchellh/mapstructure"
@@ -368,6 +377,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2019-10-24T13:36:33Z"
   vcs:
     type: "Git"
     url: "https://github.com/pborman/uuid"
@@ -394,6 +404,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2016-01-10T10:55:54Z"
   vcs:
     type: "Git"
     url: "https://github.com/pmezard/go-difflib"
@@ -420,6 +431,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2019-01-24T19:22:32Z"
   vcs:
     type: "Git"
     url: "https://github.com/ryanuber/go-glob"
@@ -446,6 +458,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2022-06-06T09:52:45Z"
   vcs:
     type: "Git"
     url: "https://github.com/stretchr/testify"
@@ -472,6 +485,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2022-06-10T22:13:04Z"
   vcs:
     type: "Git"
     url: "https://go.googlesource.com/sys"
@@ -498,6 +512,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2022-05-27T08:35:30Z"
   vcs:
     type: "Git"
     url: "https://gopkg.in/yaml.v3"

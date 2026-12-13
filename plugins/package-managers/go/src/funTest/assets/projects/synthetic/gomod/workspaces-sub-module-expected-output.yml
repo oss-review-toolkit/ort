@@ -73,6 +73,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-09-21T18:52:55Z"
   vcs:
     type: "Git"
     url: "https://github.com/fatih/color"
@@ -99,6 +100,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-11-23T14:52:42Z"
   vcs:
     type: "Git"
     url: "https://github.com/mattn/go-colorable"
@@ -125,6 +127,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2021-08-29T14:41:14Z"
   vcs:
     type: "Git"
     url: "https://github.com/mattn/go-isatty"
@@ -151,6 +154,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2022-06-10T22:13:04Z"
   vcs:
     type: "Git"
     url: "https://go.googlesource.com/sys"
