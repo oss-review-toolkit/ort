@@ -20,6 +20,7 @@
 package org.ossreviewtoolkit.plugins.packagemanagers.gleam
 
 import java.io.File
+import java.time.Instant
 
 import org.ossreviewtoolkit.downloader.VcsHost
 import org.ossreviewtoolkit.model.Hash
@@ -106,6 +107,7 @@ private fun GleamManifest.Package.createHexPackage(context: GleamProjectContext)
                 hash = Hash(it, HashAlgorithm.SHA256)
             )
         }.orEmpty(),
+        publishedAt = hexInfo?.releases?.find { it.version == version }?.insertedAt?.let { Instant.parse(it) },
         vcs = vcs,
         sourceCodeOrigins = listOf(SourceCodeOrigin.ARTIFACT, SourceCodeOrigin.VCS)
     )

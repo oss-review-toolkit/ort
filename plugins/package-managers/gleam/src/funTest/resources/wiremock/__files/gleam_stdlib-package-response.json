@@ -2,10 +2,10 @@
   "name": "gleam_stdlib",
   "latest_stable_version": "0.67.1",
   "releases": [
-    { "version": "0.67.1" },
-    { "version": "0.67.0" },
-    { "version": "0.34.0" },
-    { "version": "0.33.0" }
+    { "version": "0.67.1", "inserted_at": "2025-12-03T18:51:30.261974Z" },
+    { "version": "0.67.0", "inserted_at": "2025-11-24T12:05:49.439900Z" },
+    { "version": "0.34.0", "inserted_at": "2023-12-17T18:46:27.028147Z" },
+    { "version": "0.33.0", "inserted_at": "2023-11-30T20:01:54.092284Z" }
   ],
   "meta": {
     "description": "A standard library for the Gleam programming language",

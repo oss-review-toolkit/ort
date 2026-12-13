@@ -2,9 +2,9 @@
   "name": "gleeunit",
   "latest_stable_version": "1.2.0",
   "releases": [
-    { "version": "1.2.0" },
+    { "version": "1.2.0", "inserted_at": "2024-06-20T12:02:28.439580Z" },
     { "version": "1.1.0" },
-    { "version": "1.0.0" }
+    { "version": "1.0.0", "inserted_at": "2023-11-02T10:55:56.586080Z" }
   ],
   "meta": {
     "description": "A simple test runner for Gleam, using EUnit on Erlang",
