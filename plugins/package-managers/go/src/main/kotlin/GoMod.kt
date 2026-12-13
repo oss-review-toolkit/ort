@@ -20,6 +20,7 @@
 package org.ossreviewtoolkit.plugins.packagemanagers.go
 
 import java.io.File
+import java.time.Instant
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -330,7 +331,8 @@ class GoMod(
         // Apply the replace directive:
         if (replace != null) return replace.toPackage(analysisRoot)
 
-        val vcsInfo = toVcsInfo().orEmpty()
+        val info = readInfoFile()
+        val vcsInfo = info?.toVcsInfo().orEmpty()
 
         return Package(
             id = toId(analysisRoot),
@@ -344,6 +346,7 @@ class GoMod(
             } else {
                 RemoteArtifact.EMPTY
             },
+            publishedAt = info?.time?.let { Instant.parse(it) },
             vcs = vcsInfo
         )
     }
@@ -467,11 +470,14 @@ private fun ModuleInfo.toSourceArtifact(): RemoteArtifact {
     return RemoteArtifact(url = "$DEFAULT_GO_PROXY/$path/@v/$version.zip", hash = Hash.NONE)
 }
 
-private fun ModuleInfo.toVcsInfo(): VcsInfo? {
+private fun ModuleInfo.readInfoFile(): ModuleInfoFile? {
     val escapedVersion = escapeModuleVersion(version)
     val infoFile = goMod?.let { File(it).resolveSibling("$escapedVersion.info") } ?: return null
-    val info = infoFile.inputStream().use { JSON.decodeFromStream<ModuleInfoFile>(it) }
-    val origin = info.origin ?: return null
+    return infoFile.inputStream().use { JSON.decodeFromStream<ModuleInfoFile>(it) }
+}
+
+private fun ModuleInfoFile.toVcsInfo(): VcsInfo? {
+    val origin = origin ?: return null
     val type = origin.vcs?.let { VcsType.forName(it) }.takeIf { it == VcsType.GIT } ?: return null
 
     return VcsInfo(

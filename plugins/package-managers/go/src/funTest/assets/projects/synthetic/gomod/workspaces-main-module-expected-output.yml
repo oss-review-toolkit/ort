@@ -47,6 +47,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2018-08-27T20:42:32Z"
   vcs:
     type: "Git"
     url: "https://github.com/google/uuid"
@@ -73,6 +74,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2019-10-24T13:36:33Z"
   vcs:
     type: "Git"
     url: "https://github.com/pborman/uuid"

@@ -41,6 +41,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2017-12-30T12:19:25Z"
   vcs:
     type: "Git"
     url: "https://github.com/klauspost/shutdown2"
@@ -67,6 +68,7 @@ packages:
     hash:
       value: ""
       algorithm: ""
+  published_at: "2025-03-05T19:41:12Z"
   vcs:
     type: "Git"
     url: "https://go.googlesource.com/net"
