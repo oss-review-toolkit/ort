@@ -192,6 +192,7 @@ internal fun SpdxPackage.toPackage(
         homepageUrl = homepage.mapNotPresentToEmpty(),
         binaryArtifact = artifact.takeIf { isBinaryArtifact }.orEmpty(),
         sourceArtifact = artifact.takeUnless { isBinaryArtifact }.orEmpty(),
+        publishedAt = releaseDate,
         vcs = vcs
     )
 }
