@@ -30,6 +30,8 @@ class WebAppFinding {
 
     #isExcluded: boolean = false;
 
+    #isGarbage: boolean = false;
+
     #license: number | undefined;
 
     #path: string | undefined;
@@ -58,6 +60,10 @@ class WebAppFinding {
 
             if (Number.isInteger(obj.end_line) || Number.isInteger(obj.endLine)) {
                 this.#endLine = obj.end_line ?? obj.endLine;
+            }
+
+            if (obj.is_garbage || obj.isGarbage) {
+                this.#isGarbage = true;
             }
 
             if (Number.isInteger(obj.license)) {
@@ -111,6 +117,12 @@ class WebAppFinding {
 
     get isExcluded(): boolean {
         return this.#isExcluded;
+    }
+
+    // True for a copyright finding whose statement is listed as copyright garbage, i.e. a scanner false
+    // positive that is not a real copyright statement.
+    get isGarbage(): boolean {
+        return this.#isGarbage;
     }
 
     get license(): string | null {
