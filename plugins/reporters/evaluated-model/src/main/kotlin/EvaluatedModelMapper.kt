@@ -20,6 +20,7 @@
 package org.ossreviewtoolkit.plugins.reporters.evaluatedmodel
 
 import org.ossreviewtoolkit.model.AdvisorResult
+import org.ossreviewtoolkit.model.CopyrightFinding
 import org.ossreviewtoolkit.model.CuratedPackage
 import org.ossreviewtoolkit.model.DependencyNode
 import org.ossreviewtoolkit.model.Identifier
@@ -721,9 +722,12 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
             Pair(licenseFindings, copyrightFindings)
         }
 
+        // A copyright finding can be matched to findings of different licenses, but must be added only once.
+        val addedCopyrightFindings = mutableSetOf<CopyrightFinding>()
+
         matchedFindings.forEach { (license, findingPairs) ->
             val (licenseFindings, copyrightFindings) = findingPairs
-            copyrightFindings.forEach { copyrightFinding ->
+            copyrightFindings.filter { addedCopyrightFindings.add(it) }.forEach { copyrightFinding ->
                 val actualCopyright = copyrights.addIfRequired(CopyrightStatement(copyrightFinding.statement))
 
                 val evaluatedPathExcludes = pathExcludes

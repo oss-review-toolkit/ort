@@ -678,13 +678,6 @@
       "end_line" : 20,
       "scan_result" : 1
     }, {
-      "type" : "COPYRIGHT",
-      "copyright" : 0,
-      "path" : "analyzer/src/funTest/assets/projects/synthetic/gradle/lib/build.gradle",
-      "start_line" : 20,
-      "end_line" : 20,
-      "scan_result" : 1
-    }, {
       "type" : "LICENSE",
       "license" : 7,
       "path" : "analyzer/src/funTest/assets/projects/synthetic/gradle/lib/build.gradle",
