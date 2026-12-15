@@ -735,6 +735,22 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
                 )
             }
         }
+
+        resolvedFindings.copyrights.filter { it.isGarbage }.forEach { copyright ->
+            val actualCopyright = copyrights.addIfRequired(CopyrightStatement(copyright.finding.statement))
+
+            findings += EvaluatedFinding(
+                type = EvaluatedFindingType.COPYRIGHT,
+                license = null,
+                copyright = actualCopyright,
+                path = copyright.finding.location.path,
+                startLine = copyright.finding.location.startLine,
+                endLine = copyright.finding.location.endLine,
+                scanResult = evaluatedScanResult,
+                pathExcludes = pathExcludes.addIfRequired(copyright.matchingPathExcludes),
+                isGarbage = true
+            )
+        }
     }
 
     private fun addShortestPaths(project: Project) {

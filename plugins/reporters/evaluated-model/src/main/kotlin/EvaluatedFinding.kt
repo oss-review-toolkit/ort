@@ -36,5 +36,12 @@ data class EvaluatedFinding(
     val endLine: Int,
     val scanResult: EvaluatedScanResult,
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    val pathExcludes: List<PathExclude>
+    val pathExcludes: List<PathExclude>,
+
+    /**
+     * True if this is a copyright finding with a statement that is contained in the copyright garbage. Such findings
+     * are not matched to license findings.
+     */
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    val isGarbage: Boolean = false
 )

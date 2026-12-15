@@ -78,7 +78,7 @@ class EvaluatedModelMapperFunTest : WordSpec({
             findings.count { it.type == EvaluatedFindingType.COPYRIGHT } shouldBe 1
         }
 
-        "not contain copyright garbage" {
+        "contain copyright garbage flagged as garbage" {
             val licenseFindings = setOf(LicenseFinding("MIT", TextLocation("project/file.c", 1, 5)))
             val copyrightFindings = setOf(
                 CopyrightFinding("Copyright (c) example authors.", TextLocation("project/file.c", 1)),
@@ -88,7 +88,8 @@ class EvaluatedModelMapperFunTest : WordSpec({
             val findings = ortResult.replaceFindings(NESTED_PROJECT_URL, licenseFindings, copyrightFindings)
                 .getEvaluatedFindings(NESTED_PROJECT_ID, copyrightGarbage = setOf("Copyright (c) garbage"))
 
-            findings.mapNotNull { it.copyright?.statement } should containExactly("Copyright (c) example authors.")
+            findings.mapNotNull { finding -> finding.copyright?.let { it.statement to finding.isGarbage } } should
+                containExactly("Copyright (c) example authors." to false, "Copyright (c) garbage" to true)
         }
     }
 })
