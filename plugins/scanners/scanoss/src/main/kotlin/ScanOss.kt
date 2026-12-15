@@ -120,7 +120,7 @@ class ScanOss(
 
         val endTime = Instant.now()
 
-        if (rawResults.isEmpty() || rawResults.any { it.isEmpty() }) {
+        if (rawResults.any { it.isEmpty() }) {
             val issue = Issue(
                 source = descriptor.displayName,
                 message = "Cannot deserialize JSON from empty raw results"
