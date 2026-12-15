@@ -135,14 +135,23 @@ class LicenseInfoResolver(
         val filteredDetectedLicenseInfo =
             licenseInfo.detectedLicenseInfo.filterCopyrightGarbage(copyrightGarbageFindings)
 
-        val unmatchedCopyrights = mutableMapOf<Provenance, MutableSet<ResolvedCopyrightFinding>>()
-        val resolvedLocations = resolveLocations(filteredDetectedLicenseInfo, unmatchedCopyrights)
-        val detectedLicenses = licenseInfo.detectedLicenseInfo.findings.flatMapTo(mutableSetOf()) { findings ->
-            FindingCurationMatcher().applyAll(
+        val curationMatcher = FindingCurationMatcher()
+        val curatedFindings = filteredDetectedLicenseInfo.findings.map { findings ->
+            val curationResults = curationMatcher.applyAll(
                 findings.licenses,
                 findings.licenseFindingCurations,
                 findings.relativeFindingsPath
-            ).mapNotNull { curationResult ->
+            )
+
+            CuratedFindings(findings, curationResults)
+        }
+
+        val unmatchedCopyrights = mutableMapOf<Provenance, MutableSet<ResolvedCopyrightFinding>>()
+        val resolvedLocations = resolveLocations(curatedFindings, unmatchedCopyrights)
+        val detectedLicenses = curatedFindings.flatMapTo(mutableSetOf()) { curated ->
+            val findings = curated.findings
+
+            curated.curationResults.mapNotNull { curationResult ->
                 val licenseFinding = curationResult.curatedFinding ?: return@mapNotNull null
 
                 licenseFinding.license to findings.pathExcludes.any { pathExclude ->
@@ -194,17 +203,14 @@ class LicenseInfoResolver(
     }
 
     private fun resolveLocations(
-        detectedLicenseInfo: DetectedLicenseInfo,
+        curatedFindings: List<CuratedFindings>,
         unmatchedCopyrights: MutableMap<Provenance, MutableSet<ResolvedCopyrightFinding>>
     ): Map<SpdxSingleLicenseExpression, Set<ResolvedLicenseLocation>> {
         val resolvedLocations = mutableMapOf<SpdxSingleLicenseExpression, MutableSet<ResolvedLicenseLocation>>()
-        val curationMatcher = FindingCurationMatcher()
 
-        detectedLicenseInfo.findings.forEach { findings ->
-            val licenseCurationResults =
-                curationMatcher
-                    .applyAll(findings.licenses, findings.licenseFindingCurations, findings.relativeFindingsPath)
-                    .associateBy { it.curatedFinding }
+        curatedFindings.forEach { curated ->
+            val findings = curated.findings
+            val licenseCurationResults = curated.curationResults.associateBy { it.curatedFinding }
 
             // TODO: Currently license findings that are mapped to null are ignored, but they should be included in the
             //       resolved license for completeness, e.g. to show in a report that a license finding was marked as
@@ -344,6 +350,12 @@ class LicenseInfoResolver(
             }
         )
 }
+
+/** The [findings] of a provenance together with the [curationResults] of applying the license finding curations. */
+private class CuratedFindings(
+    val findings: Findings,
+    val curationResults: List<LicenseFindingCurationResult>
+)
 
 private class ResolvedLicenseBuilder(val license: SpdxSingleLicenseExpression) {
     val originalDeclaredLicenses = mutableSetOf<String>()
