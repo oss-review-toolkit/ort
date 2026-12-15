@@ -261,6 +261,13 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
     private fun TextLocation.getRelativePathToRoot(id: Identifier): String =
         input.ortResult.getProject(id)?.let { input.ortResult.getFilePathRelativeToAnalyzerRoot(it, path) } ?: path
 
+    /**
+     * Return the path of the root of the findings for [id] relative to the root of the paths used in the license
+     * finding curations, which is non-empty only for projects in nested repositories.
+     */
+    private fun getRelativeFindingsPath(id: Identifier): String =
+        input.ortResult.getProject(id)?.let { input.ortResult.repository.getRelativePath(it.vcsProcessed) }.orEmpty()
+
     private fun getLicenseFindingCurations(id: Identifier, provenance: Provenance): List<LicenseFindingCuration> =
         if (input.ortResult.isProject(id)) {
             input.ortResult.repository.config.curations.licenseFindings
@@ -704,7 +711,8 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
         val pathExcludes = getPathExcludes(id, scanResult.provenance)
         val licenseFindingCurations = getLicenseFindingCurations(id, scanResult.provenance)
         // Sort the curated findings here to avoid the need to sort in the web-app each time it is loaded.
-        val curatedFindings = curationsMatcher.applyAll(scanResult.summary.licenseFindings, licenseFindingCurations)
+        val curatedFindings = curationsMatcher
+            .applyAll(scanResult.summary.licenseFindings, licenseFindingCurations, getRelativeFindingsPath(id))
             .mapNotNull { it.curatedFinding }.toSortedSet(LicenseFinding.COMPARATOR)
         val matchResult = findingsMatcher.match(curatedFindings, scanResult.summary.copyrightFindings)
         val matchedFindings = matchResult.matchedFindings.entries.groupBy { it.key.license }.mapValues { entry ->
