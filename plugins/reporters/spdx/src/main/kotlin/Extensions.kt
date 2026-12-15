@@ -381,7 +381,7 @@ private fun ResolvedLicenseInfo.getCopyrightsByFilePath(sourceCodeOrigin: Source
 
 /**
  * Return the file paths corresponding to all non-excluded, curated license findings for the specified
- * [sourceCodeOrigin] associated with the licenses detected under the respective path, or `null` ff the
+ * [sourceCodeOrigin] associated with the licenses detected under the respective path, or `null` if the
  * [sourceCodeOrigin] hasn't been scanned.
  */
 private fun ResolvedLicenseInfo.getLicensesByFilePath(
