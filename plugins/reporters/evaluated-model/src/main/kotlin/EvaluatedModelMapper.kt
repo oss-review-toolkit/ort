@@ -30,13 +30,11 @@ import org.ossreviewtoolkit.model.OrtResult
 import org.ossreviewtoolkit.model.PackageCuration
 import org.ossreviewtoolkit.model.PackageLinkage
 import org.ossreviewtoolkit.model.Project
-import org.ossreviewtoolkit.model.Provenance
 import org.ossreviewtoolkit.model.RemoteArtifact
 import org.ossreviewtoolkit.model.Repository
 import org.ossreviewtoolkit.model.ResolvedConfiguration
 import org.ossreviewtoolkit.model.RuleViolation
 import org.ossreviewtoolkit.model.ScanResult
-import org.ossreviewtoolkit.model.TextLocation
 import org.ossreviewtoolkit.model.VcsInfo
 import org.ossreviewtoolkit.model.config.Excludes
 import org.ossreviewtoolkit.model.config.IssueResolution
@@ -49,10 +47,9 @@ import org.ossreviewtoolkit.model.config.RuleViolationResolution
 import org.ossreviewtoolkit.model.config.ScopeExclude
 import org.ossreviewtoolkit.model.config.VulnerabilityResolution
 import org.ossreviewtoolkit.model.licenses.LicenseView
+import org.ossreviewtoolkit.model.licenses.ResolvedCopyrightMatch
+import org.ossreviewtoolkit.model.licenses.ResolvedFindings
 import org.ossreviewtoolkit.model.toYaml
-import org.ossreviewtoolkit.model.utils.FindingCurationMatcher
-import org.ossreviewtoolkit.model.utils.FindingsMatcher
-import org.ossreviewtoolkit.model.utils.PathLicenseMatcher
 import org.ossreviewtoolkit.model.utils.filterApplicable
 import org.ossreviewtoolkit.model.utils.filterByVcsPath
 import org.ossreviewtoolkit.model.vulnerabilities.Vulnerability
@@ -88,9 +85,6 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
     private val ruleViolationResolutions = mutableListOf<RuleViolationResolution>()
     private val vulnerabilities = mutableListOf<EvaluatedVulnerability>()
     private val vulnerabilitiesResolutions = mutableListOf<VulnerabilityResolution>()
-
-    private val curationsMatcher = FindingCurationMatcher()
-    private val findingsMatcher = FindingsMatcher(PathLicenseMatcher(input.ortConfig.licenseFilePatterns))
 
     private data class PackageExcludeInfo(
         var id: Identifier,
@@ -258,32 +252,6 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
             )
         }
     }
-
-    private fun TextLocation.getRelativePathToRoot(id: Identifier): String =
-        input.ortResult.getProject(id)?.let { input.ortResult.getFilePathRelativeToAnalyzerRoot(it, path) } ?: path
-
-    /**
-     * Return the path of the root of the findings for [id] relative to the root of the paths used in the license
-     * finding curations, which is non-empty only for projects in nested repositories.
-     */
-    private fun getRelativeFindingsPath(id: Identifier): String =
-        input.ortResult.getProject(id)?.let { input.ortResult.repository.getRelativePath(it.vcsProcessed) }.orEmpty()
-
-    private fun getLicenseFindingCurations(id: Identifier, provenance: Provenance): List<LicenseFindingCuration> =
-        if (input.ortResult.isProject(id)) {
-            input.ortResult.repository.config.curations.licenseFindings
-        } else {
-            input.ortResult.getPackageConfigurations(id, provenance)
-                .flatMap { it.licenseFindingCurations }
-        }
-
-    private fun getPathExcludes(id: Identifier, provenance: Provenance): List<PathExclude> =
-        if (input.ortResult.isProject(id)) {
-            input.ortResult.getExcludes().paths
-        } else {
-            input.ortResult.getPackageConfigurations(id, provenance)
-                .flatMap { it.pathExcludes }
-        }
 
     private fun addProject(project: Project) {
         val scanResults = mutableListOf<EvaluatedScanResult>()
@@ -490,12 +458,22 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
             // path to enable the user to see the effect on the detected license with a shorter turn around time /
             // without re-scanning.
             scanResult.filterByVcsPath(input.ortResult.getPackage(pkg.id)?.metadata?.vcsProcessed?.path.orEmpty())
-        }.map { scanResult ->
-            convertScanResult(scanResult, findings, pkg)
+        }.let { scanResults ->
+            // The resolved findings are created from the same scan results in the same order.
+            val resolvedFindings = input.licenseInfoResolver.resolveLicenseInfo(pkg.id).resolvedFindings
+
+            check(scanResults.map { it.provenance } == resolvedFindings.map { it.provenance }) {
+                "The resolved findings for '${pkg.id.toCoordinates()}' do not match the scan results."
+            }
+
+            scanResults.zip(resolvedFindings) { scanResult, resolved ->
+                convertScanResult(scanResult, resolved, findings, pkg)
+            }
         }
 
     private fun convertScanResult(
         result: ScanResult,
+        resolvedFindings: ResolvedFindings,
         findings: MutableList<EvaluatedFinding>,
         pkg: EvaluatedPackage
     ): EvaluatedScanResult {
@@ -519,7 +497,7 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
             evaluatedScanResult
         )
 
-        addLicensesAndCopyrights(pkg.id, result, evaluatedScanResult, findings)
+        addLicensesAndCopyrights(resolvedFindings, evaluatedScanResult, findings)
 
         return evaluatedScanResult
     }
@@ -704,59 +682,47 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
     }
 
     private fun addLicensesAndCopyrights(
-        id: Identifier,
-        scanResult: ScanResult,
+        resolvedFindings: ResolvedFindings,
         evaluatedScanResult: EvaluatedScanResult,
         findings: MutableList<EvaluatedFinding>
     ) {
-        val pathExcludes = getPathExcludes(id, scanResult.provenance)
-        val licenseFindingCurations = getLicenseFindingCurations(id, scanResult.provenance)
-        // Sort the curated findings here to avoid the need to sort in the web-app each time it is loaded.
-        val curatedFindings = curationsMatcher
-            .applyAll(scanResult.summary.licenseFindings, licenseFindingCurations, getRelativeFindingsPath(id))
-            .mapNotNull { it.curatedFinding }.toSortedSet(LicenseFinding.COMPARATOR)
-        val copyrightFindings = scanResult.summary.copyrightFindings.filterNotTo(mutableSetOf()) {
-            it.statement in input.copyrightGarbage
-        }
+        // Multiple original findings can have the same curated finding, which is added only once. Sort the curated
+        // findings here to avoid the need to sort in the web-app each time it is loaded.
+        val pathExcludesForLicenseFindings = resolvedFindings.licenses.mapNotNull { resolvedFinding ->
+            resolvedFinding.curatedFinding?.let { it to resolvedFinding.matchingPathExcludes }
+        }.toMap().toSortedMap(LicenseFinding.COMPARATOR)
 
-        val matchResult = findingsMatcher.match(curatedFindings, copyrightFindings)
-        val matchedFindings = matchResult.matchedFindings.entries.groupBy { it.key.license }.mapValues { entry ->
-            val licenseFindings = entry.value.map { it.key }
-            val copyrightFindings = entry.value.flatMapTo(mutableSetOf()) { it.value }
-            Pair(licenseFindings, copyrightFindings)
+        val matchedCopyrightsByLicense = mutableMapOf<SpdxExpression, MutableList<ResolvedCopyrightMatch>>()
+        resolvedFindings.copyrights.forEach { copyright ->
+            copyright.matchedLicenseFindings.mapTo(mutableSetOf()) { it.license }.forEach { license ->
+                matchedCopyrightsByLicense.getOrPut(license) { mutableListOf() } += copyright
+            }
         }
 
         // A copyright finding can be matched to findings of different licenses, but must be added only once.
         val addedCopyrightFindings = mutableSetOf<CopyrightFinding>()
 
-        matchedFindings.forEach { (license, findingPairs) ->
-            val (licenseFindings, copyrightFindings) = findingPairs
-            copyrightFindings.filter { addedCopyrightFindings.add(it) }.forEach { copyrightFinding ->
-                val actualCopyright = copyrights.addIfRequired(CopyrightStatement(copyrightFinding.statement))
+        pathExcludesForLicenseFindings.entries.groupBy { it.key.license }.forEach { (license, licenseFindings) ->
+            val matchedCopyrights = matchedCopyrightsByLicense[license].orEmpty()
 
-                val evaluatedPathExcludes = pathExcludes
-                    .filter { it.matches(copyrightFinding.location.getRelativePathToRoot(id)) }
-                    .let { this@EvaluatedModelMapper.pathExcludes.addIfRequired(it) }
+            matchedCopyrights.filter { addedCopyrightFindings.add(it.finding) }.forEach { copyright ->
+                val actualCopyright = copyrights.addIfRequired(CopyrightStatement(copyright.finding.statement))
 
                 findings += EvaluatedFinding(
                     type = EvaluatedFindingType.COPYRIGHT,
                     license = null,
                     copyright = actualCopyright,
-                    path = copyrightFinding.location.path,
-                    startLine = copyrightFinding.location.startLine,
-                    endLine = copyrightFinding.location.endLine,
+                    path = copyright.finding.location.path,
+                    startLine = copyright.finding.location.startLine,
+                    endLine = copyright.finding.location.endLine,
                     scanResult = evaluatedScanResult,
-                    pathExcludes = evaluatedPathExcludes
+                    pathExcludes = pathExcludes.addIfRequired(copyright.matchingPathExcludes)
                 )
             }
 
             val actualLicense = licenses.addIfRequired(LicenseId(license.toString()))
 
-            licenseFindings.forEach { licenseFinding ->
-                val evaluatedPathExcludes = pathExcludes
-                    .filter { it.matches(licenseFinding.location.getRelativePathToRoot(id)) }
-                    .let { this@EvaluatedModelMapper.pathExcludes.addIfRequired(it) }
-
+            licenseFindings.forEach { (licenseFinding, matchingPathExcludes) ->
                 findings += EvaluatedFinding(
                     type = EvaluatedFindingType.LICENSE,
                     license = actualLicense,
@@ -765,7 +731,7 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
                     startLine = licenseFinding.location.startLine,
                     endLine = licenseFinding.location.endLine,
                     scanResult = evaluatedScanResult,
-                    pathExcludes = evaluatedPathExcludes
+                    pathExcludes = pathExcludes.addIfRequired(matchingPathExcludes)
                 )
             }
         }
