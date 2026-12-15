@@ -182,7 +182,11 @@ class LicenseInfoResolver(
                 copyrightFinding.statement in copyrightGarbage
             }
 
-            copyrightGarbageFindings[finding.provenance] = copyrightGarbage.toSet()
+            // There can be multiple findings for the same provenance, for example if multiple scanners were used.
+            copyrightGarbageFindings.merge(finding.provenance, copyrightGarbage.toSet()) { existing, new ->
+                existing + new
+            }
+
             finding.copy(copyrights = copyrightFindings.toSet())
         }
 
