@@ -715,7 +715,11 @@ internal class EvaluatedModelMapper(private val input: ReporterInput) {
         val curatedFindings = curationsMatcher
             .applyAll(scanResult.summary.licenseFindings, licenseFindingCurations, getRelativeFindingsPath(id))
             .mapNotNull { it.curatedFinding }.toSortedSet(LicenseFinding.COMPARATOR)
-        val matchResult = findingsMatcher.match(curatedFindings, scanResult.summary.copyrightFindings)
+        val copyrightFindings = scanResult.summary.copyrightFindings.filterNotTo(mutableSetOf()) {
+            it.statement in input.copyrightGarbage
+        }
+
+        val matchResult = findingsMatcher.match(curatedFindings, copyrightFindings)
         val matchedFindings = matchResult.matchedFindings.entries.groupBy { it.key.license }.mapValues { entry ->
             val licenseFindings = entry.value.map { it.key }
             val copyrightFindings = entry.value.flatMapTo(mutableSetOf()) { it.value }

@@ -30,6 +30,7 @@ import org.ossreviewtoolkit.model.LicenseFinding
 import org.ossreviewtoolkit.model.OrtResult
 import org.ossreviewtoolkit.model.RepositoryProvenance
 import org.ossreviewtoolkit.model.TextLocation
+import org.ossreviewtoolkit.model.config.CopyrightGarbage
 import org.ossreviewtoolkit.model.config.LicenseFindingCuration
 import org.ossreviewtoolkit.model.config.LicenseFindingCurationReason
 import org.ossreviewtoolkit.reporter.ReporterInput
@@ -76,6 +77,19 @@ class EvaluatedModelMapperFunTest : WordSpec({
             findings.count { it.type == EvaluatedFindingType.LICENSE } shouldBe 2
             findings.count { it.type == EvaluatedFindingType.COPYRIGHT } shouldBe 1
         }
+
+        "not contain copyright garbage" {
+            val licenseFindings = setOf(LicenseFinding("MIT", TextLocation("project/file.c", 1, 5)))
+            val copyrightFindings = setOf(
+                CopyrightFinding("Copyright (c) example authors.", TextLocation("project/file.c", 1)),
+                CopyrightFinding("Copyright (c) garbage", TextLocation("project/file.c", 2))
+            )
+
+            val findings = ortResult.replaceFindings(NESTED_PROJECT_URL, licenseFindings, copyrightFindings)
+                .getEvaluatedFindings(NESTED_PROJECT_ID, copyrightGarbage = setOf("Copyright (c) garbage"))
+
+            findings.mapNotNull { it.copyright?.statement } should containExactly("Copyright (c) example authors.")
+        }
     }
 })
 
@@ -114,5 +128,11 @@ private fun OrtResult.replaceFindings(
     return copy(scanner = scannerRun.copy(scanResults = scanResults))
 }
 
-private fun OrtResult.getEvaluatedFindings(id: Identifier): List<EvaluatedFinding> =
-    EvaluatedModelMapper(ReporterInput(this)).build().packages.single { it.id == id }.findings
+private fun OrtResult.getEvaluatedFindings(
+    id: Identifier,
+    copyrightGarbage: Set<String> = emptySet()
+): List<EvaluatedFinding> {
+    val input = ReporterInput(this, copyrightGarbage = CopyrightGarbage(copyrightGarbage))
+
+    return EvaluatedModelMapper(input).build().packages.single { it.id == id }.findings
+}
