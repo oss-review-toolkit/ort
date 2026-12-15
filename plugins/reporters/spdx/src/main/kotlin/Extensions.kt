@@ -404,13 +404,13 @@ private fun ResolvedLicenseInfo.getLicensesByFilePath(
  * detected under the respective path.
  */
 private fun Findings.getLicensesByFilePath(): Map<String, Set<SpdxExpression>> {
-    fun LicenseFinding.path() = location.prependedPath(relativeFindingsPath)
+    fun LicenseFinding.isExcluded() = pathExcludes.any { it.matches(location.prependedPath(relativeFindingsPath)) }
 
     return licenses
-        .filter { licenseFinding -> pathExcludes.none { it.matches(licenseFinding.path()) } }
-        .let { licenseFindings -> FindingCurationMatcher().applyAll(licenseFindings, licenseFindingCurations) }
+        .filterNot { licenseFinding -> licenseFinding.isExcluded() }
+        .let { FindingCurationMatcher().applyAll(it, licenseFindingCurations, relativeFindingsPath) }
         .mapNotNull { curationResult -> curationResult.curatedFinding }
-        .groupBy({ licenseFinding -> licenseFinding.path() }, { licenseFinding -> licenseFinding.license })
+        .groupBy({ licenseFinding -> licenseFinding.location.path }, { licenseFinding -> licenseFinding.license })
         .mapValues { (_, licenses) -> licenses.toSet() }
 }
 
