@@ -29,7 +29,6 @@ import org.ossreviewtoolkit.model.ArtifactProvenance
 import org.ossreviewtoolkit.model.Hash
 import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.model.KnownProvenance
-import org.ossreviewtoolkit.model.LicenseFinding
 import org.ossreviewtoolkit.model.OrtResult
 import org.ossreviewtoolkit.model.Package
 import org.ossreviewtoolkit.model.Provenance
@@ -38,12 +37,9 @@ import org.ossreviewtoolkit.model.ScanResult
 import org.ossreviewtoolkit.model.SourceCodeOrigin
 import org.ossreviewtoolkit.model.VcsInfo
 import org.ossreviewtoolkit.model.VcsType
-import org.ossreviewtoolkit.model.licenses.Findings
 import org.ossreviewtoolkit.model.licenses.LicenseInfoResolver
 import org.ossreviewtoolkit.model.licenses.LicenseView
 import org.ossreviewtoolkit.model.licenses.ResolvedLicenseInfo
-import org.ossreviewtoolkit.model.utils.FindingCurationMatcher
-import org.ossreviewtoolkit.model.utils.prependedPath
 import org.ossreviewtoolkit.plugins.licensefactproviders.api.LicenseFactProvider
 import org.ossreviewtoolkit.utils.common.replaceCredentialsInUri
 import org.ossreviewtoolkit.utils.spdx.SpdxConstants
@@ -387,31 +383,23 @@ private fun ResolvedLicenseInfo.getCopyrightsByFilePath(sourceCodeOrigin: Source
 private fun ResolvedLicenseInfo.getLicensesByFilePath(
     sourceCodeOrigin: SourceCodeOrigin
 ): Map<String, Set<SpdxExpression>>? {
-    // TODO: Consider refactoring ResolvedLicenseInfo, so that it is possible to obtain the information needed
-    //       without relying on findings, which in turn requires re-applying curations and filtering by path excludes.
-    val findingsForSourceCodeOrigin = licenseInfo.detectedLicenseInfo.findings.filter {
+    val findingsForSourceCodeOrigin = resolvedFindings.filter {
         it.provenance.matches(sourceCodeOrigin)
     }.takeUnless { it.isEmpty() } ?: return null
 
-    return findingsForSourceCodeOrigin
-        .flatMap { it.getLicensesByFilePath().toList() }
-        .groupBy({ it.first }, { it.second })
-        .mapValues { it.value.flatten().toSet() }
-}
+    val result = mutableMapOf<String, MutableSet<SpdxExpression>>()
 
-/**
- * Return the file paths corresponding to all non-excluded, curated license findings associated with the licenses
- * detected under the respective path.
- */
-private fun Findings.getLicensesByFilePath(): Map<String, Set<SpdxExpression>> {
-    fun LicenseFinding.isExcluded() = pathExcludes.any { it.matches(location.prependedPath(relativeFindingsPath)) }
+    findingsForSourceCodeOrigin.forEach { findings ->
+        findings.licenses.forEach { resolvedFinding ->
+            val curatedFinding = resolvedFinding.curatedFinding
 
-    return licenses
-        .filterNot { licenseFinding -> licenseFinding.isExcluded() }
-        .let { FindingCurationMatcher().applyAll(it, licenseFindingCurations, relativeFindingsPath) }
-        .mapNotNull { curationResult -> curationResult.curatedFinding }
-        .groupBy({ licenseFinding -> licenseFinding.location.path }, { licenseFinding -> licenseFinding.license })
-        .mapValues { (_, licenses) -> licenses.toSet() }
+            if (curatedFinding != null && resolvedFinding.matchingPathExcludes.isEmpty()) {
+                result.getOrPut(curatedFinding.location.path) { mutableSetOf() } += curatedFinding.license
+            }
+        }
+    }
+
+    return result
 }
 
 /** Return true if this provenance is of the type specified by [sourceCodeOrigin]. */
