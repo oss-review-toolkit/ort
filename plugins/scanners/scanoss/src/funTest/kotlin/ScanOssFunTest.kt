@@ -21,6 +21,7 @@ package org.ossreviewtoolkit.plugins.scanners.scanoss
 
 import com.scanoss.rest.ScanApi
 
+import io.kotest.core.TestConfiguration
 import io.kotest.core.annotation.Condition
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.spec.Spec
@@ -59,19 +60,7 @@ private val ORT_PURLS_TO_IGNORE = listOf(
 
 @EnabledIf(CloudCheck::class)
 class ScanOssFunTest : StringSpec({
-    val flags = listOf(ScanFlag.ENABLE_DOWNLOAD_URL, ScanFlag.ENABLE_GITHUB_FULL_PATH)
-
-    val scanner = CloudCheck.getScanOssApiKey()?.let {
-        logger.info { "Using SCANOSS_API_KEY." }
-        ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL2, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
-    } ?: CloudCheck.getOsskbApiKey()?.let {
-        logger.info { "Using OSSKB_API_KEY." }
-        ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
-    } ?: run {
-        logger.info { "Using no API key." }
-        ScanOssFactory.create(flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
-    }
-
+    val scanner = createScanner()
     val scanContext = ScanContext(labels = emptyMap(), packageType = PackageType.PACKAGE)
 
     "File matches contain the expected findings" {
@@ -158,6 +147,21 @@ class ScanOssFunTest : StringSpec({
         }
     }
 })
+
+private fun TestConfiguration.createScanner(): ScanOss {
+    val flags = listOf(ScanFlag.ENABLE_DOWNLOAD_URL, ScanFlag.ENABLE_GITHUB_FULL_PATH)
+
+    return CloudCheck.getScanOssApiKey()?.let {
+        logger.info { "Using SCANOSS_API_KEY." }
+        ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL2, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
+    } ?: CloudCheck.getOsskbApiKey()?.let {
+        logger.info { "Using OSSKB_API_KEY." }
+        ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
+    } ?: run {
+        logger.info { "Using no API key." }
+        ScanOssFactory.create(flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
+    }
+}
 
 internal object CloudCheck : Condition {
     fun getOsskbApiKey(): String? = System.getenv("OSSKB_API_KEY")?.takeUnless { it.isBlank() }
