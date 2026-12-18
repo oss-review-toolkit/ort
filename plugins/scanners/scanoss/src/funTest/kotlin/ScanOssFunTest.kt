@@ -153,7 +153,13 @@ private fun TestConfiguration.createScanner(): ScanOss {
 
     return CloudCheck.getScanOssApiKey()?.let {
         logger.info { "Using SCANOSS_API_KEY." }
-        ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL2, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
+
+        ScanOssFactory.create(
+            apiUrl = CloudCheck.getScanOssApiUrl() ?: ScanApi.DEFAULT_BASE_URL2,
+            apiKey = Secret(it),
+            flags = flags,
+            ignorePurls = ORT_PURLS_TO_IGNORE
+        )
     } ?: CloudCheck.getOsskbApiKey()?.let {
         logger.info { "Using OSSKB_API_KEY." }
         ScanOssFactory.create(ScanApi.DEFAULT_BASE_URL, Secret(it), flags = flags, ignorePurls = ORT_PURLS_TO_IGNORE)
@@ -166,6 +172,7 @@ private fun TestConfiguration.createScanner(): ScanOss {
 internal object CloudCheck : Condition {
     fun getOsskbApiKey(): String? = System.getenv("OSSKB_API_KEY")?.takeUnless { it.isBlank() }
     fun getScanOssApiKey(): String? = System.getenv("SCANOSS_API_KEY")?.takeUnless { it.isBlank() }
+    fun getScanOssApiUrl(): String? = System.getenv("SCANOSS_API_URL")?.takeUnless { it.isBlank() }
 
     override fun evaluate(kclass: KClass<out Spec>): Boolean =
         System.getenv("CI") != "true" || getOsskbApiKey() != null || getScanOssApiKey() != null
