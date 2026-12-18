@@ -172,7 +172,8 @@ private fun mapScanErrors(result: ScanCodeResult): List<Issue> =
         file.scanErrors.map { error ->
             Issue(
                 source = ScanCodeFactory.descriptor.displayName,
-                message = "$error (File: ${file.path})"
+                message = "$error (File: ${file.path})",
+                affectedPath = file.path
             )
         }
     }
@@ -193,10 +194,7 @@ private fun mapTimeoutErrors(issues: MutableList<Issue>): Boolean {
             val file = match.groups["file"]!!.value
             val timeout = match.groups["timeout"]!!.value
 
-            fullError.copy(
-                message = "ERROR: Timeout after $timeout seconds while scanning file '$file'.",
-                affectedPath = file
-            )
+            fullError.copy(message = "ERROR: Timeout after $timeout seconds while scanning file '$file'.")
         } else {
             onlyTimeoutErrors = false
             fullError
