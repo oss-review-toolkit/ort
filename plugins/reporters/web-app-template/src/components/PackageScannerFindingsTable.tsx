@@ -47,6 +47,7 @@ interface ScannerFindingRow {
     copyright: string;
     endLine: number | undefined;
     isExcluded: boolean;
+    isGarbage: boolean;
     key: string;
     license: string;
     licenseSimpleExpressions: string[];
@@ -73,6 +74,11 @@ function excludedPathTooltip(reason: string): string {
         "It is used only internally, e.g. for building, documenting or testing, so its findings are not relevant.";
     return reason ? `${base} Reason: ${reason}.` : base;
 }
+
+// Explains why a copyright statement is struck through and labeled as garbage.
+const GARBAGE_TOOLTIP =
+    "Copyright garbage: This statement is configured as a false positive of the scanner. It is not a real " +
+    "copyright statement, so it is not associated with a license and not used in notices.";
 
 const EXCLUDE_OPTIONS = [
     { label: "Excluded", value: "excluded" },
@@ -116,6 +122,7 @@ function buildRow(scannerFinding: WebAppFinding, index: number): ScannerFindingR
         copyright: !isLicense ? (scannerFinding.copyright ?? "") : "",
         endLine: end,
         isExcluded: scannerFinding.isExcluded,
+        isGarbage: scannerFinding.isGarbage,
         key: scannerFinding.key ?? `finding-${index}`,
         license,
         licenseSimpleExpressions,
@@ -157,6 +164,12 @@ function renderSubRow(row: Row<ScannerFindingRow>): JSX.Element {
                                 ? ` ${scannerFinding.scanResult.scanner.version}`
                                 : ""}
                         </span>
+                    </>
+                ) : null}
+                {scannerFinding.isGarbage ? (
+                    <>
+                        <span className="font-medium text-muted-foreground">Garbage</span>
+                        <span>{GARBAGE_TOOLTIP}</span>
                     </>
                 ) : null}
                 {isExcluded && pathExcludeReasons ? (
@@ -257,6 +270,14 @@ function PackageScannerFindingsTable({
                 cell: ({ row }) => {
                     const value = row.original.copyright;
                     if (!value) return null;
+                    if (row.original.isGarbage) {
+                        return (
+                            <span className="text-muted-foreground text-xs leading-relaxed" title={GARBAGE_TOOLTIP}>
+                                <span className="line-through decoration-muted-foreground">{value}</span>{" "}
+                                <span className="rounded border px-1 font-medium">Garbage</span>
+                            </span>
+                        );
+                    }
                     return <span className="text-xs leading-relaxed">{value}</span>;
                 },
                 filterFn: "includesString",

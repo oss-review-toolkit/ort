@@ -348,6 +348,41 @@ class LicenseInfoResolverTest : WordSpec({
             )
         }
 
+        "keep the copyright garbage of all findings with the same provenance" {
+            fun createFindings(copyright: CopyrightFinding) =
+                Findings(
+                    provenance = REPOSITORY_PROVENANCE,
+                    licenses = emptySet(),
+                    copyrights = setOf(copyright),
+                    licenseFindingCurations = emptyList(),
+                    pathExcludes = emptyList(),
+                    relativeFindingsPath = ""
+                )
+
+            val licenseInfos = listOf(
+                createLicenseInfo(
+                    id = ID,
+                    detectedLicenses = listOf(
+                        createFindings(CopyrightFinding("(c) 2009 Holder 1", TextLocation("a.c", 3))),
+                        createFindings(CopyrightFinding("(c) 2009 Holder 2", TextLocation("b.c", 7)))
+                    )
+                )
+            )
+
+            val resolver = createResolver(
+                licenseInfos,
+                copyrightGarbage = setOf("(c) 2009 Holder 1", "(c) 2009 Holder 2")
+            )
+
+            val result = resolver.resolveLicenseInfo(ID)
+
+            result should containCopyrightGarbageForProvenanceExactly(
+                REPOSITORY_PROVENANCE,
+                "(c) 2009 Holder 1" to TextLocation("a.c", 3),
+                "(c) 2009 Holder 2" to TextLocation("b.c", 7)
+            )
+        }
+
         "apply path excludes" {
             val sourceArtifact = RemoteArtifact(
                 url = "https://example.com/",

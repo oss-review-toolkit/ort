@@ -22,7 +22,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { PackageScannerFindingsTable } from "@/components/PackageScannerFindingsTable";
-import type WebAppFinding from "@/models/WebAppFinding";
+import WebAppEvaluatedModel from "@/models/WebAppEvaluatedModel";
+import WebAppFinding from "@/models/WebAppFinding";
 import { buildResult, loadSampleEvaluatedModel } from "@/test/fixture";
 
 const RESET = /^reset$/i;
@@ -69,5 +70,29 @@ describe("PackageScannerFindingsTable", () => {
         const reset = await screen.findByRole("button", { name: RESET });
         await user.click(reset);
         expect(screen.queryByRole("button", { name: RESET })).not.toBeInTheDocument();
+    });
+
+    it("labels copyright garbage, and only copyright garbage", () => {
+        const model = new WebAppEvaluatedModel({
+            copyrights: [
+                { _id: 0, statement: "Copyright (c) example authors." },
+                { _id: 1, statement: "(c) garbage" },
+            ],
+        });
+        const findings = [
+            new WebAppFinding({ type: "COPYRIGHT", copyright: 0, path: "file.c", start_line: 1, end_line: 1 }, model),
+            new WebAppFinding(
+                { type: "COPYRIGHT", copyright: 1, path: "file.c", start_line: 2, end_line: 2, is_garbage: true },
+                model,
+            ),
+        ];
+
+        expect(findings.map((finding) => finding.isGarbage)).toEqual([false, true]);
+
+        render(<PackageScannerFindingsTable scannerFindings={findings} />);
+
+        expect(screen.getByText("Copyright (c) example authors.")).toBeInTheDocument();
+        expect(screen.getByText("(c) garbage")).toBeInTheDocument();
+        expect(screen.getAllByText("Garbage")).toHaveLength(1);
     });
 });

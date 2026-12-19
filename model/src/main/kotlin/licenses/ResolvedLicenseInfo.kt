@@ -56,7 +56,22 @@ data class ResolvedLicenseInfo(
      * All copyright findings that could not be matched to a license finding, mapped to the [Provenance] where they were
      * detected.
      */
-    val unmatchedCopyrights: Map<Provenance, Set<ResolvedCopyrightFinding>>
+    val unmatchedCopyrights: Map<Provenance, Set<ResolvedCopyrightFinding>>,
+
+    /**
+     * The complete view on all detected license and copyright findings, with one entry for each of the [Findings] in
+     * the [detected license info][LicenseInfo.detectedLicenseInfo], in the same order. In contrast to [licenses], this
+     * contains every original license finding with its applied curation, its curated finding as a whole license
+     * expression, and its matching path excludes, including findings that were removed by a curation. It also contains
+     * every copyright finding with the curated license findings it was matched to, including unmatched copyrights and
+     * copyright garbage. Findings removed by a curation are only contained here, they do not contribute to any other
+     * property or function of this class.
+     *
+     * Like [copyrightGarbage] and [unmatchedCopyrights], this property always describes the unfiltered resolution
+     * result: The functions [filter], [applyChoices], and [filterExcluded] keep it unchanged. Use the
+     * [matching path excludes][ResolvedLicenseFinding.matchingPathExcludes] to identify excluded findings.
+     */
+    val resolvedFindings: List<ResolvedFindings> = emptyList()
 ) : Iterable<ResolvedLicense> by licenses {
     operator fun get(license: SpdxSingleLicenseExpression): ResolvedLicense? = find { it.license == license }
 
@@ -156,7 +171,10 @@ data class ResolvedLicenseInfo(
             }
         }
 
-    /** Apply [licenseChoices] on the effective license of the [licenseView]. */
+    /**
+     * Apply [licenseChoices] on the effective license of the [licenseView]. This function only changes [licenses], all
+     * other properties including [resolvedFindings] are kept unchanged.
+     */
     fun applyChoices(
         licenseChoices: List<SpdxLicenseChoice>,
         licenseView: LicenseView = LicenseView.ALL
@@ -171,7 +189,9 @@ data class ResolvedLicenseInfo(
      * [detected][LicenseSource.DETECTED] and all [locations][ResolvedLicense.locations] have
      * [matching path excludes][ResolvedLicenseLocation.matchingPathExcludes]. Copyrights are removed if all
      * [findings][ResolvedCopyright.findings] have
-     * [matching path excludes][ResolvedCopyrightFinding.matchingPathExcludes].
+     * [matching path excludes][ResolvedCopyrightFinding.matchingPathExcludes]. This function only changes [licenses],
+     * all other properties including [copyrightGarbage], [unmatchedCopyrights], and [resolvedFindings] are kept
+     * unchanged.
      */
     fun filterExcluded(): ResolvedLicenseInfo = copy(licenses = licenses.filterExcluded())
 }

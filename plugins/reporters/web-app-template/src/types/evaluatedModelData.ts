@@ -279,6 +279,8 @@ export interface EvaluatedModelFinding {
     readonly copyright?: number;
     readonly end_line?: number;
     readonly endLine?: number;
+    readonly is_garbage?: boolean;
+    readonly isGarbage?: boolean;
     readonly license?: number;
     readonly path?: string;
     readonly path_excludes?: number[];
