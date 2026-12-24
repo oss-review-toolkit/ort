@@ -84,6 +84,8 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
     override val globsForDefinitionFiles = listOf(NodePackageManagerType.DEFINITION_FILE)
     internal val yarn2Command = Yarn2Command(config.corepackEnabled)
 
+    private lateinit var environment: Map<String, String>
+
     private val issues = mutableListOf<Issue>()
     private val moduleInfoResolver = ModuleInfoResolver { workingDir, moduleIds ->
         runBlocking(Dispatchers.IO.limitedParallelism(20)) {
@@ -95,7 +97,7 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
                         "--json",
                         *chunk.toTypedArray(), // Not all Yarn Berry versions execute the `npm info` calls in parallel.
                         workingDir = workingDir,
-                        environment = mapOf("NODE_TLS_REJECT_UNAUTHORIZED" to "0")
+                        environment = environment + mapOf("NODE_TLS_REJECT_UNAUTHORIZED" to "0")
                             .takeIf { config.disableRegistryCertificateVerification }
                             .orEmpty()
                     ).requireSuccess()
@@ -118,12 +120,13 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
         definitionFiles.forEach {
-            yarn2Command.checkVersion(it.parentFile)
+            yarn2Command.checkVersion(it.parentFile, environment)
         }
     }
 
@@ -133,8 +136,11 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val workingDir = definitionFile.parentFile
         moduleInfoResolver.workingDir = workingDir
         installDependencies(workingDir)
@@ -183,7 +189,7 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
         yarn2Command.run(
             "install",
             workingDir = workingDir,
-            environment = mapOf(
+            environment = environment + mapOf(
                 // Disable the execution of postinstall scripts for security reasons.
                 // See: https://yarnpkg.com/configuration/yarnrc#enableScripts
                 "YARN_ENABLE_SCRIPTS" to "false",
@@ -204,7 +210,8 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
             "--manifest",
             "--virtuals",
             "--json",
-            workingDir = workingDir
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
         return parsePackageInfos(process.stdout)
@@ -227,10 +234,11 @@ class Yarn2(override val descriptor: PluginDescriptor = Yarn2Factory.descriptor,
 
     private fun getWorkspaceModuleDirs(workingDir: File): Set<File> {
         val process = yarn2Command.run(
-            workingDir,
             "workspaces",
             "list",
-            "--json"
+            "--json",
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
         return parseWorkspaceInfo(process.stdout).mapTo(mutableSetOf()) {

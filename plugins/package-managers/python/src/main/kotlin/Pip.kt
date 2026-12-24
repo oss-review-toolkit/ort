@@ -98,8 +98,10 @@ class Pip internal constructor(
 
     override val globsForDefinitionFiles = listOf("*requirements*.txt", "setup.py")
 
+    private lateinit var environment: Map<String, String>
+
     private val supportedPythonVersions by lazy {
-        runCatching { PythonInspector.getSupportedPythonVersions() }.getOrDefault(emptyList())
+        runCatching { PythonInspector.getSupportedPythonVersions(environment) }.getOrDefault(emptyList())
     }
 
     override fun resolveDependencies(
@@ -108,12 +110,16 @@ class Pip internal constructor(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        // Set this first, as [supportedPythonVersions] would hide the failure if it was not set.
+        this.environment = environment
+
         val issues = mutableListOf<Issue>()
         val definitionFilePath = definitionFile.relativeTo(analysisRoot).invariantSeparatorsPath
 
-        val result = runPythonInspector(definitionFile) {
+        val result = runPythonInspector(definitionFile, environment) {
             detectPythonVersion(definitionFile.parentFile)?.let { detectedVersion ->
                 capPythonVersion(detectedVersion, supportedPythonVersions).also { pythonVersion ->
                     if (pythonVersion != detectedVersion) {
@@ -139,6 +145,7 @@ class Pip internal constructor(
 
     internal fun runPythonInspector(
         definitionFile: File,
+        environment: Map<String, String>,
         detectPythonVersion: () -> String? = { null }
     ): PythonInspector.Result {
         val pythonVersion = config.pythonVersion ?: detectPythonVersion() ?: DEFAULT_PYTHON_VERSION
@@ -156,7 +163,8 @@ class Pip internal constructor(
                     definitionFile = definitionFile,
                     pythonVersion = pythonVersion.split('.', limit = 3).take(2).joinToString(""),
                     operatingSystem = config.operatingSystem.name,
-                    analyzeSetupPyInsecurely = config.analyzeSetupPyInsecurely
+                    analyzeSetupPyInsecurely = config.analyzeSetupPyInsecurely,
+                    environment = environment
                 )
             } finally {
                 workingDir.resolve(".cache").safeDeleteRecursively()

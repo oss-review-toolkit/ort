@@ -82,7 +82,8 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> = definitionFiles.filterNot { file -> ".build/checkouts" in file.path }
 
     override fun resolveDependencies(
@@ -91,7 +92,8 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         if (definitionFile.name != PACKAGE_RESOLVED_NAME) {
             requireLockfileForStableVersions(analysisRoot, definitionFile, analyzerConfig.allowDynamicVersions) {
@@ -107,13 +109,15 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
             PACKAGE_SWIFT_NAME -> resolveDefinitionFileDependencies(
                 analysisRoot = analysisRoot,
                 packageSwiftFile = definitionFile,
-                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration
+                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration,
+                environment = environment
             )
 
             else -> resolveLockfileDependencies(
                 analysisRoot = analysisRoot,
                 packageResolvedFile = definitionFile,
-                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration
+                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration,
+                environment = environment
             )
         }
     }
@@ -125,7 +129,8 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
     private fun resolveLockfileDependencies(
         analysisRoot: File,
         packageResolvedFile: File,
-        localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?
+        localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val issues = mutableListOf<Issue>()
         val packages = mutableSetOf<Package>()
@@ -133,7 +138,7 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
 
         parseLockfile(packageResolvedFile)
             .onSuccess { pins ->
-                pins.mapTo(packages) { it.toPackage(localSwiftPackageRegistryConfiguration) }
+                pins.mapTo(packages) { it.toPackage(localSwiftPackageRegistryConfiguration, environment) }
                 scopeDependencies += Scope(
                     name = DEPENDENCIES_SCOPE_NAME,
                     dependencies = packages.mapTo(mutableSetOf()) { it.toReference(linkage = PackageLinkage.DYNAMIC) }
@@ -163,9 +168,10 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
     private fun resolveDefinitionFileDependencies(
         analysisRoot: File,
         packageSwiftFile: File,
-        localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?
+        localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
-        val swiftPackage = getSwiftPackage(packageSwiftFile)
+        val swiftPackage = getSwiftPackage(packageSwiftFile, environment)
 
         val issues = mutableListOf<Issue>()
         val packages = mutableSetOf<Package>()
@@ -186,7 +192,8 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
         swiftPackage.getTransitiveDependencies().mapTo(packages) {
             it.toPackage(
                 pinsByIdentity = pinsByIdentity,
-                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration
+                localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration,
+                environment = environment
             )
         }
 
@@ -209,14 +216,15 @@ class SwiftPm(override val descriptor: PluginDescriptor = SwiftPmFactory.descrip
         )
     }
 
-    private fun getSwiftPackage(packageSwiftFile: File): SwiftPackage {
+    private fun getSwiftPackage(packageSwiftFile: File, environment: Map<String, String>): SwiftPackage {
         // TODO: Handle errors from stderr.
         val result = SwiftCommand.run(
-            packageSwiftFile.parentFile,
             "package",
             "show-dependencies",
             "--format",
-            "json"
+            "json",
+            workingDir = packageSwiftFile.parentFile,
+            environment = environment
         ).requireSuccess().stdout
 
         return parseSwiftPackage(result)
@@ -261,20 +269,24 @@ private fun SwiftPackage.toVcsInfo(pinsByIdentity: Map<String, PinV2>): VcsInfo 
 
 private fun SwiftPackage.sourceArtifact(
     pinsByIdentity: Map<String, PinV2>,
-    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?
+    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+    environment: Map<String, String>
 ): RemoteArtifact =
-    pinsByIdentity[identity]?.sourceArtifact(localSwiftPackageRegistryConfiguration) ?: RemoteArtifact.EMPTY
+    pinsByIdentity[identity]?.sourceArtifact(localSwiftPackageRegistryConfiguration, environment)
+        ?: RemoteArtifact.EMPTY
 
 private fun SwiftPackage.toPackage(
     pinsByIdentity: Map<String, PinV2>,
-    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?
+    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+    environment: Map<String, String>
 ): Package =
     createPackage(
         id = toId(pinsByIdentity),
         vcsInfo = toVcsInfo(pinsByIdentity),
         sourceArtifact = sourceArtifact(
             pinsByIdentity = pinsByIdentity,
-            localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration
+            localSwiftPackageRegistryConfiguration = localSwiftPackageRegistryConfiguration,
+            environment = environment
         )
     )
 
@@ -336,11 +348,12 @@ private fun PinV2.toVcsInfo(): VcsInfo {
 }
 
 private fun PinV2.sourceArtifact(
-    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?
+    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+    environment: Map<String, String>
 ): RemoteArtifact =
     if (kind == PinV2.Kind.REGISTRY) {
         val userLevelSwiftPackageRegistryConfiguration =
-            readSwiftPackageRegistryConfiguration(Os.userHomeDirectory / REGISTRY_CONFIGURATION_PATH)
+            readSwiftPackageRegistryConfiguration(Os.getUserHomeDirectory(environment) / REGISTRY_CONFIGURATION_PATH)
 
         // Identifier for registry entries have the following format: <SCOPE>.<NAME>.
         val (scope, name) = identity.split('.', limit = 2)
@@ -369,12 +382,14 @@ private fun PinV2.sourceArtifact(
         RemoteArtifact.EMPTY
     }
 
-private fun PinV2.toPackage(localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?) =
-    createPackage(
-        id = toId(),
-        vcsInfo = toVcsInfo(),
-        sourceArtifact = sourceArtifact(localSwiftPackageRegistryConfiguration)
-    )
+private fun PinV2.toPackage(
+    localSwiftPackageRegistryConfiguration: SwiftPackageRegistryConfiguration?,
+    environment: Map<String, String>
+) = createPackage(
+    id = toId(),
+    vcsInfo = toVcsInfo(),
+    sourceArtifact = sourceArtifact(localSwiftPackageRegistryConfiguration, environment)
+)
 
 private fun createPackage(id: Identifier, vcsInfo: VcsInfo, sourceArtifact: RemoteArtifact) =
     Package(

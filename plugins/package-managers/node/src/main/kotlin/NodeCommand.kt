@@ -20,12 +20,16 @@
 package org.ossreviewtoolkit.plugins.packagemanagers.node
 
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 import org.ossreviewtoolkit.utils.common.CommandLineTool
+import org.ossreviewtoolkit.utils.common.Os
 
 import org.semver4j.Semver
 
 internal object NodeCommand : CommandLineTool {
+    private val useSystemCaOptionForExecutable = ConcurrentHashMap<File, Boolean>()
+
     /**
      * Return a flag whether the given [version] of Node.js supports the `--use-system-ca` option. This is the case
      * for newer versions only. This function is used when constructing the environment for some package manager
@@ -35,7 +39,18 @@ internal object NodeCommand : CommandLineTool {
         // As of Node 23.8.0, there is support to use trusted CA certificates present in the system store.
         Semver(version).isGreaterThanOrEqualTo("23.8.0")
 
-    val hasUseSystemCaOption by lazy { hasUseSystemCaOption(getVersion()) }
+    /**
+     * Return a flag whether the version of Node.js that is found with the given [environment] supports the
+     * `--use-system-ca` option. The version is determined only once per Node.js executable.
+     */
+    fun hasUseSystemCaOption(environment: Map<String, String>): Boolean {
+        val executable = Os.getPathFromEnvironment(command(), environment)
+            ?: return hasUseSystemCaOption(getVersion(environment = environment))
+
+        return useSystemCaOptionForExecutable.computeIfAbsent(executable) {
+            hasUseSystemCaOption(getVersion(environment = environment))
+        }
+    }
 
     override fun command(workingDir: File?) = "node"
 

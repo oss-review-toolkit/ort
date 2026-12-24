@@ -101,7 +101,8 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         // Some SBT projects do not have a build file in their root, but they still require "sbt" to be run from the
         // project's root directory. In order to determine the root directory, use the common prefix of all
@@ -128,6 +129,9 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
             buildList {
                 addAll(DEFAULT_SBT_OPTIONS)
 
+                // Set the correct user home directory in some Docker scenarios.
+                add("-Duser.home=${Os.getUserHomeDirectory(environment)}".let { if (Os.isWindows) "\"$it\"" else it })
+
                 sbtVersion?.also {
                     add("--sbt-version")
                     add(it)
@@ -141,8 +145,11 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
 
         fun runSbt(vararg command: String) =
             suppressInput {
-                SbtCommand.run(workingDir, *getSbtOptions(config.sbtVersion, javaHome).toTypedArray(), *command)
-                    .requireSuccess()
+                SbtCommand.run(
+                    *getSbtOptions(config.sbtVersion, javaHome).toTypedArray(), *command,
+                    workingDir = workingDir,
+                    environment = environment
+                ).requireSuccess()
             }
 
         // Get the list of project names.
@@ -187,13 +194,22 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): PackageManagerResult =
         Maven(sbtMode = true).run {
-            beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+            beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
             // Simply pass on the list of POM files to Maven, ignoring the SBT build files here.
-            resolveDependencies(analysisRoot, definitionFiles, excludes, includes, analyzerConfig, labels).also {
+            resolveDependencies(
+                analysisRoot,
+                definitionFiles,
+                excludes,
+                includes,
+                analyzerConfig,
+                labels,
+                environment
+            ).also {
                 afterResolution(analysisRoot, definitionFiles)
             }
         }
@@ -204,7 +220,8 @@ class Sbt(override val descriptor: PluginDescriptor = SbtFactory.descriptor, pri
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ) = throw NotImplementedError() // This is not implemented in favor of overriding [resolveDependencies].
 }
 
@@ -226,10 +243,7 @@ private val DEFAULT_SBT_OPTIONS = listOfNotNull(
 
     // Disable the JLine terminal. Without this the JLine terminal can occasionally send a signal that causes the
     // parent process to suspend, for example IntelliJ can be suspended while running the SbtTest.
-    "-Djline.terminal=none",
-
-    // Set the correct user home dorectory in some Docker scenarios.
-    "-Duser.home=${Os.userHomeDirectory}"
+    "-Djline.terminal=none"
 ).map {
     if (Os.isWindows) "\"$it\"" else it
 }

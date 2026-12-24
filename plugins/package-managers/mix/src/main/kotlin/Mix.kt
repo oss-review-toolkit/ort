@@ -57,7 +57,8 @@ class Mix(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> =
         // Sort by path depth descending so children are analyzed before parents.
         // This ensures child project IDs are registered before parent dependencies are resolved.
@@ -69,7 +70,8 @@ class Mix(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
@@ -90,7 +92,8 @@ class Mix(
         }
 
         return try {
-            MixSbomCommand.run(workingDir, *args.toTypedArray()).requireSuccess()
+            MixSbomCommand.run(*args.toTypedArray(), workingDir = workingDir, environment = environment)
+                .requireSuccess()
 
             resolveDependencies(
                 analysisRoot,

@@ -75,7 +75,10 @@ import org.semver4j.Semver
 internal const val PROJECT_TYPE = "Gradle"
 internal const val PACKAGE_TYPE = "Maven"
 
-private val GRADLE_USER_HOME = Os.env["GRADLE_USER_HOME"]?.let { File(it) } ?: Os.userHomeDirectory.resolve(".gradle")
+/** Return the Gradle user home directory for the given [environment]. */
+private fun getGradleUserHome(environment: Map<String, String>): File =
+    Os.getVariable("GRADLE_USER_HOME", environment)?.let { File(it) }
+        ?: Os.getUserHomeDirectory(environment).resolve(".gradle")
 
 private val GRADLE_BUILD_FILES = listOf("build.gradle", "build.gradle.kts")
 private val GRADLE_SETTINGS_FILES = listOf("settings.gradle", "settings.gradle.kts")
@@ -124,9 +127,11 @@ class Gradle(
     /** A workspace reader that is backed by the local Gradle artifact cache. */
     private class GradleCacheReader : WorkspaceReader {
         private val workspaceRepository = WorkspaceRepository("gradle/remote-artifacts")
-        private val gradleCacheRoot = GRADLE_USER_HOME / "caches" / "modules-2" / "files-2.1"
+
+        lateinit var gradleUserHome: File
 
         override fun findArtifact(artifact: Artifact): File? {
+            val gradleCacheRoot = gradleUserHome / "caches" / "modules-2" / "files-2.1"
             val artifactRootDir = gradleCacheRoot / artifact.groupId / artifact.artifactId / artifact.version
 
             val artifactFiles = artifactRootDir.walk().filter {
@@ -157,7 +162,8 @@ class Gradle(
         override fun getRepository() = workspaceRepository
     }
 
-    private val mavenSupport = MavenSupport(GradleCacheReader())
+    private val gradleCacheReader = GradleCacheReader()
+    private val mavenSupport = MavenSupport(gradleCacheReader)
     private val dependencyHandler = GradleDependencyHandler(projectType, mavenSupport)
     private val graphBuilder = DependencyGraphBuilder(dependencyHandler)
 
@@ -173,7 +179,8 @@ class Gradle(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val projectDir = definitionFile.parentFile
         val isRootProject = GRADLE_SETTINGS_FILES.any { projectDir.resolve(it).isFile }
@@ -185,11 +192,17 @@ class Gradle(
         // Do not reset the root project directory for subprojects.
         if (isRootProject || isIndependentProject) rootProjectDir = projectDir
 
+        val gradleUserHome = getGradleUserHome(environment)
+        gradleCacheReader.gradleUserHome = gradleUserHome
+
         val gradleConnector = GradleConnector.newConnector()
 
         if (config.gradleVersion != null) {
             gradleConnector.useGradleVersion(config.gradleVersion)
         }
+
+        // Gradle does not take its user home from the variables that are set for a build.
+        if (gradleUserHome != getGradleUserHome(emptyMap())) gradleConnector.useGradleUserHomeDir(gradleUserHome)
 
         if (gradleConnector is DefaultGradleConnector) {
             // Note that the Gradle Tooling API always uses the Gradle daemon, see
@@ -200,7 +213,7 @@ class Gradle(
         // Gradle's default maximum heap is 512 MiB which is too low for bigger projects,
         // see https://docs.gradle.org/current/userguide/build_environment.html#sec:configuring_jvm_memory.
         // Set the value to empirically determined 8 GiB if no value is set in "~/.gradle/gradle.properties".
-        val jvmArgs = getGradleProperties()["org.gradle.jvmargs"].orEmpty()
+        val jvmArgs = getGradleProperties(gradleUserHome)["org.gradle.jvmargs"].orEmpty()
             .replace("MaxPermSize", "MaxMetaspaceSize") // Replace a deprecated JVM argument.
             .splitOnWhitespace()
             .mapTo(mutableListOf()) { it.unquote() }
@@ -219,8 +232,8 @@ class Gradle(
                 val stdout = ByteArrayOutputStream()
                 val stderr = ByteArrayOutputStream()
 
-                val environment = connection.model(BuildEnvironment::class.java).get()
-                val buildGradleVersion = Semver.coerce(environment.gradle.gradleVersion)
+                val buildEnvironment = connection.model(BuildEnvironment::class.java).get()
+                val buildGradleVersion = Semver.coerce(buildEnvironment.gradle.gradleVersion)
 
                 logger.info { "The project at '$projectDir' uses Gradle version $buildGradleVersion." }
 
@@ -245,11 +258,18 @@ class Gradle(
                             logger.info { "Setting Java home for project analysis to '$it'." }
                             setJavaHome(it)
                         }
+
+                        // Gradle does not merge the variables but replaces its whole environment with them.
+                        if (environment.isNotEmpty()) setEnvironmentVariables(Os.overlayEnvironment(environment))
                     }
                     .addJvmArguments(jvmArgs)
                     .setStandardOutput(stdout)
                     .setStandardError(stderr)
-                    .withArguments("-Duser.home=${Os.userHomeDirectory}", "--init-script", initScriptFile.path)
+                    .withArguments(
+                        "-Duser.home=${Os.getUserHomeDirectory(environment)}",
+                        "--init-script",
+                        initScriptFile.path
+                    )
                     .get()
 
                 if (stdout.size() > 0) {
@@ -319,8 +339,8 @@ class Gradle(
     }
 }
 
-private fun getGradleProperties(): Map<String, String> =
-    GRADLE_USER_HOME.resolve("gradle.properties")
+private fun getGradleProperties(gradleUserHome: File): Map<String, String> =
+    gradleUserHome.resolve("gradle.properties")
         .takeIf { it.isFile }
         ?.inputStream()
         ?.use { Properties().apply { load(it) } }

@@ -51,8 +51,8 @@ internal object PythonInspector : CommandLineTool {
 
     override fun getVersionRequirement(): RangeList = RangeListFactory.create("[0.9.2,)")
 
-    fun getSupportedPythonVersions(): List<String> {
-        val stderr = run("--python-version", "x").stderr
+    fun getSupportedPythonVersions(environment: Map<String, String>): List<String> {
+        val stderr = run("--python-version", "x", environment = environment).stderr
         val versions = stderr.substringAfter("'x' is not one of ").substringBeforeLast('.')
         return versions.split(',', ' ').mapNotNull { version ->
             version.takeIf { "." in it }?.removeSurrounding("'")
@@ -64,7 +64,8 @@ internal object PythonInspector : CommandLineTool {
         definitionFile: File,
         pythonVersion: String,
         operatingSystem: String,
-        analyzeSetupPyInsecurely: Boolean
+        analyzeSetupPyInsecurely: Boolean,
+        environment: Map<String, String>
     ): Result {
         val outputFile = createOrtTempFile(prefix = "python-inspector", suffix = ".json")
 
@@ -104,7 +105,7 @@ internal object PythonInspector : CommandLineTool {
             val processBinary = run(
                 *commandLineOptions.toTypedArray(),
                 workingDir = workingDir,
-                environment = mapOf("LC_ALL" to "en_US.UTF-8")
+                environment = environment + ("LC_ALL" to "en_US.UTF-8")
             )
 
             val binaryResult = if (processBinary.isSuccess) {
@@ -139,7 +140,7 @@ internal object PythonInspector : CommandLineTool {
             val processSource = run(
                 *(commandLineOptions + "--prefer-source").toTypedArray(),
                 workingDir = workingDir,
-                environment = mapOf("LC_ALL" to "en_US.UTF-8")
+                environment = environment + ("LC_ALL" to "en_US.UTF-8")
             )
 
             val sourceResult = if (processSource.isSuccess) {

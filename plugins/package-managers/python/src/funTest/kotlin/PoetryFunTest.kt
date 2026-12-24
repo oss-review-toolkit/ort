@@ -34,15 +34,15 @@ import org.ossreviewtoolkit.utils.test.matchExpectedResult
 class PoetryFunTest : WordSpec({
     "getPythonVersion()" should {
         "return the expected python version" {
-            getPythonVersion("~3.10") shouldBe "3.10"
-            getPythonVersion("^3.10,<3.11") shouldBe "3.10"
-            getPythonVersion("^3.10") shouldBe "3.14"
-            getPythonVersion("^3.11,<4.0") shouldBe "3.14"
-            getPythonVersion("^3.10,<4.0") shouldBe "3.14"
+            getPythonVersion("~3.10", emptyMap()) shouldBe "3.10"
+            getPythonVersion("^3.10,<3.11", emptyMap()) shouldBe "3.10"
+            getPythonVersion("^3.10", emptyMap()) shouldBe "3.14"
+            getPythonVersion("^3.11,<4.0", emptyMap()) shouldBe "3.14"
+            getPythonVersion("^3.10,<4.0", emptyMap()) shouldBe "3.14"
         }
 
         "return null if constraint cannot be satisfied" {
-            getPythonVersion("^3.10,<3.10") should beNull()
+            getPythonVersion("^3.10,<3.10", emptyMap()) should beNull()
         }
     }
 

@@ -39,12 +39,12 @@ private val json = Json {
 internal object NuGetInspector : CommandLineTool {
     override fun command(workingDir: File?) = "nuget-inspector"
 
-    override fun getVersion(workingDir: File?): String {
+    override fun getVersion(workingDir: File?, environment: Map<String, String>): String {
         // Work-around for https://github.com/aboutcode-org/nuget-inspector/issues/71.
         val version = run(
             *getVersionArguments().splitOnWhitespace().toTypedArray(),
             workingDir = workingDir,
-            environment = mapOf("NO_COLOR" to "1")
+            environment = environment + mapOf("NO_COLOR" to "1")
         )
 
         check(version.exitValue == 255)
@@ -53,10 +53,10 @@ internal object NuGetInspector : CommandLineTool {
     }
 
     /**
-     * Run the nuget-inspector CLI tool on the project with the given [definitionFile]. The optional [nugetConfig] may
-     * point to a configuration file that is not at the default location.
+     * Run the nuget-inspector CLI tool with the given [environment] on the project with the given [definitionFile]. If
+     * not null, [nugetConfig] points to a configuration file that is not at the default location.
      */
-    fun inspect(definitionFile: File, nugetConfig: File? = null): Result {
+    fun inspect(definitionFile: File, nugetConfig: File?, environment: Map<String, String>): Result {
         val workingDir = definitionFile.parentFile
         val outputFile = createOrtTempFile(prefix = "nuget-inspector", suffix = ".json")
 
@@ -79,7 +79,7 @@ internal object NuGetInspector : CommandLineTool {
         }
 
         return try {
-            run(workingDir, *commandLineOptions.toTypedArray()).requireSuccess()
+            run(*commandLineOptions.toTypedArray(), workingDir = workingDir, environment = environment).requireSuccess()
             outputFile.inputStream().use { json.decodeFromStream(it) }
         } finally {
             workingDir.resolve(".cache").safeDeleteRecursively()

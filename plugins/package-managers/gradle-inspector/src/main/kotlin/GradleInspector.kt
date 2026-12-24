@@ -73,8 +73,10 @@ private val GRADLE_BUILD_FILES = listOf("build.gradle", "build.gradle.kts")
 /** The names of Gradle (Groovy, Kotlin script) settings files for a Gradle build. */
 private val GRADLE_SETTINGS_FILES = listOf("settings.gradle", "settings.gradle.kts")
 
-/** The Gradle user home directory. */
-private val GRADLE_USER_HOME = Os.env["GRADLE_USER_HOME"]?.let { File(it) } ?: Os.userHomeDirectory.resolve(".gradle")
+/** Return the Gradle user home directory for the given [environment]. */
+private fun getGradleUserHome(environment: Map<String, String>): File =
+    Os.getVariable("GRADLE_USER_HOME", environment)?.let { File(it) }
+        ?: Os.getUserHomeDirectory(environment).resolve(".gradle")
 
 data class GradleInspectorConfig(
     /**
@@ -150,20 +152,22 @@ class GradleInspector(
         projectDir: File,
         excludes: Excludes,
         includes: Includes,
-        issues: MutableList<Issue>
+        issues: MutableList<Issue>,
+        environment: Map<String, String>
     ): OrtDependencyTreeModel =
         forProjectDirectory(projectDir).connect().use { connection ->
             val stdout = ByteArrayOutputStream()
             val stderr = ByteArrayOutputStream()
 
-            val gradleProperties = readGradleProperties(GRADLE_USER_HOME) + readGradleProperties(projectDir)
+            val gradleProperties = readGradleProperties(getGradleUserHome(environment)) +
+                readGradleProperties(projectDir)
             val jvmArgs = gradleProperties["org.gradle.jvmargs"].orEmpty()
                 .replace("MaxPermSize", "MaxMetaspaceSize") // Replace a deprecated JVM argument.
                 .splitOnWhitespace()
                 .map { it.unquote() }
 
-            val environment = connection.model(BuildEnvironment::class.java).get()
-            val buildGradleVersion = Semver.coerce(environment.gradle.gradleVersion)
+            val buildEnvironment = connection.model(BuildEnvironment::class.java).get()
+            val buildGradleVersion = Semver.coerce(buildEnvironment.gradle.gradleVersion)
 
             logger.info { "The project at '$projectDir' uses Gradle version $buildGradleVersion." }
 
@@ -207,12 +211,15 @@ class GradleInspector(
                         logger.info { "Setting Java home for project analysis to '$javaHome'. " }
                         setJavaHome(javaHome)
                     }
+
+                    // Gradle does not merge the variables but replaces its whole environment with them.
+                    if (environment.isNotEmpty()) setEnvironmentVariables(Os.overlayEnvironment(environment))
                 }
                 .setJvmArguments(jvmArgs)
                 .setStandardOutput(stdout)
                 .setStandardError(stderr)
                 .withArguments(
-                    "-Duser.home=${Os.userHomeDirectory}",
+                    "-Duser.home=${Os.getUserHomeDirectory(environment)}",
                     "--init-script",
                     extractInitScript(excludedScopes, includedScopes).path
                 )
@@ -241,7 +248,8 @@ class GradleInspector(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val projectDir = definitionFile.parentFile
 
@@ -250,6 +258,10 @@ class GradleInspector(
         if (config.gradleVersion != null) {
             gradleConnector.useGradleVersion(config.gradleVersion)
         }
+
+        // Gradle does not take its user home from the variables that are set for a build.
+        val gradleUserHome = getGradleUserHome(environment)
+        if (gradleUserHome != getGradleUserHome(emptyMap())) gradleConnector.useGradleUserHomeDir(gradleUserHome)
 
         if (gradleConnector is DefaultGradleConnector) {
             // Note that the Gradle Tooling API always uses the Gradle daemon, see
@@ -262,7 +274,7 @@ class GradleInspector(
         logger.info { "Resolving the dependency tree model via IPC from the Gradle Daemon..." }
 
         val dependencyTreeModel =
-            gradleConnector.getOrtDependencyTreeModel(projectDir, excludes, includes, issues)
+            gradleConnector.getOrtDependencyTreeModel(projectDir, excludes, includes, issues, environment)
         dependencyHandler.setTreeModel(dependencyTreeModel)
 
         logger.info { "Successfully retrieved the dependency tree model from the Gradle Daemon." }
