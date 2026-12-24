@@ -19,8 +19,18 @@
 
 package org.ossreviewtoolkit.plugins.packagemanagers.python
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+
+import java.io.IOException
+
+import org.ossreviewtoolkit.model.config.AnalyzerConfiguration
+import org.ossreviewtoolkit.model.config.Excludes
+import org.ossreviewtoolkit.model.config.Includes
+import org.ossreviewtoolkit.plugins.packagemanagers.python.utils.createPythonInspectorScript
 
 class PipTest : WordSpec({
     val supportedVersions = listOf("2.7", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14")
@@ -45,6 +55,27 @@ class PipTest : WordSpec({
 
         "return the version unchanged if the supported versions are unknown" {
             capPythonVersion("3.15", emptyList()) shouldBe "3.15"
+        }
+    }
+
+    "resolveDependencies()" should {
+        "cap the detected version to those supported by the python-inspector in the given environment" {
+            val toolDir = tempdir().apply { createPythonInspectorScript("'x' is not one of '3.98', '3.99'.") }
+            val projectDir = tempdir().apply { resolve(".python-version").writeText("3.100") }
+            val definitionFile = projectDir.resolve("requirements.txt").apply { writeText("") }
+
+            // The script always fails, but the message of the exception contains the arguments it was called with.
+            shouldThrow<IOException> {
+                PipFactory.create().resolveDependencies(
+                    projectDir,
+                    definitionFile,
+                    Excludes.EMPTY,
+                    Includes.EMPTY,
+                    AnalyzerConfiguration(),
+                    emptyMap(),
+                    mapOf("PATH" to toolDir.path)
+                )
+            }.message shouldContain "--python-version 399 "
         }
     }
 })

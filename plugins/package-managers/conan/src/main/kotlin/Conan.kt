@@ -139,11 +139,13 @@ class Conan(
 
     override val globsForDefinitionFiles = listOf("conanfile*.txt", "conanfile*.py")
 
+    private lateinit var environment: Map<String, String>
+
     private val handler by lazy {
-        if (command.getVersion().startsWith("1.")) {
-            ConanV1Handler(this)
+        if (command.getVersion(environment = environment).startsWith("1.")) {
+            ConanV1Handler(this, environment)
         } else {
-            ConanV2Handler(this)
+            ConanV2Handler(this, environment)
         }
     }
 
@@ -158,7 +160,8 @@ class Conan(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> =
         definitionFiles.mapNotNull { file ->
             file.takeUnless {
@@ -172,8 +175,9 @@ class Conan(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
-    ) = command.checkVersion()
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
+    ) = command.checkVersion(environment = environment)
 
     /** Primary method for resolving dependencies from [definitionFile]. */
     override fun resolveDependencies(
@@ -182,15 +186,19 @@ class Conan(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
-    ): List<ProjectAnalyzerResult> =
-        try {
+        labels: Map<String, String>,
+        environment: Map<String, String>
+    ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
+        return try {
             resolvedDependenciesInternal(analysisRoot, definitionFile, analyzerConfig.allowDynamicVersions)
         } finally {
             // Clear the inspection result cache, because we call "conan config install" for each definition file which
             // could overwrite the remotes and result in different metadata for packages with the same name and version.
             pkgInspectResults.clear()
         }
+    }
 
     private fun resolvedDependenciesInternal(
         analysisRoot: File,
@@ -257,7 +265,7 @@ class Conan(
     private fun configureRemoteAuthentication(conanConfig: File?) {
         // Install configuration from a local directory if available.
         conanConfig?.let {
-            command.run("config", "install", it.absolutePath).requireSuccess()
+            command.run("config", "install", it.absolutePath, environment = environment).requireSuccess()
         }
 
         val remotes = handler.listRemotes()

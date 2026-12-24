@@ -82,9 +82,10 @@ abstract class NodePackageManager(val managerType: NodePackageManagerType) : Pac
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
         val nodeModulesDirs = definitionFiles.mapNotNullTo(mutableSetOf()) { definitionFile ->
             definitionFile.resolveSibling(NODE_MODULES_DIRNAME).takeIf { it.isDirectory }?.also {
@@ -104,7 +105,8 @@ abstract class NodePackageManager(val managerType: NodePackageManagerType) : Pac
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         val enabledIds = analyzerConfig.determineEnabledPackageManagers().map { it.descriptor.id.uppercase() }
 

@@ -19,11 +19,17 @@
 
 package org.ossreviewtoolkit.utils.common
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.annotation.Tags
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.engine.spec.tempdir
 import io.kotest.extensions.system.withEnvironment
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+
+import java.io.File
+import java.io.IOException
 
 @Tags("RequiresExternalTool")
 class ProcessCaptureFunTest : StringSpec({
@@ -71,4 +77,58 @@ class ProcessCaptureFunTest : StringSpec({
 
         proc.commandLine shouldContain MaskedString.DEFAULT_MASK
     }
+
+    "Explicit environment variables should not be filtered" {
+        withEnvironment("INHERITED_PASSWORD" to "scott") {
+            val env = mapOf("EXPLICIT_PASSWORD" to "tiger")
+            val proc = if (Os.isWindows) {
+                ProcessCapture("cmd.exe", "/c", "echo %INHERITED_PASSWORD%:%EXPLICIT_PASSWORD%", environment = env)
+            } else {
+                ProcessCapture("sh", "-c", "echo \$INHERITED_PASSWORD:\$EXPLICIT_PASSWORD", environment = env)
+            }
+
+            proc.exitValue shouldBe 0
+            proc.stdout.trimEnd() shouldBe if (Os.isWindows) "%INHERITED_PASSWORD%:tiger" else ":tiger"
+        }
+    }
+
+    "A bare command should be found in the given PATH" {
+        val toolDir = tempdir().apply { createScript("ort-test-tool", "echo found") }
+        val env = mapOf("PATH" to "$toolDir${File.pathSeparator}${Os.env["PATH"]}")
+
+        val proc = ProcessCapture("ort-test-tool", environment = env)
+
+        proc.exitValue shouldBe 0
+        proc.stdout.trimEnd() shouldBe "found"
+    }
+
+    "A bare command that is not in the given PATH should fail even if the system has it" {
+        val command = if (Os.isWindows) "cmd.exe" else "sh"
+
+        shouldThrow<IOException> {
+            ProcessCapture(command, environment = mapOf("PATH" to tempdir().path))
+        }.message shouldContain command
+    }
+
+    "A given PATH should replace the inherited Path on Windows".config(enabled = Os.isWindows) {
+        val path = "C:\\ort-test${File.pathSeparator}${Os.env["PATH"]}"
+
+        val proc = ProcessCapture("cmd.exe", "/c", "set", environment = mapOf("PATH" to path))
+
+        proc.exitValue shouldBe 0
+        proc.stdout.lines().filter { it.startsWith("PATH=", ignoreCase = true) } shouldContainExactly
+            listOf("PATH=$path")
+    }
 })
+
+/** Create a script called [name] that runs the [command] and that can be started via the PATH. */
+internal fun File.createScript(name: String, command: String) {
+    if (Os.isWindows) {
+        resolve("$name.cmd").writeText("@$command\r\n")
+    } else {
+        resolve(name).apply {
+            writeText("#!/bin/sh\n$command\n")
+            setExecutable(true)
+        }
+    }
+}

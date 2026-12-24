@@ -54,7 +54,14 @@ import org.ossreviewtoolkit.utils.ort.showStackTrace
 typealias ManagedProjectFiles = Map<PackageManager, List<File>>
 typealias ProjectResults = Map<File, List<ProjectAnalyzerResult>>
 
-/** A class to represent a package manager that handles projects of the given [projectType]. */
+/**
+ * A class to represent a package manager that handles projects of the given [projectType].
+ *
+ * An instance serves a single analysis, so all calls to its functions are given the same configuration and the same
+ * environment. The environment contains variables to add to or change in the environment of the system. Implementations
+ * have to pass it on to every command line tool they run and every package manager they create, and to use it when
+ * reading environment variables themselves, see `Os.getVariable()` and `Os.getUserHomeDirectory()`.
+ */
 abstract class PackageManager(val projectType: String) : Plugin {
     companion object {
         private val PACKAGE_MANAGER_DIRECTORIES = setOf(
@@ -252,11 +259,15 @@ abstract class PackageManager(val projectType: String) : Plugin {
         }
     }
 
-    /** Optional mapping of found [definitionFiles] before dependency resolution. */
+    /**
+     * Optional mapping of found [definitionFiles] before dependency resolution. Any tools must be run with the given
+     * [environment].
+     */
     open fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String> = emptyMap()
     ): List<File> = definitionFiles
 
     /**
@@ -274,9 +285,14 @@ abstract class PackageManager(val projectType: String) : Plugin {
     /**
      * Optional step to run before dependency resolution, like checking for prerequisites. This function is called
      * before [resolveDependencies] is called for any enabled package manager. It does not respect any "mustRunAfter"
-     * configuration.
+     * configuration. Any tools must be run with the given [environment].
      */
-    open fun beforeResolution(analysisRoot: File, definitionFiles: List<File>, analyzerConfig: AnalyzerConfiguration) {}
+    open fun beforeResolution(
+        analysisRoot: File,
+        definitionFiles: List<File>,
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String> = emptyMap()
+    ) {}
 
     /**
      * Optional step to run after dependency resolution, like cleaning up temporary files. This function is called after
@@ -298,7 +314,7 @@ abstract class PackageManager(val projectType: String) : Plugin {
      * for all [definitionFiles] which were found by searching the [analysisRoot] directory. By convention, the
      * [definitionFiles] must be absolute. The given [labels] are parameters to the overall analysis of the project and
      * to further stages. They are not interpreted by ORT, but can be used to configure behavior of custom package
-     * manager implementations.
+     * manager implementations. Any tools must be run with the given [environment].
      */
     @Suppress("LongParameterList")
     open fun resolveDependencies(
@@ -307,7 +323,8 @@ abstract class PackageManager(val projectType: String) : Plugin {
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String> = emptyMap()
     ): PackageManagerResult {
         definitionFiles.forEach { definitionFile ->
             requireNotNull(definitionFile.relativeToOrNull(analysisRoot)) {
@@ -324,8 +341,15 @@ abstract class PackageManager(val projectType: String) : Plugin {
 
             val duration = measureTime {
                 runCatching {
-                    result[definitionFile] =
-                        resolveDependencies(analysisRoot, definitionFile, excludes, includes, analyzerConfig, labels)
+                    result[definitionFile] = resolveDependencies(
+                        analysisRoot,
+                        definitionFile,
+                        excludes,
+                        includes,
+                        analyzerConfig,
+                        labels,
+                        environment
+                    )
                 }.onFailure {
                     it.showStackTrace()
 
@@ -361,6 +385,7 @@ abstract class PackageManager(val projectType: String) : Plugin {
      * one result for each project found in the definition file. The [excludes] define which scopes should be excluded
      * from analysis. The given [labels] are parameters to the overall analysis of the project and to further stages.
      * They are not interpreted by ORT, but can be used to configure behavior of custom package manager implementations.
+     * Any tools must be run with the given [environment].
      */
     abstract fun resolveDependencies(
         analysisRoot: File,
@@ -368,7 +393,8 @@ abstract class PackageManager(val projectType: String) : Plugin {
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String> = emptyMap()
     ): List<ProjectAnalyzerResult>
 
     protected fun requireLockfileForStableVersions(

@@ -55,7 +55,8 @@ private class TestCycloneDxPackageManager : CycloneDxPackageManager("TestCyclone
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> =
         resolveDependencies(
             analysisRoot,

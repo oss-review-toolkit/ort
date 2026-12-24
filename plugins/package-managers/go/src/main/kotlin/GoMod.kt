@@ -112,15 +112,18 @@ class GoMod(
         }
     }
 
+    private lateinit var environment: Map<String, String>
+
     private fun runGo(projectDir: File, vararg args: CharSequence) =
-        GoCommand.run(*args, workingDir = projectDir, environment = goEnvironment).requireSuccess()
+        GoCommand.run(*args, workingDir = projectDir, environment = environment + goEnvironment).requireSuccess()
 
     override val globsForDefinitionFiles = listOf("go.mod")
 
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> =
         definitionFiles.filterNot { definitionFile ->
             "vendor" in definitionFile
@@ -136,8 +139,11 @@ class GoMod(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val projectDir = definitionFile.parentFile
 
         stashDirectories(projectDir / "vendor").use { _ ->

@@ -77,9 +77,15 @@ class Bun(override val descriptor: PluginDescriptor = BunFactory.descriptor) :
     NodePackageManager(NodePackageManagerType.BUN) {
     override val globsForDefinitionFiles = listOf(NodePackageManagerType.DEFINITION_FILE)
 
+    private lateinit var environment: Map<String, String>
+
     private val moduleInfoResolver = ModuleInfoResolver.create { workingDir, moduleId ->
         runCatching {
-            val process = NpmCommand.DEFAULT.run(workingDir, "info", "--json", moduleId).requireSuccess()
+            val process = NpmCommand.DEFAULT.run(
+                "info", "--json", moduleId,
+                workingDir = workingDir,
+                environment = environment
+            ).requireSuccess()
             parsePackageJson(process.stdout)
         }.onFailure { e ->
             logger.warn { "Error getting module info for $moduleId: ${e.message.orEmpty()}" }
@@ -93,14 +99,15 @@ class Bun(override val descriptor: PluginDescriptor = BunFactory.descriptor) :
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
-        BunCommand.checkVersion()
+        BunCommand.checkVersion(environment = environment)
 
         // NPM's listing machinery is used to resolve dependencies of Bun projects.
-        NpmCommand.DEFAULT.checkVersion()
+        NpmCommand.DEFAULT.checkVersion(environment = environment)
     }
 
     override fun resolveDependencies(
@@ -109,8 +116,11 @@ class Bun(override val descriptor: PluginDescriptor = BunFactory.descriptor) :
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val workingDir = definitionFile.parentFile
 
         moduleInfoResolver.workingDir = workingDir
@@ -146,7 +156,11 @@ class Bun(override val descriptor: PluginDescriptor = BunFactory.descriptor) :
     }
 
     private fun listModules(workingDir: File, issues: MutableList<Issue>): ModuleInfo {
-        val listProcess = NpmCommand.DEFAULT.run(workingDir, "list", "--depth", "Infinity", "--json", "--long")
+        val listProcess = NpmCommand.DEFAULT.run(
+            "list", "--depth", "Infinity", "--json", "--long",
+            workingDir = workingDir,
+            environment = environment
+        )
 
         issues += listProcess.extractNpmIssues(descriptor.displayName).map { issue ->
             // NPM's version validation does not understand Bun-specific version specifiers like the "workspace:"
@@ -171,7 +185,11 @@ class Bun(override val descriptor: PluginDescriptor = BunFactory.descriptor) :
             "--frozen-lockfile".takeIf { managerType.hasLockfile(workingDir) }
         )
 
-        BunCommand.run(workingDir, "install", *options.toTypedArray()).requireSuccess()
+        BunCommand.run(
+            "install", *options.toTypedArray(),
+            workingDir = workingDir,
+            environment = environment
+        ).requireSuccess()
     }
 
     private fun requestAllPackageDetails(projectModuleInfo: ModuleInfo, scopes: Set<Scope>) {

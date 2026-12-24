@@ -70,8 +70,9 @@ class Pipenv(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
-    ) = PipenvCommand.checkVersion()
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
+    ) = PipenvCommand.checkVersion(environment = environment)
 
     override fun resolveDependencies(
         analysisRoot: File,
@@ -79,7 +80,8 @@ class Pipenv(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         // For an overview, dependency resolution involves the following steps:
         // 1. Generate "requirements.txt" file with `pipenv` command
@@ -90,16 +92,25 @@ class Pipenv(
 
         logger.info { "Generating '${requirementsFile.name}' file in '$workingDir' directory..." }
 
-        val requirements = if (Semver(PipenvCommand.getVersion()) >= REQUIREMENTS_COMMAND_VERSION) {
-            PipenvCommand.run(workingDir, "requirements")
+        val pipenvVersion = PipenvCommand.getVersion(environment = environment)
+        val requirements = if (Semver(pipenvVersion) >= REQUIREMENTS_COMMAND_VERSION) {
+            PipenvCommand.run("requirements", workingDir = workingDir, environment = environment)
         } else {
-            PipenvCommand.run(workingDir, "lock", "--requirements")
+            PipenvCommand.run("lock", "--requirements", workingDir = workingDir, environment = environment)
         }.requireSuccess().stdout
 
         requirementsFile.writeText(requirements)
 
         return Pip(config = config, projectType = projectType)
-            .resolveDependencies(analysisRoot, requirementsFile, excludes, includes, analyzerConfig, labels)
+            .resolveDependencies(
+                analysisRoot,
+                requirementsFile,
+                excludes,
+                includes,
+                analyzerConfig,
+                labels,
+                environment
+            )
             .also { requirementsFile.delete() }
     }
 }

@@ -99,7 +99,8 @@ class Cargo(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         fun File.isVirtualWorkspace(): Boolean {
             var foundWorkspace = false
@@ -128,13 +129,14 @@ class Cargo(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
         // A null target stands for all targets. Handle an empty list like an unset option.
         val targets = config.targets.orEmpty().ifEmpty { listOf(null) }
-        val metadataForTarget = targets.associateWith { getMetadata(definitionFile, it) }
+        val metadataForTarget = targets.associateWith { getMetadata(definitionFile, it, environment) }
 
         // The properties used from here on do not depend on the target.
         val metadata = metadataForTarget.values.first()
@@ -206,7 +208,7 @@ private val logger = loggerOf(MethodHandles.lookup().lookupClass())
  * Return the metadata for the project defined by [definitionFile]. If a [target] triple is given, the dependency graph
  * only contains the dependencies for that target, otherwise it contains the dependencies for all targets.
  */
-private fun getMetadata(definitionFile: File, target: String?): CargoMetadata {
+private fun getMetadata(definitionFile: File, target: String?, environment: Map<String, String>): CargoMetadata {
     val args = listOfNotNull(
         "metadata",
         "--format-version=1",
@@ -214,7 +216,8 @@ private fun getMetadata(definitionFile: File, target: String?): CargoMetadata {
         target?.let { "--filter-platform=$it" }
     )
 
-    val metadata = json.decodeFromString<CargoMetadata>(CargoCommand.run(*args.toTypedArray()).requireSuccess().stdout)
+    val process = CargoCommand.run(*args.toTypedArray(), environment = environment).requireSuccess()
+    val metadata = json.decodeFromString<CargoMetadata>(process.stdout)
 
     logger.debug {
         "Metadata for ${target ?: "all targets"} has ${metadata.packages.size} packages and / or projects."

@@ -52,9 +52,7 @@ data class Environment(
 
     /** Map of selected environment variables that might be relevant for debugging. */
     @JsonPropertyOrder(alphabetic = true)
-    val variables: Map<String, String> = RELEVANT_VARIABLES.mapNotNull { key ->
-        Os.env[key]?.let { value -> key to value }
-    }.toMap()
+    val variables: Map<String, String> = getRelevantVariables(emptyMap())
 ) {
     companion object {
         /** The version of Java used to build ORT. */
@@ -93,6 +91,15 @@ data class Environment(
             "ANDROID_HOME",
             "GOPATH"
         )
+
+        /**
+         * Return the variables that might be relevant for debugging, where values in [environment] win over those of
+         * the system.
+         */
+        fun getRelevantVariables(environment: Map<String, String>): Map<String, String> =
+            RELEVANT_VARIABLES.mapNotNull { key ->
+                Os.getVariable(key, environment)?.let { value -> key to value }
+            }.toMap()
     }
 
     /**

@@ -52,7 +52,8 @@ class Rebar3(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
@@ -65,11 +66,12 @@ class Rebar3(
 
         return try {
             BombomCommand.run(
-                workingDir,
                 // Force overwriting the empty file created by "createOrtTempFile()".
                 "--force",
                 "--format", "json",
-                "--output", bomFile.absolutePath
+                "--output", bomFile.absolutePath,
+                workingDir = workingDir,
+                environment = environment
             ).requireSuccess()
 
             resolveDependencies(

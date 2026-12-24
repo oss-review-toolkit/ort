@@ -43,11 +43,15 @@ import org.ossreviewtoolkit.utils.ort.createOrtTempDir
 
 /**
  * A Conan version handler for Conan 2. [conan] is a back-reference to the Conan package manager, to be able to run
- * commands or call common functions.
+ * commands with the given [environment] or call common functions.
  */
-internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
+internal class ConanV2Handler(
+    private val conan: Conan,
+    private val environment: Map<String, String>
+) : ConanVersionHandler {
     override fun getConanHome(): File =
-        Os.env["CONAN_HOME"]?.let { File(it) } ?: Os.userHomeDirectory.resolve(".conan2")
+        Os.getVariable("CONAN_HOME", environment)?.let { File(it) }
+            ?: Os.getUserHomeDirectory(environment).resolve(".conan2")
 
     override fun getConanPackageStoragePath(): File = getConanHome().resolve("p")
 
@@ -56,7 +60,7 @@ internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
 
         // Create a default build profile.
         if (!getConanHome().resolve("profiles/default").isFile) {
-            conan.command.run(workingDir, "profile", "detect")
+            conan.command.run("profile", "detect", workingDir = workingDir, environment = environment)
         }
 
         val extraArgs = buildList {
@@ -77,7 +81,6 @@ internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
         val jsonFile = createOrtTempDir().resolve("info.json")
 
         conan.command.run(
-            workingDir,
             "graph",
             "info",
             "-cc",
@@ -87,7 +90,9 @@ internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
             "--out-file",
             jsonFile.absolutePath,
             *extraArgs,
-            definitionFile.name
+            definitionFile.name,
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
         val pkgInfosV2 = parsePackageInfosV2(jsonFile).also { jsonFile.parentFile.safeDeleteRecursively() }
@@ -126,7 +131,7 @@ internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
     override fun listRemotes(): List<Pair<String, String>> {
         val remoteList = runCatching {
             // List configured remotes in JSON format.
-            conan.command.run("remote", "list", "-f", "json").requireSuccess()
+            conan.command.run("remote", "list", "-f", "json", environment = environment).requireSuccess()
         }.getOrElse {
             logger.warn { "Failed to list remotes." }
             return emptyList()
@@ -150,26 +155,29 @@ internal class ConanV2Handler(private val conan: Conan) : ConanVersionHandler {
         } else {
             // For Conan 2, "conan inspect" need the path of the reference. See https://github.com/conan-io/conan/issues/12532.
             conan.command.run(
-                workingDir,
                 "cache",
                 "path",
-                pkgName
+                pkgName,
+                workingDir = workingDir,
+                environment = environment
             ).requireSuccess().stdout.trim()
         }
 
         conan.command.run(
-            workingDir,
             "inspect",
             path,
             "-f",
             "json",
             "--out-file",
-            jsonFile.absolutePath
+            jsonFile.absolutePath,
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
     }
 
     override fun authenticate(remote: String, username: MaskedString, password: MaskedString) {
-        conan.command.run("remote", "login", "-p", password, remote, username).requireSuccess()
+        conan.command.run("remote", "login", "-p", password, remote, username, environment = environment)
+            .requireSuccess()
     }
 
     /** Return the map of packages and their identifiers which are contained in [pkgInfos]. */
