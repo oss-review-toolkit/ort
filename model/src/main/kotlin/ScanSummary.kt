@@ -147,18 +147,21 @@ data class ScanSummary(
 }
 
 /**
- * Set the `affectedPath` for scan timeout errors if it is null. This way scan results which have been created before
- * the `affectedPath` was introduced will still have that property set.
+ * Set the `affectedPath` for scan errors about a single file if it is null. This way scan results which have been
+ * created before the `affectedPath` was set for these errors will still have that property set.
  */
 internal class IssueListConverter : StdConverter<List<Issue>, List<Issue>>() {
     override fun convert(issues: List<Issue>): List<Issue> =
         issues.map { issue ->
             if (issue.affectedPath != null) return@map issue
-            val match = TIMEOUT_ERROR_REGEX.matchEntire(issue.message) ?: return@map issue
+            val match = FILE_SCAN_ERROR_REGEX.matchEntire(issue.message) ?: return@map issue
 
             @Suppress("UnsafeCallOnNullableType")
             issue.copy(affectedPath = match.groups["file"]!!.value)
         }
 }
 
-private val TIMEOUT_ERROR_REGEX = Regex("ERROR: Timeout after (\\d+) seconds while scanning file '(?<file>.+)'.")
+private val FILE_SCAN_ERROR_REGEX = Regex(
+    """ERROR: (Timeout after \d+ seconds|\w+Error) while scanning file '(?<file>.+?)'( \(.*\))?\.""",
+    RegexOption.DOT_MATCHES_ALL
+)
