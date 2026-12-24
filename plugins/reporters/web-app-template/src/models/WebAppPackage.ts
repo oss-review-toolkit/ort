@@ -78,6 +78,8 @@ class WebAppPackage {
 
     #concludedSpdxSimpleExpressions: ReadonlySet<SpdxSimpleLicenseExpression> | undefined;
 
+    #cpe: string | undefined;
+
     #curations: WebAppPackageCuration[] | undefined;
 
     #curationsAsYaml: string | null | undefined;
@@ -219,6 +221,10 @@ class WebAppPackage {
 
             if (obj.concluded_license || obj.concludedLicense) {
                 this.#concludedLicense = obj.concluded_license || obj.concludedLicense;
+            }
+
+            if (obj.cpe) {
+                this.#cpe = obj.cpe;
             }
 
             if (obj.curations) {
@@ -473,6 +479,17 @@ class WebAppPackage {
         }
 
         return this.#curations;
+    }
+
+    get cpe(): string | undefined {
+        return this.#cpe;
+    }
+
+    get IsModified(): boolean | undefined {
+        return this.curations?.reduce<boolean | undefined>(
+            (value, curation) => curation.curations?.isModified ?? value,
+            undefined,
+        );
     }
 
     get curationsAsYaml(): string | null | undefined {
