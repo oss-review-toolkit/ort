@@ -73,6 +73,12 @@ fun interface SpdxLicenseTextProvider {
 class ScanCodeLicenseTextProvider : SpdxLicenseTextProvider {
     private val url = "https://scancode-licensedb.aboutcode.org"
 
+    /**
+     * The IDs of licenses whose ScanCode texts are incomplete. The LGPL-3.0 incorporates the terms of the GPL-3.0, but
+     * other than the texts from SPDX, those from ScanCode do not contain the text of the GPL-3.0.
+     */
+    private val incompleteLicenseIds = setOf("LGPL-3.0-only", "LGPL-3.0-or-later")
+
     private val spdxIdToScanCodeKeyMap: Map<String, String> by lazy {
         val jsonSlurper = JsonSlurper()
         val url = URI("https://scancode-licensedb.aboutcode.org/index.json").toURL()
@@ -90,6 +96,8 @@ class ScanCodeLicenseTextProvider : SpdxLicenseTextProvider {
     }
 
     override fun getLicenseUrl(info: LicenseInfo): URI? {
+        if (info.id in incompleteLicenseIds) return null
+
         val key = spdxIdToScanCodeKeyMap[info.id] ?: return null
         return URI("$url/$key.LICENSE")
     }

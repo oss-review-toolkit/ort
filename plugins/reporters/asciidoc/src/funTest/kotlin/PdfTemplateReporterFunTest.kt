@@ -53,7 +53,7 @@ class PdfTemplateReporterFunTest : StringSpec({
                     String(header) shouldBe "%PDF"
                 }
 
-                reportFile.length() should beInRange(152000L..156000L)
+                reportFile.length() should beInRange(270000L..274000L)
             }
         }
     }
