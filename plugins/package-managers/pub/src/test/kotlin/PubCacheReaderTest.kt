@@ -46,7 +46,7 @@ class PubCacheReaderTest : WordSpec({
     val localPackagePathAbsolute = ABSOLUTE_PATH
     val localPackagePathRelative = ABSOLUTE_PATH.resolve(RELATIVE_PATH)
 
-    val reader = PubCacheReader()
+    val reader = PubCacheReader(emptyMap())
 
     beforeSpec {
         gitPackageCacheDir.safeMkdirs()
@@ -152,6 +152,25 @@ class PubCacheReaderTest : WordSpec({
             )
 
             reader.findProjectRoot(packageInfo, ABSOLUTE_PATH) shouldBe localPackagePathAbsolute
+        }
+
+        "prefer the cache directory of the given environment" {
+            val givenPubCacheDir = tempdir()
+            val packageDir = givenPubCacheDir.resolve("hosted/oss-review-toolkit.org/$PACKAGE_NAME-$PACKAGE_VERSION")
+            packageDir.safeMkdirs()
+            val packageInfo = PackageInfo(
+                dependency = "transitive",
+                description = PackageInfo.Description(
+                    name = PACKAGE_NAME,
+                    url = "https://oss-review-toolkit.org"
+                ),
+                source = "hosted",
+                version = PACKAGE_VERSION
+            )
+
+            val givenReader = PubCacheReader(mapOf("PUB_CACHE" to givenPubCacheDir.path))
+
+            givenReader.findProjectRoot(packageInfo, ABSOLUTE_PATH) shouldBe packageDir
         }
     }
 })

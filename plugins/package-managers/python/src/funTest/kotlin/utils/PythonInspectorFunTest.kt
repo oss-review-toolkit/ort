@@ -34,7 +34,7 @@ class PythonInspectorFunTest : StringSpec({
     val projectsDir = getAssetFile("projects")
 
     "python-inspector can be queried for its supported Python versions" {
-        PythonInspector.getSupportedPythonVersions() should containAll(
+        PythonInspector.getSupportedPythonVersions(emptyMap()) should containAll(
             "2.7", "3.6", "3.7", "3.8", "3.9", "3.10", DEFAULT_PYTHON_VERSION
         )
     }
@@ -49,7 +49,8 @@ class PythonInspectorFunTest : StringSpec({
                 definitionFile = definitionFile,
                 pythonVersion = "27",
                 operatingSystem = "linux",
-                analyzeSetupPyInsecurely = true
+                analyzeSetupPyInsecurely = true,
+                environment = emptyMap()
             )
         } finally {
             workingDir.resolve(".cache").safeDeleteRecursively()
@@ -70,7 +71,8 @@ class PythonInspectorFunTest : StringSpec({
                 definitionFile = definitionFile,
                 pythonVersion = "311",
                 operatingSystem = "linux",
-                analyzeSetupPyInsecurely = false
+                analyzeSetupPyInsecurely = false,
+                environment = emptyMap()
             )
         } finally {
             workingDir.resolve(".cache").safeDeleteRecursively()

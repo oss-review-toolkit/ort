@@ -55,13 +55,20 @@ class NpmTest : WordSpec({
             mockkObject(NpmCommand)
             try {
                 val npm = NpmFactory.create(legacyPeerDeps = true)
+                val environment = mapOf("ORT_TEST_VARIABLE" to "given")
 
                 val process = mockk<ProcessCapture>()
                 every { process.isError } returns true
                 every { process.stdout } returns ""
                 every { process.stderr } returns errorText
-                every { NpmCommand.DEFAULT.run(workingDir, "install", *anyVararg()) } returns process
-                every { NpmCommand.DEFAULT.checkVersion() } just runs
+                every {
+                    NpmCommand.DEFAULT.run(
+                        "install", *anyVararg(),
+                        workingDir = workingDir,
+                        environment = environment
+                    )
+                } returns process
+                every { NpmCommand.DEFAULT.checkVersion(environment = environment) } just runs
 
                 val results = npm.resolveDependencies(
                     workingDir,
@@ -69,7 +76,8 @@ class NpmTest : WordSpec({
                     Excludes.EMPTY,
                     Includes.EMPTY,
                     AnalyzerConfiguration(allowDynamicVersions = true),
-                    emptyMap()
+                    emptyMap(),
+                    environment
                 )
 
                 results shouldHaveSize 1

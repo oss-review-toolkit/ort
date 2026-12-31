@@ -29,7 +29,9 @@ import org.jruby.util.collections.ClassValue
 
 import org.ossreviewtoolkit.utils.common.Os
 
-internal val SCRIPT_ENVIRONMENT = mapOf("BUNDLE_PATH" to "${Os.userHomeDirectory}/.bundle")
+/** Return the given [environment] extended by the variables that all scripts need. */
+internal fun createScriptEnvironment(environment: Map<String, String>): Map<String, String> =
+    environment + ("BUNDLE_PATH" to "${Os.getUserHomeDirectory(environment)}/.bundle")
 
 /**
  * Run the given Ruby [script] in the given [workingDir] and with the given [environment] (which gets merged with the
@@ -41,7 +43,7 @@ internal fun runScript(
     script: String,
     pathType: PathType? = null,
     workingDir: File? = null,
-    environment: Map<String, String> = emptyMap()
+    environment: Map<String, String>
 ): Any? {
     // By default, JRuby stores Java integration data in a way that keeps every runtime that was ever created reachable,
     // which leaks memory as each script runs in its own runtime. Force a storage type that is owned by the runtime.
@@ -52,7 +54,7 @@ internal fun runScript(
     return try {
         if (workingDir != null) container.currentDirectory = workingDir.path
 
-        container.environment.putAll(environment)
+        container.environment = Os.overlayEnvironment(environment)
 
         if (pathType != null) {
             container.runScriptlet(pathType, script)

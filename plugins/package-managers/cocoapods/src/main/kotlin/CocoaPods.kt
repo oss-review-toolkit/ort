@@ -88,8 +88,9 @@ class CocoaPods(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
-    ) = CocoaPodsCommand.checkVersion()
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
+    ) = CocoaPodsCommand.checkVersion(environment = environment)
 
     override fun resolveDependencies(
         analysisRoot: File,
@@ -97,17 +98,24 @@ class CocoaPods(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> =
-        stashDirectories(Os.userHomeDirectory / ".cocoapods" / "repos").use {
+        stashDirectories(Os.getUserHomeDirectory(environment) / ".cocoapods" / "repos").use {
             // Ensure to use the CDN instead of the monolithic specs repo.
-            CocoaPodsCommand.run("repo", "add-cdn", "trunk", "https://cdn.cocoapods.org", "--allow-root")
-                .requireSuccess()
+            CocoaPodsCommand.run(
+                "repo", "add-cdn", "trunk", "https://cdn.cocoapods.org", "--allow-root",
+                environment = environment
+            ).requireSuccess()
 
-            resolveDependenciesInternal(analysisRoot, definitionFile)
+            resolveDependenciesInternal(analysisRoot, definitionFile, environment)
         }
 
-    private fun resolveDependenciesInternal(analysisRoot: File, definitionFile: File): List<ProjectAnalyzerResult> {
+    private fun resolveDependenciesInternal(
+        analysisRoot: File,
+        definitionFile: File,
+        environment: Map<String, String>
+    ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
         val lockfilePath = workingDir / LOCKFILE_FILENAME
         val issues = mutableListOf<Issue>()
@@ -133,7 +141,7 @@ class CocoaPods(
         if (lockfilePath.isFile) {
             val lockfile = lockfilePath.readText().parseLockfile().withResolvedPaths(lockfilePath)
 
-            dependencyHandler.setContext(lockfile)
+            dependencyHandler.setContext(lockfile, environment)
 
             graphBuilder.addDependencies(projectId, SCOPE_NAME, lockfile.getDirectDependencies())
         } else {

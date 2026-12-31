@@ -100,7 +100,8 @@ class Bundler(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
         // JRuby comes with Bundler as a default Gem, see e.g. [1]. Any manually installed Bundler version will only
         // take precedence if it is newer than JRuby's default version.
@@ -110,6 +111,7 @@ class Bundler(
         // [1]: https://github.com/jruby/jruby/blob/9.4.15.0/lib/pom.rb#L30
         // [2]: https://github.com/jruby/jruby/discussions/7403
 
+        val scriptEnvironment = createScriptEnvironment(environment)
         val lockfiles = definitionFiles.map { it.resolveSibling(BUNDLER_LOCKFILE_NAME) }.filter { it.isFile }
         val lockfilesBundlerVersion = lockfiles.mapNotNull {
             parseBundlerVersionFromLockfile(it)
@@ -128,7 +130,7 @@ class Bundler(
                     cmd.handle_options ["--no-document", "--user-install", "$BUNDLER_GEM_NAME:$bundlerVersion"]
                     cmd.execute
                 """.trimIndent()
-                val result = runScript(code, environment = SCRIPT_ENVIRONMENT) as Long
+                val result = runScript(code, environment = scriptEnvironment) as Long
                 check(result == 0L) { "Error code $result." }
             }.onSuccess {
                 logger.info { "Installing '$BUNDLER_GEM_NAME' version $bundlerVersion succeeded." }
@@ -139,7 +141,7 @@ class Bundler(
 
         runCatching {
             val code = "Gem::Specification.find_by_name('$BUNDLER_GEM_NAME').version.to_s"
-            runScript(code, environment = SCRIPT_ENVIRONMENT) as String
+            runScript(code, environment = scriptEnvironment) as String
         }.onSuccess { installedBundlerVersion ->
             logger.info { "Using '$BUNDLER_GEM_NAME' in version $installedBundlerVersion." }
         }.onFailure {
@@ -153,7 +155,8 @@ class Bundler(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
@@ -161,7 +164,7 @@ class Bundler(
             workingDir.resolve(BUNDLER_LOCKFILE_NAME).isFile
         }
 
-        val gemsInfo = resolveGemsInfo(definitionFile)
+        val gemsInfo = resolveGemsInfo(definitionFile, environment)
         val context = BundlerProjectContext(gemsInfo)
 
         val issues = mutableListOf<Issue>()
@@ -169,7 +172,7 @@ class Bundler(
         return with(parseProject(analysisRoot, definitionFile, gemsInfo)) {
             val projectId = Identifier(projectType, "", name, version)
 
-            getDependencyGroups(definitionFile).forEach { (groupName, gemNames) ->
+            getDependencyGroups(definitionFile, environment).forEach { (groupName, gemNames) ->
                 val dependencies = gemNames.mapNotNull { gemName ->
                     gemsInfo[gemName]?.let { BundlerDependency(it, context) } ?: run {
                         issues += createAndLogIssue(
@@ -202,28 +205,28 @@ class Bundler(
     override fun createPackageManagerResult(projectResults: Map<File, List<ProjectAnalyzerResult>>) =
         PackageManagerResult(projectResults, graphBuilder.build(), graphBuilder.packages())
 
-    private fun getScriptEnvironment(gemfile: File): Map<String, String> =
+    private fun getScriptEnvironment(gemfile: File, environment: Map<String, String>): Map<String, String> =
         buildMap {
-            putAll(SCRIPT_ENVIRONMENT)
+            putAll(createScriptEnvironment(environment))
             put("BUNDLE_GEMFILE", gemfile.absolutePath)
             put("ORT_BUNDLER_PLATFORM", config.platform)
         }
 
-    private fun getDependencyGroups(gemfile: File): Map<String, List<String>> {
+    private fun getDependencyGroups(gemfile: File, environment: Map<String, String>): Map<String, List<String>> {
         val groups = runScript(
             ROOT_DEPENDENCIES_SCRIPT_RESOURCE_NAME,
             PathType.CLASSPATH,
-            environment = getScriptEnvironment(gemfile)
+            environment = getScriptEnvironment(gemfile, environment)
         ).toString()
 
         return YAML.decodeFromString(groups)
     }
 
-    private fun resolveGemsInfo(gemfile: File): Map<String, GemInfo> {
+    private fun resolveGemsInfo(gemfile: File, environment: Map<String, String>): Map<String, GemInfo> {
         val specs = runScript(
             RESOLVE_DEPENDENCIES_SCRIPT_RESOURCE_NAME,
             PathType.CLASSPATH,
-            environment = getScriptEnvironment(gemfile)
+            environment = getScriptEnvironment(gemfile, environment)
         ).toString()
 
         // Guard against the case when a custom platform excludes all dependencies.

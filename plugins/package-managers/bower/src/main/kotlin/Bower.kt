@@ -63,8 +63,9 @@ class Bower(override val descriptor: PluginDescriptor = BowerFactory.descriptor)
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
-    ) = BowerCommand.checkVersion()
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
+    ) = BowerCommand.checkVersion(environment = environment)
 
     override fun resolveDependencies(
         analysisRoot: File,
@@ -72,12 +73,13 @@ class Bower(override val descriptor: PluginDescriptor = BowerFactory.descriptor)
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
         stashDirectories(workingDir / "bower_components").use { _ ->
-            val projectPackageInfo = getProjectPackageInfo(workingDir)
+            val projectPackageInfo = getProjectPackageInfo(workingDir, environment)
             val packageInfoForName = projectPackageInfo
                 .getTransitiveDependencies()
                 .associateBy { checkNotNull(it.pkgMeta.name) }
@@ -104,9 +106,13 @@ class Bower(override val descriptor: PluginDescriptor = BowerFactory.descriptor)
         PackageManagerResult(projectResults, graphBuilder.build(), graphBuilder.packages())
 }
 
-private fun getProjectPackageInfo(workingDir: File): PackageInfo {
-    BowerCommand.run(workingDir, "--allow-root", "install").requireSuccess()
-    val json = BowerCommand.run(workingDir, "--allow-root", "list", "--json").requireSuccess().stdout
+private fun getProjectPackageInfo(workingDir: File, environment: Map<String, String>): PackageInfo {
+    BowerCommand.run("--allow-root", "install", workingDir = workingDir, environment = environment).requireSuccess()
+    val json = BowerCommand.run(
+        "--allow-root", "list", "--json",
+        workingDir = workingDir,
+        environment = environment
+    ).requireSuccess().stdout
     return parsePackageInfoJson(json)
 }
 

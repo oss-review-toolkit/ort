@@ -92,8 +92,9 @@ class Stack(override val descriptor: PluginDescriptor = StackFactory.descriptor)
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
-    ) = StackCommand.checkVersion()
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
+    ) = StackCommand.checkVersion(environment = environment)
 
     override fun resolveDependencies(
         analysisRoot: File,
@@ -101,11 +102,12 @@ class Stack(override val descriptor: PluginDescriptor = StackFactory.descriptor)
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
-        val dependenciesForScopeName = SCOPE_NAMES.associateWith { listDependencies(workingDir, it) }
+        val dependenciesForScopeName = SCOPE_NAMES.associateWith { listDependencies(workingDir, it, environment) }
 
         val packageForName = dependenciesForScopeName.values.flatten()
             .distinctBy { it.name }
@@ -123,7 +125,7 @@ class Stack(override val descriptor: PluginDescriptor = StackFactory.descriptor)
         return listOf(ProjectAnalyzerResult(project, packages))
     }
 
-    private fun listDependencies(workingDir: File, scope: String): List<Dependency> {
+    private fun listDependencies(workingDir: File, scope: String, environment: Map<String, String>): List<Dependency> {
         val scopeOptions = listOfNotNull(
             "--$scope",
             // Disable the default inclusion of external dependencies if another scope than "external" is specified.
@@ -132,7 +134,9 @@ class Stack(override val descriptor: PluginDescriptor = StackFactory.descriptor)
 
         val dependenciesJson = StackCommand.run(
             // Use a hints file for global packages to not require installing the Glasgow Haskell Compiler (GHC).
-            "ls", "dependencies", "json", "--global-hints", *scopeOptions.toTypedArray(), workingDir = workingDir
+            "ls", "dependencies", "json", "--global-hints", *scopeOptions.toTypedArray(),
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess().stdout
 
         return dependenciesJson.parseDependencies()

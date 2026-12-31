@@ -39,10 +39,15 @@ import org.ossreviewtoolkit.utils.ort.createOrtTempDir
 
 /**
  * A Conan version handler for Conan 1. [conan] is a back-reference to the Conan package manager, to be able to run
- * commands or call common functions.
+ * commands with the given [environment] or call common functions.
  */
-internal class ConanV1Handler(private val conan: Conan) : ConanVersionHandler {
-    override fun getConanHome(): File = Os.env["CONAN_HOME"]?.let { File(it) } ?: Os.userHomeDirectory.resolve(".conan")
+internal class ConanV1Handler(
+    private val conan: Conan,
+    private val environment: Map<String, String>
+) : ConanVersionHandler {
+    override fun getConanHome(): File =
+        Os.getVariable("CONAN_HOME", environment)?.let { File(it) }
+            ?: Os.getUserHomeDirectory(environment).resolve(".conan")
 
     /**
      * This is where Conan caches downloaded packages [1]. Note that the package cache is not concurrent, and its layout
@@ -72,12 +77,13 @@ internal class ConanV1Handler(private val conan: Conan) : ConanVersionHandler {
         }
 
         conan.command.run(
-            workingDir,
             "info",
             definitionFile.name,
             "--json",
             jsonFile.absolutePath,
-            *extraArgs
+            *extraArgs,
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
         val pkgInfos = parsePackageInfosV1(jsonFile).also { jsonFile.parentFile.safeDeleteRecursively() }
@@ -104,7 +110,7 @@ internal class ConanV1Handler(private val conan: Conan) : ConanVersionHandler {
 
     override fun listRemotes(): List<Pair<String, String>> {
         val remoteList = runCatching {
-            conan.command.run("remote", "list", "--raw").requireSuccess()
+            conan.command.run("remote", "list", "--raw", environment = environment).requireSuccess()
         }.getOrElse {
             logger.warn { "Failed to list remotes." }
             return emptyList()
@@ -128,11 +134,18 @@ internal class ConanV1Handler(private val conan: Conan) : ConanVersionHandler {
     }
 
     override fun runInspectCommand(workingDir: File, pkgName: String, jsonFile: File) {
-        conan.command.run(workingDir, "inspect", pkgName, "--json", jsonFile.absolutePath).requireSuccess()
+        conan.command.run(
+            "inspect",
+            pkgName,
+            "--json",
+            jsonFile.absolutePath,
+            workingDir = workingDir,
+            environment = environment
+        ).requireSuccess()
     }
 
     override fun authenticate(remote: String, username: MaskedString, password: MaskedString) {
-        conan.command.run("user", "-r", remote, "-p", password, username).requireSuccess()
+        conan.command.run("user", "-r", remote, "-p", password, username, environment = environment).requireSuccess()
     }
 
     /** Return the map of packages and their identifiers which are contained in [pkgInfos]. */

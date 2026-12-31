@@ -68,7 +68,7 @@ internal object YarnCommand : CommandLineTool {
             *args,
             workingDir = workingDir,
             environment = environment.toMutableMap().apply {
-                if (NodeCommand.hasUseSystemCaOption) {
+                if (NodeCommand.hasUseSystemCaOption(environment)) {
                     compute("NODE_OPTIONS") { _, options ->
                         // Additional whitespaces do not matter when separating options.
                         "${options.orEmpty()} --use-system-ca"
@@ -88,8 +88,10 @@ class Yarn(override val descriptor: PluginDescriptor = YarnFactory.descriptor) :
     NodePackageManager(NodePackageManagerType.YARN) {
     override val globsForDefinitionFiles = listOf(NodePackageManagerType.DEFINITION_FILE)
 
+    private lateinit var environment: Map<String, String>
+
     private val moduleInfoResolver = ModuleInfoResolver.create { workingDir, moduleId ->
-        val process = YarnCommand.run(workingDir, "info", "--json", moduleId)
+        val process = YarnCommand.run("info", "--json", moduleId, workingDir = workingDir, environment = environment)
 
         parseYarnInfo(process.stdout, process.stderr)
     }
@@ -100,11 +102,12 @@ class Yarn(override val descriptor: PluginDescriptor = YarnFactory.descriptor) :
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
-        YarnCommand.checkVersion()
+        YarnCommand.checkVersion(environment = environment)
     }
 
     override fun resolveDependencies(
@@ -113,8 +116,11 @@ class Yarn(override val descriptor: PluginDescriptor = YarnFactory.descriptor) :
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val workingDir = definitionFile.parentFile
         moduleInfoResolver.workingDir = workingDir
         installDependencies(workingDir)
@@ -158,21 +164,23 @@ class Yarn(override val descriptor: PluginDescriptor = YarnFactory.descriptor) :
 
     private fun installDependencies(workingDir: File) =
         YarnCommand.run(
-            workingDir,
             "install",
             "--ignore-scripts",
             "--ignore-engines",
-            "--immutable"
+            "--immutable",
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
     private fun getWorkspaceModuleDirs(workingDir: File): Set<File> {
         val result = mutableSetOf(workingDir.absoluteFile)
 
         val process = YarnCommand.run(
-            workingDir,
             "workspaces",
             "--json",
-            "info"
+            "info",
+            workingDir = workingDir,
+            environment = environment
         )
 
         // If the package.json does not define a workspace, the command fails.
@@ -189,7 +197,8 @@ class Yarn(override val descriptor: PluginDescriptor = YarnFactory.descriptor) :
             Scope.DEV_DEPENDENCIES -> "--dev"
         }
 
-        val json = YarnCommand.run(workingDir, "list", "--json", scopeOption).requireSuccess().stdout
+        val json = YarnCommand.run("list", "--json", scopeOption, workingDir = workingDir, environment = environment)
+            .requireSuccess().stdout
 
         return parseYarnList(json)
     }

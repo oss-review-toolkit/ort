@@ -73,7 +73,8 @@ class GitHubAction(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         // Only keep workflows that are actually visible to GitHub.
         val [visible, invisible] = definitionFiles.partition {
@@ -96,7 +97,8 @@ class GitHubAction(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         projectVcs = processProjectVcs(definitionFile.parentFile)
 
@@ -108,7 +110,8 @@ class GitHubAction(
                 "scan", projectRoot.absolutePath,
                 // The default depth of 10 is a bit low; use a higher value that is effectively unlimited.
                 "--depth", "1000",
-                "--output", "json"
+                "--output", "json",
+                environment = environment
             ).requireSuccess()
 
             val abom = JSON.decodeFromString<Abom>(scanProcess.stdout)

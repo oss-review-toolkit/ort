@@ -58,7 +58,7 @@ internal object PnpmCommand : CommandLineTool {
             *args,
             workingDir = workingDir,
             environment = environment.toMutableMap().apply {
-                if (NodeCommand.hasUseSystemCaOption) {
+                if (NodeCommand.hasUseSystemCaOption(environment)) {
                     compute("NODE_OPTIONS") { _, options ->
                         // Additional whitespaces do not matter when separating options.
                         "${options.orEmpty()} --use-system-ca"
@@ -79,11 +79,17 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
     NodePackageManager(NodePackageManagerType.PNPM) {
     override val globsForDefinitionFiles = listOf(NodePackageManagerType.DEFINITION_FILE)
 
+    private lateinit var environment: Map<String, String>
+
     private val moduleInfoResolver = ModuleInfoResolver.create { workingDir, moduleId ->
         runCatching {
             // Note that pnpm does not actually implement the "info" subcommand itself, but just forwards to npm, see
             // https://github.com/pnpm/pnpm/issues/5935.
-            val process = PnpmCommand.run(workingDir, "info", "--json", moduleId).requireSuccess()
+            val process = PnpmCommand.run(
+                "info", "--json", moduleId,
+                workingDir = workingDir,
+                environment = environment
+            ).requireSuccess()
             parsePackageJson(process.stdout)
         }.onFailure { e ->
             logger.warn { "Error getting module info for $moduleId: ${e.message.orEmpty()}" }
@@ -97,11 +103,12 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
-        PnpmCommand.checkVersion()
+        PnpmCommand.checkVersion(environment = environment)
     }
 
     override fun resolveDependencies(
@@ -110,10 +117,13 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
-    ): List<ProjectAnalyzerResult> =
+        labels: Map<String, String>,
+        environment: Map<String, String>
+    ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         // Handle file creation or changes caused by executing 'pnpm config set'.
-        stashFiles(
+        return stashFiles(
             definitionFile.resolveSibling(NPM_RUNTIME_CONFIGURATION_FILENAME),
             definitionFile.resolveSibling("pnpm-workspace.yaml"),
             copy = true
@@ -125,6 +135,7 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
                 includes
             )
         }
+    }
 
     private fun resolveDependenciesInternal(
         analysisRoot: File,
@@ -180,13 +191,18 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
         // Always use the 'isolated' (default) node linker, to not have to deal with multiple ways of
         // module file organization.
         PnpmCommand.run(
-            workingDir, "config", "set", "node-linker", "isolated", "--location", "project"
+            "config", "set", "node-linker", "isolated", "--location", "project",
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
     }
 
     private fun getWorkspaceModuleDirs(workingDir: File): Set<File> {
-        val json = PnpmCommand.run(workingDir, "list", "--json", "--only-projects", "--recursive").requireSuccess()
-            .stdout
+        val json = PnpmCommand.run(
+            "list", "--json", "--only-projects", "--recursive",
+            workingDir = workingDir,
+            environment = environment
+        ).requireSuccess().stdout
 
         val listResult = parsePnpmList(json)
         return listResult.findModulesFor(workingDir).mapTo(mutableSetOf()) { File(it.path) }
@@ -198,8 +214,11 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
             Scope.DEV_DEPENDENCIES -> "--dev"
         }
 
-        val json = PnpmCommand.run(workingDir, "list", "--json", "--recursive", "--depth", "Infinity", scopeOption)
-            .requireSuccess().stdout
+        val json = PnpmCommand.run(
+            "list", "--json", "--recursive", "--depth", "Infinity", scopeOption,
+            workingDir = workingDir,
+            environment = environment
+        ).requireSuccess().stdout
 
         return parsePnpmList(json).flatten().toList()
     }
@@ -215,7 +234,7 @@ class Pnpm(override val descriptor: PluginDescriptor = PnpmFactory.descriptor) :
             "--prod".takeUnless { Scope.DEV_DEPENDENCIES in scopes }
         )
 
-        PnpmCommand.run(workingDir, *args.toTypedArray()).requireSuccess()
+        PnpmCommand.run(*args.toTypedArray(), workingDir = workingDir, environment = environment).requireSuccess()
     }
 }
 

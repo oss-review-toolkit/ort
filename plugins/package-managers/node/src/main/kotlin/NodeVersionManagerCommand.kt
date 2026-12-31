@@ -92,38 +92,46 @@ abstract class NodeVersionManagerCommand(
         /**
          * Return a [NodeVersionManagerCommand] that is guaranteed to run under the given [nodeVersion] if specified.
          * Use [projectDir] to dynamically discover the version if required. If no [nodeVersion] is requested, the
-         * original command is returned unchanged.
+         * original command is returned unchanged. FNM is run with the given [environment].
          */
         fun useVersion(
             cmd: NodeVersionManagerCommand,
             nodeVersion: String,
-            projectDir: File
-        ): NodeVersionManagerCommand = if (nodeVersion.isBlank()) cmd else createVersioned(cmd, nodeVersion, projectDir)
+            projectDir: File,
+            environment: Map<String, String>
+        ): NodeVersionManagerCommand =
+            if (nodeVersion.isBlank()) cmd else createVersioned(cmd, nodeVersion, projectDir, environment)
 
         /**
          * Return a new instance of [cmd]'s concrete type that runs under the Node.js version determined by
-         * [nodeVersion], installing it via FNM if necessary. The [projectDir] is used for auto-discovery.
+         * [nodeVersion], installing it via FNM if necessary. The [projectDir] is used for auto-discovery. FNM is run
+         * with the given [environment].
          */
         private fun createVersioned(
             cmd: NodeVersionManagerCommand,
             nodeVersion: String,
-            projectDir: File
+            projectDir: File,
+            environment: Map<String, String>
         ): NodeVersionManagerCommand {
             logger.info { "Providing Node.js in requested version $nodeVersion." }
 
-            val resolvedNodeVersion = installNodeAndGetVersion(nodeVersion, projectDir)
-            val nodePath = resolvePath(resolvedNodeVersion)
+            val resolvedNodeVersion = installNodeAndGetVersion(nodeVersion, projectDir, environment)
+            val nodePath = resolvePath(resolvedNodeVersion, environment)
             return cmd.withNodePath(nodePath, resolvedNodeVersion)
         }
 
         /**
          * Install the given [nodeVersion] of Node.js and return the resolved version string. If the version is to be
          * auto-discovered, look for files that define it in the given [projectDir]. Return the resolved Node.js
-         * version.
+         * version. FNM is run with the given [environment].
          * Note that the different calls to fnm have to be executed in a single shell, since they require a properly
          * set up environment created by the initial `fnm env` call.
          */
-        private fun installNodeAndGetVersion(nodeVersion: String, projectDir: File): String {
+        private fun installNodeAndGetVersion(
+            nodeVersion: String,
+            projectDir: File,
+            environment: Map<String, String>
+        ): String {
             require(nodeVersion == NODE_VERSION_AUTO_DISCOVER || VALID_NODE_VERSION_REGEX.matches(nodeVersion)) {
                 "Invalid Node.js version string: '$nodeVersion'. Only alphanumeric characters, dots, hyphens, and " +
                     "slashes are allowed."
@@ -148,13 +156,15 @@ abstract class NodeVersionManagerCommand(
                     "powershell.exe", "-Command",
                     "fnm env --shell powershell | Invoke-Expression; $checkExitCode; " +
                         "$fnmUseCommand; $checkExitCode; fnm current",
-                    workingDir = projectDir
+                    workingDir = projectDir,
+                    environment = environment
                 )
             } else {
                 ProcessCapture(
                     "sh", "-c",
                     """eval "$(fnm env)" && $fnmUseCommand && fnm current""",
-                    workingDir = projectDir
+                    workingDir = projectDir,
+                    environment = environment
                 )
             }
 
@@ -164,11 +174,13 @@ abstract class NodeVersionManagerCommand(
 
         /**
          * Resolve the path of the binaries for the given [nodeVersion]. This is used to construct an absolute path
-         * to the command to be executed.
+         * to the command to be executed. FNM is run with the given [environment].
          */
-        private fun resolvePath(nodeVersion: String): String {
+        private fun resolvePath(nodeVersion: String, environment: Map<String, String>): String {
             val fnmEnv: Map<String, String> =
-                Json.decodeFromString(FnmCommand.run("env", "--json").requireSuccess().stdout)
+                Json.decodeFromString(
+                    FnmCommand.run("env", "--json", environment = environment).requireSuccess().stdout
+                )
             logger.debug { "Environment variables from FNM: $fnmEnv" }
 
             val fnmDir = fnmEnv["FNM_DIR"] ?: error("FNM_DIR not found in FNM environment variables.")
@@ -186,11 +198,11 @@ abstract class NodeVersionManagerCommand(
 
     /**
      * Return a flag whether the current Node.js version supports the `--use-system-ca` option. The current version is
-     * determined by [nodeVersion] if set; otherwise, the default Node.js version installed locally is used.
+     * determined by [nodeVersion] if set; otherwise, the Node.js version that is found with the given [environment] is
+     * used.
      */
-    val hasUseSystemCaOption by lazy {
-        nodeVersion?.let { NodeCommand.hasUseSystemCaOption(it) } ?: NodeCommand.hasUseSystemCaOption
-    }
+    fun hasUseSystemCaOption(environment: Map<String, String>): Boolean =
+        nodeVersion?.let { NodeCommand.hasUseSystemCaOption(it) } ?: NodeCommand.hasUseSystemCaOption(environment)
 
     /**
      * Return the bare executable name (without any path prefix), e.g. `npm` or `npm.cmd`.
@@ -236,7 +248,7 @@ abstract class NodeVersionManagerCommand(
     private fun prependNodePath(environment: Map<String, String>): Map<String, String> {
         if (nodePath == null) return environment
 
-        val existingPath = environment["PATH"] ?: System.getenv("PATH").orEmpty()
+        val existingPath = Os.getVariable("PATH", environment).orEmpty()
         return environment.toMutableMap().apply {
             put("PATH", "$nodePath${File.pathSeparator}$existingPath")
         }

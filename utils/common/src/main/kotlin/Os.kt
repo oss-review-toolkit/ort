@@ -73,10 +73,46 @@ object Os {
         }
     }
 
+    /**
+     * Return the value of the environment variable called [name], where a value in [environment] wins over the one in
+     * [env]. Names are case-insensitive on Windows.
+     */
+    fun getVariable(name: String, environment: Map<String, String>): String? = environment.lookup(name) ?: env[name]
+
+    /**
+     * Lay the variables in [environment] over those in [base], which defaults to a copy of [env], and return the
+     * modified [base]. As names are case-insensitive on Windows, a variable there replaces any variable whose name only
+     * differs in case.
+     */
+    fun overlayEnvironment(
+        environment: Map<String, String>,
+        base: MutableMap<String, String> = env.toMutableMap()
+    ): MutableMap<String, String> {
+        environment.forEach { (name, value) ->
+            if (isWindows) base.keys.removeAll { it.equals(name, ignoreCase = true) }
+            base[name] = value
+        }
+
+        return base
+    }
+
+    private fun Map<String, String>.lookup(name: String): String? =
+        if (isWindows) entries.lastOrNull { it.key.equals(name, ignoreCase = true) }?.value else get(name)
+
     /** The current user's home directory. */
     val userHomeDirectory by lazy {
         File(fixupUserHomeProperty())
     }
+
+    /**
+     * Return the user's home directory as set in [environment], or [userHomeDirectory] if it is not set there. Like for
+     * the tools that are run with the [environment], only "USERPROFILE" counts on Windows, and only "HOME" elsewhere.
+     */
+    fun getUserHomeDirectory(environment: Map<String, String>): File =
+        environment.lookup(if (isWindows) "USERPROFILE" else "HOME")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { File(it) }
+            ?: userHomeDirectory
 
     /**
      * Check if the "user.home" property is set to a sane value and otherwise set it to the value of an (OS-specific)
@@ -101,25 +137,26 @@ object Os {
     }
 
     /**
-     * Return the full path to the given executable file if it is in the system's PATH environment, or null otherwise.
+     * Return the full path to the given executable file if it is in the PATH environment, or null otherwise. Variables
+     * in [environment] win over those of the system.
      */
-    fun getPathFromEnvironment(executable: String): File? {
+    fun getPathFromEnvironment(executable: String, environment: Map<String, String> = emptyMap()): File? {
         fun String.expandVariable(referencePattern: Regex): String =
             replace(referencePattern) {
                 // After dropping the first group, which always is the match for the full pattern, there must be only a
                 // single real match group.
                 val variableName = checkNotNull(it.groups.drop(1).singleOrNull()).value
-                env[variableName] ?: variableName
+                getVariable(variableName, environment) ?: variableName
             }
 
-        val paths = env["PATH"]?.splitToSequence(File.pathSeparatorChar).orEmpty()
+        val paths = getVariable("PATH", environment)?.splitToSequence(File.pathSeparatorChar).orEmpty()
 
         return if (isWindows) {
             val referencePattern = Regex("""%(\w+)%""")
 
             paths.firstNotNullOfOrNull { path ->
                 val expandedPath = path.expandVariable(referencePattern)
-                resolveExecutable(File(expandedPath, executable))
+                resolveExecutable(File(expandedPath, executable), environment)
             }
         } else {
             val referencePattern = Regex("""\$\{?(\w+)}?""")
@@ -131,9 +168,12 @@ object Os {
         }
     }
 
-    /** Resolve the [executable] to its full name including any optional Windows extension. */
-    fun resolveExecutable(executable: File): File? {
-        val extensions = env["PATHEXT"]?.splitToSequence(File.pathSeparatorChar).orEmpty()
+    /**
+     * Resolve the [executable] to its full name including any optional Windows extension. Variables in [environment]
+     * win over those of the system.
+     */
+    fun resolveExecutable(executable: File, environment: Map<String, String> = emptyMap()): File? {
+        val extensions = getVariable("PATHEXT", environment)?.splitToSequence(File.pathSeparatorChar).orEmpty()
         return extensions.map { File(executable.path + it.lowercase()) }.find { it.isFile }
             ?: executable.takeIf { it.isFile && it.canExecute() }
     }

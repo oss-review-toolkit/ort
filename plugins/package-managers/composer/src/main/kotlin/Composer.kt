@@ -83,8 +83,8 @@ internal object ComposerCommand : CommandLineTool {
             }
         }
 
-    override fun run(workingDir: File?, vararg args: CharSequence) =
-        run(args = args, workingDir = workingDir, environment = DEFAULT_ENVIRONMENT)
+    override fun run(vararg args: CharSequence, workingDir: File?, environment: Map<String, String>) =
+        super.run(args = args, workingDir, environment + DEFAULT_ENVIRONMENT)
 
     override fun transformVersion(output: String) =
         // The version string can be something like:
@@ -107,7 +107,8 @@ class Composer(override val descriptor: PluginDescriptor = ComposerFactory.descr
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
         // If all directories we are analyzing contain a composer.phar, no global installation of Composer is required
         // and hence we skip the version check.
@@ -115,13 +116,14 @@ class Composer(override val descriptor: PluginDescriptor = ComposerFactory.descr
 
         // We do not actually depend on any features specific to a version of Composer, but we still want to stick to
         // fixed versions to be sure to get consistent results.
-        ComposerCommand.checkVersion()
+        ComposerCommand.checkVersion(environment = environment)
     }
 
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         // Ignore definition files from vendor directories that reside next to other definition files, to avoid the
         // former from being recognized as projects.
@@ -139,7 +141,8 @@ class Composer(override val descriptor: PluginDescriptor = ComposerFactory.descr
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
 
@@ -154,7 +157,7 @@ class Composer(override val descriptor: PluginDescriptor = ComposerFactory.descr
         }
 
         val lockfile = stashDirectories(workingDir / "vendor").use { _ ->
-            val lockfileProvider = LockfileProvider(definitionFile)
+            val lockfileProvider = LockfileProvider(definitionFile, environment)
 
             requireLockfileForStableVersions(analysisRoot, definitionFile, analyzerConfig.allowDynamicVersions) {
                 lockfileProvider.lockfile.isFile

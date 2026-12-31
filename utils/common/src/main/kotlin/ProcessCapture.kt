@@ -29,6 +29,10 @@ import org.apache.logging.log4j.kotlin.logger
 /**
  * An (almost) drop-in replacement for ProcessBuilder that is able to capture huge outputs to the standard output and
  * standard error streams by redirecting output to temporary files.
+ *
+ * The process inherits the variables of the current process that pass the [EnvironmentVariableFilter], with the given
+ * environment laid over them. If that environment contains a "PATH", a command given by its bare name is searched for
+ * in that "PATH" only.
  */
 class ProcessCapture(
     vararg command: CharSequence,
@@ -59,6 +63,25 @@ class ProcessCapture(
             } else {
                 message
             }
+        }
+
+        /**
+         * Return the [command] to start the process with. If [environment] contains a "PATH", a bare executable name is
+         * replaced with the absolute path found there, as [ProcessBuilder] only searches the "PATH" of the current JVM.
+         */
+        private fun resolveCommand(
+            command: Array<out CharSequence>,
+            environment: Map<String, String>
+        ): Array<out String> {
+            val unmaskedCommand = unmaskedStrings(*command)
+            val executable = unmaskedCommand.first()
+            val hasPath = environment.keys.any { it.equals("PATH", ignoreCase = Os.isWindows) }
+            if (!hasPath || File(executable).parent != null) return unmaskedCommand
+
+            val resolvedExecutable = Os.getPathFromEnvironment(executable, environment)
+                ?: throw IOException("Cannot run program '${command.first()}' as it is not in the given PATH.")
+
+            return arrayOf(resolvedExecutable.absolutePath, *unmaskedCommand.drop(1).toTypedArray())
         }
     }
 
@@ -91,14 +114,14 @@ class ProcessCapture(
     val stderrStream
         get() = stderrFile.inputStream()
 
-    private val builder = ProcessBuilder(*unmaskedStrings(*command))
+    private val builder = ProcessBuilder(*resolveCommand(command, environment))
         .directory(workingDir)
         .redirectOutput(stdoutFile)
         .redirectError(stderrFile)
         .apply {
             // Apply the environment filter to the map with inherited variables, but not to the variables added
             // explicitly via the environment parameter, since these are expected to be always relevant for the command.
-            EnvironmentVariableFilter.filter(environment()).putAll(environment)
+            Os.overlayEnvironment(environment, EnvironmentVariableFilter.filter(environment()))
         }
 
     val commandLine = command.joinToString(" ")

@@ -40,11 +40,13 @@ import org.ossreviewtoolkit.utils.common.searchUpwardFor
 
 internal class PodDependencyHandler : DependencyHandler<Lockfile.Pod> {
     private lateinit var lockfile: Lockfile
+    private lateinit var environment: Map<String, String>
     private val podspecCache = mutableMapOf<String, Podspec>()
     private val podsForName = mutableMapOf<String, Lockfile.Pod>()
 
-    fun setContext(lockfile: Lockfile) {
+    fun setContext(lockfile: Lockfile, environment: Map<String, String>) {
         this.lockfile = lockfile
+        this.environment = environment
 
         // The cache entries are not reusable across definition files because the keys do not contain the
         // dependency version. If non-default Specs repositories were supported, then these would also need to
@@ -130,9 +132,11 @@ internal class PodDependencyHandler : DependencyHandler<Lockfile.Pod> {
 
         return runCatching {
             // Convert the Ruby podspec file to JSON.
-            CocoaPodsCommand.run(parentFile, "ipc", "spec", "--silent", patchedPodspecFile.canonicalPath)
-                .requireSuccess()
-                .stdout
+            CocoaPodsCommand.run(
+                "ipc", "spec", "--silent", patchedPodspecFile.canonicalPath,
+                workingDir = parentFile,
+                environment = environment
+            ).requireSuccess().stdout
         }.onFailure { e ->
             logger.warn {
                 "Failed to process the '.podspec' file in Ruby format at '$canonicalPath': ${e.message.orEmpty()}"
@@ -145,7 +149,8 @@ internal class PodDependencyHandler : DependencyHandler<Lockfile.Pod> {
             "spec", "which", "^$name$",
             "--version=$version",
             "--allow-root",
-            "--regex"
+            "--regex",
+            environment = environment
         )
 
         if (podspecProcess.isError) {

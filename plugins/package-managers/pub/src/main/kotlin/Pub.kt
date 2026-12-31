@@ -98,8 +98,13 @@ internal class PubCommand(private val flutterAbsolutePath: File?) : CommandLineT
     @Suppress("unused") // The no-arg constructor is required by the requirements command.
     constructor() : this(null)
 
-    override fun getVersion(workingDir: File?): String {
-        val result = ProcessCapture(workingDir, command(workingDir), getVersionArguments()).requireSuccess()
+    override fun getVersion(workingDir: File?, environment: Map<String, String>): String {
+        val result = ProcessCapture(
+            command(workingDir),
+            getVersionArguments(),
+            workingDir = workingDir,
+            environment = environment
+        ).requireSuccess()
 
         return transformVersion(result.stdout)
     }
@@ -116,15 +121,22 @@ internal class PubCommand(private val flutterAbsolutePath: File?) : CommandLineT
 
     private fun commandPub(): String = "${command()} pub"
 
-    override fun run(workingDir: File?, vararg args: CharSequence): ProcessCapture {
-        var result = ProcessCapture(workingDir, *commandPub().splitOnWhitespace().toTypedArray(), *args)
+    override fun run(vararg args: CharSequence, workingDir: File?, environment: Map<String, String>): ProcessCapture {
+        var result = ProcessCapture(
+            *commandPub().splitOnWhitespace().toTypedArray(),
+            *args,
+            workingDir = workingDir,
+            environment = environment
+        )
+
         if (result.isError) {
             // If Pub fails with the message that Flutter should be used instead, fall back to using Flutter.
             if ("Flutter users should run `flutter" in result.errorMessage) {
                 result = ProcessCapture(
-                    workingDir,
                     *commandFlutter(flutterAbsolutePath).splitOnWhitespace().toTypedArray(),
-                    *args
+                    *args,
+                    workingDir = workingDir,
+                    environment = environment
                 ).requireSuccess()
             } else {
                 throw IOException(result.errorMessage)
@@ -168,29 +180,34 @@ class Pub(override val descriptor: PluginDescriptor = PubFactory.descriptor, pri
     PackageManager(PROJECT_TYPE) {
     override val globsForDefinitionFiles = listOf(PUBSPEC_YAML)
 
-    private val flutterVersion = Os.env["FLUTTER_VERSION"] ?: config.flutterVersion
-    private val flutterInstallDir = ortToolsDirectory / "flutter-$flutterVersion"
+    private lateinit var environment: Map<String, String>
+
+    private val flutterVersion by lazy { Os.getVariable("FLUTTER_VERSION", environment) ?: config.flutterVersion }
+    private val flutterInstallDir by lazy { ortToolsDirectory / "flutter-$flutterVersion" }
 
     private val flutterHome by lazy {
-        Os.getPathFromEnvironment(flutterCommand)?.realFile?.parentFile?.parentFile
-            ?: Os.env["FLUTTER_HOME"]?.let { File(it) } ?: (flutterInstallDir / "flutter")
+        Os.getPathFromEnvironment(flutterCommand, environment)?.realFile?.parentFile?.parentFile
+            ?: Os.getVariable("FLUTTER_HOME", environment)?.let { File(it) } ?: (flutterInstallDir / "flutter")
     }
 
-    private val flutterAbsolutePath = flutterHome / "bin"
+    private val flutterAbsolutePath by lazy { flutterHome / "bin" }
 
     private data class ParsePackagesResult(
         val packages: Map<Identifier, Package>,
         val issues: List<Issue>
     )
 
-    private val reader = PubCacheReader(flutterHome)
+    private val reader by lazy { PubCacheReader(environment, flutterHome) }
     private val gradleDefinitionFilesForPubDefinitionFiles = mutableMapOf<File, Set<File>>()
 
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
+        this.environment = environment
+
         if (config.pubDependenciesOnly) {
             logger.info {
                 "Only analyzing Pub dependencies, skipping additional package managers for Flutter packages " +
@@ -252,8 +269,12 @@ class Pub(override val descriptor: PluginDescriptor = PubFactory.descriptor, pri
             logger.warn { "Unable to delete temporary file '$flutterArchive'." }
         }
 
-        ProcessCapture("$flutterAbsolutePath${File.separator}$flutterCommand", "config", "--no-analytics")
-            .requireSuccess()
+        ProcessCapture(
+            "$flutterAbsolutePath${File.separator}$flutterCommand",
+            "config",
+            "--no-analytics",
+            environment = environment
+        ).requireSuccess()
     }
 
     private fun findGradleDefinitionFiles(
@@ -325,8 +346,11 @@ class Pub(override val descriptor: PluginDescriptor = PubFactory.descriptor, pri
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val workingDir = definitionFile.parentFile
         val pubspec = parsePubspec(definitionFile)
         val gradleFactory = analyzerConfig.getGradleFactory()
@@ -547,7 +571,8 @@ class Pub(override val descriptor: PluginDescriptor = PubFactory.descriptor, pri
                 Excludes.EMPTY,
                 Includes.EMPTY,
                 analyzerConfig,
-                labels
+                labels,
+                environment
             ).run {
                 projectResults.getValue(definitionFile).map { result ->
                     val project = result.project.withResolvedScopes(dependencyGraph)
@@ -796,12 +821,17 @@ class Pub(override val descriptor: PluginDescriptor = PubFactory.descriptor, pri
             // For Flutter projects it is not enough to run `dart pub get`. Instead, use `flutter pub get` which
             // installs the required dependencies and also creates the `local.properties` file which is required for
             // the Android analysis.
-            ProcessCapture(workingDir, *commandFlutter(flutterAbsolutePath).splitOnWhitespace().toTypedArray(), "get")
-                .requireSuccess()
+            ProcessCapture(
+                *commandFlutter(flutterAbsolutePath).splitOnWhitespace().toTypedArray(),
+                "get",
+                workingDir = workingDir,
+                environment = environment
+            ).requireSuccess()
         } else {
             // The "get" command creates a "pubspec.lock" file (if not yet present) except for projects without any
             // dependencies, see https://dart.dev/tools/pub/cmd/pub-get.
-            PubCommand(flutterAbsolutePath).run(workingDir, "get").requireSuccess()
+            PubCommand(flutterAbsolutePath).run("get", workingDir = workingDir, environment = environment)
+                .requireSuccess()
         }
     }
 

@@ -62,19 +62,32 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
     data class ManagedFileInfo(
         val analyzerRoot: File,
         val managedFiles: Map<PackageManager, List<File>>,
-        val repositoryConfiguration: RepositoryConfiguration
+        val repositoryConfiguration: RepositoryConfiguration,
+        val environment: Map<String, String> = emptyMap()
     )
 
     /**
      * Find files recognized by any of [packageManagers] inside [analyzerRoot]. The [repositoryConfiguration] is taken
      * into account, e.g. for path excludes and package manager options. Instantiate only those package managers that
      * have matching files and return the latter as part of [ManagedFileInfo].
+     *
+     * The [environment] contains variables to add to or change in the environment of the system for this analysis only,
+     * including the subsequent call to [analyze]. Package managers find and run their tools with it, and use it when
+     * reading variables themselves. A "PATH" replaces the one of the system as a whole, so prepend to that one to only
+     * add directories. The variables are not subject to the filter for inherited environment variables, and variables
+     * that ORT itself sets for a tool take precedence.
+     *
+     * Version control systems, code that runs inside the JVM of ORT like Maven, and the options to start Gradle daemons
+     * with do not take the [environment] into account. Neither do the settings that ORT shares between all analyses:
+     * its directories ("ORT_*_DIR"), the proxies and HTTP authentication for its own requests, and the configuration of
+     * the filter for inherited environment variables.
      */
     @JvmOverloads
     fun findManagedFiles(
         analyzerRoot: File,
         packageManagers: Collection<PackageManagerFactory>,
-        repositoryConfiguration: RepositoryConfiguration = RepositoryConfiguration()
+        repositoryConfiguration: RepositoryConfiguration = RepositoryConfiguration(),
+        environment: Map<String, String> = emptyMap()
     ): ManagedFileInfo {
         require(analyzerRoot.isAbsolute)
 
@@ -101,7 +114,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
                 config.includes(repositoryConfiguration)
             )
         }.mapNotNull { (manager, files) ->
-            val mappedFiles = manager.mapDefinitionFiles(analyzerRoot, files, config)
+            val mappedFiles = manager.mapDefinitionFiles(analyzerRoot, files, config, environment)
             Pair(manager, mappedFiles).takeIf { mappedFiles.isNotEmpty() }
         }.toMap(mutableMapOf())
 
@@ -125,7 +138,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
                 ?.also { managedFiles[it] = listOf(analyzerRoot) }
         }
 
-        return ManagedFileInfo(analyzerRoot, managedFiles, repositoryConfiguration)
+        return ManagedFileInfo(analyzerRoot, managedFiles, repositoryConfiguration, environment)
     }
 
     /**
@@ -152,7 +165,8 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
 
         val endTime = Instant.now()
 
-        val run = AnalyzerRun(startTime, endTime, Environment(), config, analyzerResult)
+        val environment = Environment(variables = Environment.getRelevantVariables(info.environment))
+        val run = AnalyzerRun(startTime, endTime, environment, config, analyzerResult)
 
         return OrtResult(repository = repository, analyzer = run).setPackageCurations(packageCurationProviders)
     }
@@ -162,7 +176,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
 
         runBlocking {
             info.managedFiles.map { (manager, definitionFiles) ->
-                async { manager.beforeResolution(info.analyzerRoot, definitionFiles, config) }
+                async { manager.beforeResolution(info.analyzerRoot, definitionFiles, config, info.environment) }
             }.awaitAll()
         }
 
@@ -181,6 +195,7 @@ class Analyzer(private val config: AnalyzerConfiguration, private val labels: Ma
                     includes = includes,
                     analyzerConfig = config,
                     labels = labels,
+                    environment = info.environment,
                     mustRunAfter = packageManagerDependencies[manager].orEmpty(),
                     finishedPackageManagersState = state.finishedPackageManagersState,
                     onResult = { result -> state.addResult(manager, result) }
@@ -303,6 +318,9 @@ private class PackageManagerRunner(
     /** The labels passed to ORT. */
     val labels: Map<String, String>,
 
+    /** The variables to add to or change in the environment of the system. */
+    val environment: Map<String, String>,
+
     /** A set of the names of package managers that this package manager must run after. */
     val mustRunAfter: Set<String>,
 
@@ -345,7 +363,8 @@ private class PackageManagerRunner(
                 excludes,
                 includes,
                 analyzerConfig,
-                labels
+                labels,
+                environment
             )
 
             logger.info { "Finished ${manager.descriptor.displayName} analysis." }

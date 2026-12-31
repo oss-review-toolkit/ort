@@ -61,12 +61,12 @@ internal class Yarn2Command(private val corepackEnabled: Boolean?) : CommandLine
         return executablePath.takeUnless { Os.isWindows } ?: "node $executablePath"
     }
 
-    override fun getVersion(workingDir: File?): String =
+    override fun getVersion(workingDir: File?, environment: Map<String, String>): String =
         // `getVersion` with a `null` parameter is called once by the Analyzer to get the version of the global tool.
         // For Yarn2+, the version is specific to each definition file being scanned therefore a global version doesn't
         // apply.
         // TODO: An alternative would be to collate the versions of all tools in `yarn2CommandsByPath`.
-        if (workingDir == null) "" else super.getVersion(workingDir)
+        if (workingDir == null) "" else super.getVersion(workingDir, environment)
 
     override fun getVersionRequirement(): RangeList = RangeListFactory.create(">=2.0.0")
 
@@ -75,7 +75,7 @@ internal class Yarn2Command(private val corepackEnabled: Boolean?) : CommandLine
             *args,
             workingDir = workingDir,
             environment = environment.toMutableMap().apply {
-                if (NodeCommand.hasUseSystemCaOption) {
+                if (NodeCommand.hasUseSystemCaOption(environment)) {
                     compute("NODE_OPTIONS") { _, options ->
                         // Additional whitespaces do not matter when separating options.
                         "${options.orEmpty()} --use-system-ca"

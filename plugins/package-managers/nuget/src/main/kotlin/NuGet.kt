@@ -71,9 +71,10 @@ class NuGet(override val descriptor: PluginDescriptor = NuGetFactory.descriptor,
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
-        val result = NuGetInspector.inspect(definitionFile, nugetConfig)
+        val result = NuGetInspector.inspect(definitionFile, nugetConfig, environment)
 
         val project = result.toOrtProject(projectType, analysisRoot, definitionFile)
         val packages = result.dependencies.toOrtPackages()

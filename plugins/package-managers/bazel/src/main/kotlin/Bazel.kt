@@ -168,7 +168,8 @@ class Bazel(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> =
         definitionFiles.mapNotNull { file ->
             file.takeUnless {
@@ -202,20 +203,22 @@ class Bazel(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val projectDir = definitionFile.parentFile
         val lockfile = projectDir / LOCKFILE_NAME
         val projectVcs = processProjectVcs(projectDir)
         val moduleMetadata = Parser(definitionFile.readText()).parse()
         val depDirectives = moduleMetadata.dependencies.associateBy { "${it.name}@${it.version}" }
-        val archiveOverrides = getArchiveOverrides(projectDir)
+        val archiveOverrides = getArchiveOverrides(projectDir, environment)
         val issues = mutableListOf<Issue>()
         val (mainModule, scopes) = getDependencyGraph(
             projectDir,
             depDirectives,
             archiveOverrides,
-            issues
+            issues,
+            environment
         )
 
         val conanPackages = mainModule.extensionUsages
@@ -228,7 +231,8 @@ class Bazel(
                     includes,
                     excludes,
                     analyzerConfig,
-                    labels
+                    labels,
+                    environment
                 )
 
                 processConanDependencies(
@@ -244,7 +248,7 @@ class Bazel(
         val registry = determineRegistry(parseLockfile(lockfile), projectDir)
 
         val packages = if (registry != null) {
-            val localPathOverrides = getLocalPathOverrides(projectDir)
+            val localPathOverrides = getLocalPathOverrides(projectDir, environment)
 
             getPackages(scopes, registry, localPathOverrides, archiveOverrides, projectVcs)
         } else {
@@ -279,7 +283,7 @@ class Bazel(
      * Buildozer and are returned as a map from package names to local path overrides. An empty map is returned if no
      * override is defined.
      */
-    private fun getLocalPathOverrides(workingDir: File): Map<String, String> {
+    private fun getLocalPathOverrides(workingDir: File, environment: Map<String, String>): Map<String, String> {
         /**
          * Normally, it should be possible to just run "buildozer 'print module_name path'
          * //MODULE.bazel:%local_path_override" to get the local path overrides. However, "path" is a special attribute
@@ -295,7 +299,8 @@ class Bazel(
 
         val process = BuildozerCommand.run(
             "-f", commandsFile.absolutePath,
-            workingDir = workingDir
+            workingDir = workingDir,
+            environment = environment
         )
 
         // Buildozer returns 3 "on success, when no changes were made". This value is returned regardless of whether
@@ -316,11 +321,12 @@ class Bazel(
      * Buildozer and are returned as a map from package names to archive overrides. An empty map is returned if no
      * override is defined.
      */
-    private fun getArchiveOverrides(workingDir: File): Map<String, ArchiveOverride> {
+    private fun getArchiveOverrides(workingDir: File, environment: Map<String, String>): Map<String, ArchiveOverride> {
         val process = BuildozerCommand.run(
             "print module_name urls integrity patches",
             "//MODULE.bazel:%archive_override",
-            workingDir = workingDir
+            workingDir = workingDir,
+            environment = environment
         ).requireSuccess()
 
         // If an optional attribute is missing, buildozer outputs first a warning line and then the result with the
@@ -500,7 +506,8 @@ class Bazel(
         projectDir: File,
         depDirectives: Map<String, BazelDepDirective>,
         archiveOverrides: Map<String, ArchiveOverride>,
-        issues: MutableList<Issue>
+        issues: MutableList<Issue>,
+        environment: Map<String, String>
     ): Pair<BazelModule, MutableSet<Scope>> {
         val process = BazelCommand.run(
             "mod",
@@ -511,7 +518,7 @@ class Bazel(
             "--lockfile_mode=update",
             "--extension_info=all",
             workingDir = projectDir,
-            environment = config.bazelVersion?.let { mapOf("USE_BAZEL_VERSION" to it) }.orEmpty()
+            environment = environment + config.bazelVersion?.let { mapOf("USE_BAZEL_VERSION" to it) }.orEmpty()
         ).requireSuccess()
 
         if (process.stderr.isNotEmpty()) {
@@ -664,7 +671,8 @@ class Bazel(
         includes: Includes,
         excludes: Excludes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val conanFactory = analyzerConfig.getConanFactory()
         if (conanFactory == null) {
@@ -695,7 +703,8 @@ class Bazel(
             excludes,
             includes,
             analyzerConfig,
-            labels
+            labels,
+            environment
         ).run {
             projectResults.getValue(conanDefinitionFile).map { result ->
                 val project = result.project.withResolvedScopes(dependencyGraph)

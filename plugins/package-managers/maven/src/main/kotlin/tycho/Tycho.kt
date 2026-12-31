@@ -122,7 +122,8 @@ class Tycho(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> = definitionFiles.filter(::isTychoProject)
 
     override fun resolveDependencies(
@@ -131,7 +132,8 @@ class Tycho(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         logger.info { "Resolving Tycho dependencies for $definitionFile." }
 

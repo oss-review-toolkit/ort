@@ -87,7 +87,8 @@ class Maven(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
         val mavenUserSettingsFile = config?.userSettingsFile?.let { File(it) }
         mavenSupport = MavenSupport(
@@ -118,7 +119,8 @@ class Maven(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         val tychoRoots = definitionFiles.filter(::isTychoProject).map { it.parentFile }
 
@@ -137,7 +139,8 @@ class Maven(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
         val projectBuildingResult = mavenSupport.buildMavenProject(definitionFile)

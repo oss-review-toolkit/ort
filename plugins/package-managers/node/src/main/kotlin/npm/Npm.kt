@@ -70,7 +70,7 @@ internal class NpmCommand(nodePath: String? = null, nodeVersion: String? = null)
 
     override fun enrichEnvironment(environment: Map<String, String>) =
         environment.toMutableMap().apply {
-            if (hasUseSystemCaOption) {
+            if (hasUseSystemCaOption(environment)) {
                 compute("NODE_OPTIONS") { _, options ->
                     // Additional whitespaces do not matter when separating options.
                     "${options.orEmpty()} --use-system-ca"
@@ -95,9 +95,15 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
     /** The command to invoke NPM. This is constructed dynamically based on the configured version of Node.js. */
     private lateinit var command: NodeVersionManagerCommand
 
+    private lateinit var environment: Map<String, String>
+
     private val moduleInfoResolver = ModuleInfoResolver.create { workingDir, moduleId ->
         runCatching {
-            val process = command.run(workingDir, "info", "--json", moduleId).requireSuccess()
+            val process = command.run(
+                "info", "--json", moduleId,
+                workingDir = workingDir,
+                environment = environment
+            ).requireSuccess()
             parsePackageJson(process.stdout)
         }.onFailure { e ->
             logger.warn { "Error getting module info for $moduleId: ${e.message.orEmpty()}" }
@@ -113,9 +119,10 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
         val npmrcFiles = definitionFiles.mapNotNullTo(mutableSetOf()) { definitionFile ->
             definitionFile.resolveSibling(NPM_RUNTIME_CONFIGURATION_FILENAME).takeIf { it.isFile }?.also {
@@ -140,13 +147,16 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
+        this.environment = environment
+
         val workingDir = definitionFile.parentFile
 
         moduleInfoResolver.workingDir = workingDir
-        command = NodeVersionManagerCommand.useVersion(NpmCommand.DEFAULT, config.nodeVersion, workingDir)
-        command.checkVersion()
+        command = NodeVersionManagerCommand.useVersion(NpmCommand.DEFAULT, config.nodeVersion, workingDir, environment)
+        command.checkVersion(environment = environment)
 
         requireLockfileForStableVersions(analysisRoot, definitionFile, analyzerConfig.allowDynamicVersions) {
             managerType.hasLockfile(workingDir)
@@ -212,7 +222,8 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
     }
 
     private fun getWorkspaceModuleDirs(workingDir: File): Set<File> {
-        val process = command.run(workingDir, "query", ".workspace").requireSuccess()
+        val process = command.run("query", ".workspace", workingDir = workingDir, environment = environment)
+            .requireSuccess()
 
         return buildSet {
             add(workingDir)
@@ -224,7 +235,11 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
     }
 
     private fun listModules(workingDir: File, issues: MutableList<Issue>): ModuleInfo {
-        val listProcess = command.run(workingDir, "list", "--depth", "Infinity", "--json", "--long")
+        val listProcess = command.run(
+            "list", "--depth", "Infinity", "--json", "--long",
+            workingDir = workingDir,
+            environment = environment
+        )
         issues += listProcess.extractNpmIssues(descriptor.displayName)
 
         return parseNpmList(listProcess.stdout)
@@ -252,7 +267,11 @@ class Npm(override val descriptor: PluginDescriptor = NpmFactory.descriptor, pri
 
         val subcommand = if (managerType.hasLockfile(workingDir)) "ci" else "install"
 
-        val process = command.run(workingDir, subcommand, *options.toTypedArray())
+        val process = command.run(
+            subcommand, *options.toTypedArray(),
+            workingDir = workingDir,
+            environment = environment
+        )
 
         return process.extractNpmIssues(descriptor.displayName)
     }

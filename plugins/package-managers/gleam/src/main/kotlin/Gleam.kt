@@ -72,9 +72,10 @@ class Gleam internal constructor(
     override fun beforeResolution(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ) {
-        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig)
+        super.beforeResolution(analysisRoot, definitionFiles, analyzerConfig, environment)
 
         projectDirs = definitionFiles.mapTo(mutableSetOf()) { it.parentFile.canonicalFile }
     }
@@ -82,7 +83,8 @@ class Gleam internal constructor(
     override fun mapDefinitionFiles(
         analysisRoot: File,
         definitionFiles: List<File>,
-        analyzerConfig: AnalyzerConfiguration
+        analyzerConfig: AnalyzerConfiguration,
+        environment: Map<String, String>
     ): List<File> {
         // Ignore definition files from build directories that reside next to other definition files,
         // to avoid dependency gleam.toml files from being recognized as projects.
@@ -100,7 +102,8 @@ class Gleam internal constructor(
         excludes: Excludes,
         includes: Includes,
         analyzerConfig: AnalyzerConfiguration,
-        labels: Map<String, String>
+        labels: Map<String, String>,
+        environment: Map<String, String>
     ): List<ProjectAnalyzerResult> {
         val workingDir = definitionFile.parentFile
         val manifestFile = workingDir / MANIFEST_TOML
@@ -116,7 +119,7 @@ class Gleam internal constructor(
 
         val project = createProject(definitionFile, gleamToml)
 
-        val manifest = resolveManifest(manifestFile, hasDependencies, workingDir)
+        val manifest = resolveManifest(manifestFile, hasDependencies, workingDir, environment)
 
         val context = GleamProjectContext(
             hexClient = hexApiClientFactory(),
@@ -150,14 +153,20 @@ class Gleam internal constructor(
     override fun createPackageManagerResult(projectResults: Map<File, List<ProjectAnalyzerResult>>) =
         PackageManagerResult(projectResults, graphBuilder.build(), graphBuilder.packages())
 
-    private fun resolveManifest(manifestFile: File, hasDependencies: Boolean, workingDir: File): GleamManifest =
+    private fun resolveManifest(
+        manifestFile: File,
+        hasDependencies: Boolean,
+        workingDir: File,
+        environment: Map<String, String>
+    ): GleamManifest =
         when {
             manifestFile.isFile -> parseManifest(manifestFile)
 
             !hasDependencies -> GleamManifest.EMPTY
 
             else -> {
-                GleamCommand.run(workingDir, "deps", "download").requireSuccess()
+                GleamCommand.run("deps", "download", workingDir = workingDir, environment = environment)
+                    .requireSuccess()
                 parseManifest(manifestFile)
             }
         }

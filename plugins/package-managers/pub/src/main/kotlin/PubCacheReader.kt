@@ -31,17 +31,17 @@ import org.ossreviewtoolkit.utils.common.isSymbolicLink
 
 /**
  * A reader for the Pub cache directory. It looks for files in the ".pub-cache" directory in the user's home
- * directory. If Flutter is installed, it additionally looks for files in the ".pub-cache" directory of Flutter's
- * installation directory.
+ * directory, where the [environment] is taken into account. If Flutter is installed, it additionally looks for files in
+ * the ".pub-cache" directory of Flutter's installation directory.
  */
-internal class PubCacheReader(flutterHome: File? = null) {
+internal class PubCacheReader(private val environment: Map<String, String>, flutterHome: File? = null) {
     private val pubCacheRoot by lazy {
-        Os.env["PUB_CACHE"]?.let { return@lazy File(it) }
+        Os.getVariable("PUB_CACHE", environment)?.let { return@lazy File(it) }
 
         if (Os.isWindows) {
-            File(Os.env["LOCALAPPDATA"], "Pub/Cache")
+            File(Os.getVariable("LOCALAPPDATA", environment), "Pub/Cache")
         } else {
-            Os.userHomeDirectory / ".pub-cache"
+            Os.getUserHomeDirectory(environment) / ".pub-cache"
         }
     }
 

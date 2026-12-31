@@ -29,7 +29,7 @@ import org.semver4j.Semver
 
 private const val COMPOSER_LOCK_FILE = "composer.lock"
 
-class LockfileProvider(private val definitionFile: File) {
+class LockfileProvider(private val definitionFile: File, private val environment: Map<String, String>) {
     private val workingDir = definitionFile.parentFile
 
     val lockfile = workingDir / COMPOSER_LOCK_FILE
@@ -50,7 +50,7 @@ class LockfileProvider(private val definitionFile: File) {
 
     private fun enableLockfileCreation(): File? {
         var definitionFileBackup: File? = null
-        val lockConfig = ComposerCommand.run(workingDir, "config", "lock")
+        val lockConfig = ComposerCommand.run("config", "lock", workingDir = workingDir, environment = environment)
 
         if (lockConfig.isSuccess && lockConfig.stdout.trim() == "false") {
             definitionFileBackup = File.createTempFile("composer", "json", workingDir).also {
@@ -59,7 +59,11 @@ class LockfileProvider(private val definitionFile: File) {
             }
 
             // Ensure that the build is not configured to disallow the creation of lockfiles.
-            val unsetLock = ComposerCommand.run(workingDir, "config", "--unset", "lock")
+            val unsetLock = ComposerCommand.run(
+                "config", "--unset", "lock",
+                workingDir = workingDir,
+                environment = environment
+            )
             if (unsetLock.isError) {
                 definitionFileBackup.delete()
                 return null
@@ -74,12 +78,12 @@ class LockfileProvider(private val definitionFile: File) {
             add("update")
             add("--ignore-platform-reqs")
 
-            val composerVersion = Semver(ComposerCommand.getVersion(workingDir))
+            val composerVersion = Semver(ComposerCommand.getVersion(workingDir, environment))
             if (composerVersion.major >= 2) {
                 add("--no-install")
             }
         }
 
-        ComposerCommand.run(workingDir, *args.toTypedArray()).requireSuccess()
+        ComposerCommand.run(*args.toTypedArray(), workingDir = workingDir, environment = environment).requireSuccess()
     }
 }
